@@ -178,6 +178,16 @@ class ApiClient(
         }
     }
 
+    /** The account a sign-in code from another device signs in to, so the person can confirm it. Does not use the code. */
+    suspend fun checkLoginCode(code: String): CodeAccount =
+        decode(request("POST", "auth/codes/check", body = buildJsonObject { put("code", code) }, session = false), null)
+
+    /** Uses the code: the server answers with this device's new session. */
+    suspend fun redeemLoginCode(code: String) {
+        val user: User = decode(request("POST", "auth/codes/redeem", body = buildJsonObject { put("code", code) }, session = false), "user")
+        if (store.cookie == null) throw ApiException(200, "bad_response", "missing session for ${user.email}")
+    }
+
     suspend fun logout() { request("POST", "auth/logout", session = false) }
     suspend fun updateMe(patch: MePatch): User = send("PATCH", "me", "user", patch.toJson())
 

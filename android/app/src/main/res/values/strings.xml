@@ -307,13 +307,22 @@
     </string-array>
     <string name="auth_authorize">授权登录</string>
     <string name="auth_authorization_lead">在已登录的浏览器中授权</string>
-    <string name="auth_authorization_help">打开授权链接，输入下面的确认码。授权后此设备会自动登录。</string>
+    <string name="auth_authorization_help">用已登录的手机扫这个二维码，或在已登录的浏览器打开授权链接，再输入下面的数字。授权后此设备会自动登录。</string>
     <string name="auth_authorization_waiting">等待授权 · 两分钟内有效</string>
     <string name="auth_authorization_open">在浏览器中授权</string>
     <string name="auth_authorization_share">分享授权链接</string>
     <string name="auth_authorization_expired">授权已过期或取消</string>
     <string name="auth_authorization_retry">重新请求授权</string>
     <string name="auth_authorization_cancel">取消</string>
+    <string name="signin_scan">扫码登录</string>
+    <string name="signin_scan_prompt">扫描已登录设备上「在其他设备登录」的二维码</string>
+    <string name="signin_scan_approval">这是授权二维码，要用已登录的设备来扫。请在网页版的设置里点「在其他设备登录…」，再扫那里的二维码。</string>
+    <string name="signin_scan_not_code">这不是 Keduly 的登录二维码</string>
+    <string name="signin_title">登录这台设备？</string>
+    <string name="signin_lead">将登录 %1$s 的账号 %2$s</string>
+    <string name="signin_checking">正在向 %1$s 确认账号…</string>
+    <string name="signin_gone">二维码已失效</string>
+    <string name="signin_gone_lead">它已经过期或被用过。请在已登录的设备上重新生成后再扫。</string>
 
     <string name="habit_heading">习惯</string>
     <string name="habit_new">新习惯</string>
@@ -409,7 +418,9 @@
     <string name="update_open_settings">去设置</string>
     <string name="update_toast">有新版本 %1$s，可在设置中更新</string>
     <string name="approve_title">允许其他设备登录</string>
-    <string name="approve_paste_lead">在要登录的设备上点「授权登录」，把授权链接发到这台手机，再粘贴到这里。</string>
+    <string name="approve_paste_lead">在要登录的设备上点「扫码登录」或「授权登录」，用这台手机扫它的二维码；也可以把授权链接发到这台手机，再粘贴到这里。</string>
+    <string name="approve_scan">扫码</string>
+    <string name="approve_scan_prompt">扫描要登录的设备上的二维码</string>
     <string name="approve_link">授权链接</string>
     <string name="approve_paste">粘贴</string>
     <string name="approve_not_link">这不是授权链接</string>

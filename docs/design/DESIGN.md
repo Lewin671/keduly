@@ -230,14 +230,23 @@ Rules that the design must keep:
 The mockup's demo switch has a "换设备登录" row that shows each of these screens.
 
 The phone apps approve too, so a signed-in phone is enough to let another device in. Settings
-has "允许其他设备登录" under the account. The person pastes the approval link that the asking
-device shared ("粘贴"); the app reads which device is asking, then shows the same approval screen
+has "允许其他设备登录" under the account. The person scans the asking device's QR code ("扫码")
+or pastes the approval link it shared ("粘贴"); the app reads which device is asking, then shows the same approval screen
 as the web app: the device and the account, the 4 digits typed from the other screen, the
 warning, "允许登录" and "拒绝". The link must belong to the server the phone is signed in to;
 the request id is all that is taken from it.
 
+A phone that is not signed in can be let in both ways too. "授权登录" on the sign-in screen shows
+the request's QR code above its 4 digits, besides the link to open or share. "扫码登录" opens the
+camera on the code of 设置 → "在其他设备登录…" in the web app: the server comes from the code, so
+the address need not be typed, and the phone shows whose account it is and signs in only on "登录".
+On Android both scans use the in-app camera scanner; iOS does not have them yet.
+
 | Case on the phone | Handling |
 |---|---|
+| An approval code scanned on the sign-in screen | It says the code belongs on a signed-in device and where to find the sign-in code |
+| Anything else scanned on the sign-in screen | "这不是 Keduly 的登录二维码" |
+| The sign-in code is expired or used | "二维码已失效" and "请在已登录的设备上重新生成后再扫" |
 | The pasted text holds no approval link | "这不是授权链接" under the field |
 | The link is for another server | "这个链接来自另一台服务器（host）", nothing is sent |
 | Expired, used, refused or three wrong numbers | "授权链接已失效" and "请在那台设备上重新点「授权登录」" |
@@ -315,7 +324,7 @@ working hours, the focus lengths and signing out.
 
 Not in the first version: offline writes, a saved copy of the data for starting without a
 connection, push notifications, the lock-screen timer, home-screen widgets, signing in with a QR
-code, the year view, focus sessions drawn on the calendar, dragging to reschedule, reordering,
+code (since added, see "Signing in on another device"), the year view, focus sessions drawn on the calendar, dragging to reschedule, reordering,
 areas and headings management, tokens and CalDAV set-up (done in the web app), and editing
 recurring events (they are read-only, as in the web app). Without a connection the apps keep what
 is on screen, say that the server cannot be reached and offer to retry; they do not queue changes.

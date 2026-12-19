@@ -7,7 +7,9 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -75,9 +77,11 @@ fun DeviceAuthorization(server: String, close: () -> Unit) {
                 Text(stringResource(R.string.auth_authorization_help), color = K.label2)
                 val current = request
                 if (current != null) {
-                    Text(current.pin, fontSize = 36.sp, fontWeight = FontWeight.SemiBold, color = K.label)
+                    val link = current.approvalUrl(server)
+                    // An expired request's code is taken away, not left on show.
+                    if (error == null) QrCode(link, Modifier.align(Alignment.CenterHorizontally))
+                    Text(current.pin, fontSize = 36.sp, fontWeight = FontWeight.SemiBold, color = K.label, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("authorization-pin"))
                     if (error == null) {
-                        val link = current.approvalUrl(server)
                         Text(stringResource(R.string.auth_authorization_waiting), color = K.label2)
                         TextButton(onClick = { uriHandler.openUri(link) }) { Text(stringResource(R.string.auth_authorization_open)) }
                         TextButton(onClick = {

@@ -78,6 +78,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.navigation.compose)
     implementation(libs.coroutines.android)
+    implementation(libs.zxing.embedded)
     implementation(libs.serialization.json)
     implementation(libs.okhttp)
 

@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -26,6 +27,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lewin671.keduly.R
 import io.github.lewin671.keduly.api.ApiException
 import io.github.lewin671.keduly.api.normalizeServer
+import io.github.lewin671.keduly.core.SignInLink
+import io.github.lewin671.keduly.core.parseSignInLink
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -64,6 +67,17 @@ fun SignIn() {
     }
 
     authorizationServer?.let { origin -> DeviceAuthorization(origin) { authorizationServer = null } }
+
+    // The scanned code names its server, so the address need not be typed first.
+    var offered by remember { mutableStateOf<SignInLink.Code?>(null) }
+    offered?.let { link -> CodeSignIn(link) { offered = null } }
+    val scan = rememberQrScanner(stringResource(R.string.signin_scan_prompt)) { text ->
+        when (val link = parseSignInLink(text)) {
+            is SignInLink.Code -> { server = link.server; error = null; offered = link }
+            SignInLink.Approval -> error = app.text(R.string.signin_scan_approval)
+            SignInLink.NotALink -> error = app.text(R.string.signin_scan_not_code)
+        }
+    }
 
     val ready = normalizeServer(server) != null && email.isNotBlank() && password.isNotEmpty() && (!registering || (name.isNotBlank() && password.length >= 8))
     val submit = {
@@ -118,6 +132,9 @@ fun SignIn() {
                 error = if (authorizationServer == null) app.text(R.string.auth_server_invalid) else null
             }, enabled = !busy) {
                 Text(stringResource(R.string.auth_authorize), color = K.tint, fontSize = 15.sp)
+            }
+            TextButton(onClick = scan, enabled = !busy, modifier = Modifier.testTag("signin-scan")) {
+                Text(stringResource(R.string.signin_scan), color = K.tint, fontSize = 15.sp)
             }
         }
         if (open) {

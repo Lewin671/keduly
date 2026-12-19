@@ -297,5 +297,9 @@ data class DeviceLoginRequest(val request: Request, val pin: String, val secret:
 @Serializable
 data class PendingLogin(val id: String, val device: String = "", val expiresAt: String)
 
+/** The account a sign-in code belongs to. */
+@Serializable
+data class CodeAccount(val name: String, val email: String)
+
 @Serializable
 data class DeviceLoginClaim(val status: String, val user: User? = null)

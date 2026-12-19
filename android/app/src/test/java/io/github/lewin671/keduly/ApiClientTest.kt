@@ -156,6 +156,30 @@ class ApiClientTest {
         assertEquals("renewed", store.cookie)
     }
 
+    @Test fun aSignInCodeIsCheckedThenRedeemedForASession() = runTest {
+        store.cookie = null
+        val server = FakeServer { request ->
+            if (request.url.encodedPath.endsWith("/auth/codes/check")) FakeServer.Reply(200, """{"name":"Lin","email":"me@example.com"}""")
+            else FakeServer.Reply(200, Fixtures.text("user"), listOf("keduly_session=scanned; Path=/; HttpOnly"))
+        }
+        val api = client(server)
+        assertEquals(io.github.lewin671.keduly.api.CodeAccount("Lin", "me@example.com"), api.checkLoginCode("Ab3_x-9"))
+        assertNull(store.cookie)
+        assertEquals("""{"code":"Ab3_x-9"}""", server.bodies.last())
+        api.redeemLoginCode("Ab3_x-9")
+        assertEquals("scanned", store.cookie)
+        assertTrue(server.requests.last().url.encodedPath.endsWith("/auth/codes/redeem"))
+        assertNull(server.requests.last().header("Cookie"))
+    }
+
+    @Test fun aRedeemedCodeWithoutACookieDoesNotSignIn() = runTest {
+        store.cookie = null
+        try {
+            client(ok("user")).redeemLoginCode("abc")
+            fail("a redeemed code without a cookie must not sign in")
+        } catch (e: ApiException) { assertEquals("bad_response", e.code) }
+    }
+
     @Test fun loginStoresTheCookie() = runTest {
         store.cookie = null
         val server = FakeServer { FakeServer.Reply(200, Fixtures.text("user"), listOf("keduly_session=fresh; Path=/; HttpOnly")) }
