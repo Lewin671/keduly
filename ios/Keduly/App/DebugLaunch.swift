@@ -41,6 +41,15 @@ enum DebugLaunch {
         case "upcoming": router.itemsPath = [.upcoming]
         case "all": router.itemsPath = [.all]
         case "inbox": router.itemsPath = [.inbox]
+        case "habits": router.itemsPath = [.habits]
+        case "habit-rule":
+            router.itemsPath = [.habits]
+            router.sheet = .habitDefinition
+        case "habit-occ":
+            router.itemsPath = [.today]
+            if let today = try? await model.api.today(), let occ = today.habits.first {
+                router.sheet = .habitOccurrence(occ.habitId, occ.date)
+            }
         case "done": router.itemsPath = [.done]
         case "activity": router.itemsPath = [.activity]
         case "settings": router.itemsPath = [.settings]

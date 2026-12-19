@@ -24,6 +24,7 @@ and know within a minute what today holds and whether it fits.
 | Project | A group of related things. It is both a list of items and a calendar colour | name, colour |
 | Event | Something with a fixed time (a meeting, the dentist) | start, end, project |
 | Item | Something to do that has no fixed time yet | project (none = inbox), estimate, deadline, important, status |
+| Habit | A recurring practice on chosen weekdays, with optional time, duration and project | weekdays, time, duration, project |
 | Time block | The stretch of calendar an item was scheduled into | item, start, end |
 | Focus session | A stretch of time actually spent working, usually on one item | item (none = free focus, which may have a title and a project of its own), start, end |
 | Suggestion | A change an agent wants to make. It has no effect until accepted, one by one | change, reason, source |
@@ -144,7 +145,7 @@ shows on the calendar in its project's colour, and a time block can be checked o
 
 | Mode | Sidebar | Main area |
 |---|---|---|
-| Items | Matrix, Today, Upcoming, All, Inbox, Done; then projects grouped by area, each with a progress ring | The selected list, in one centred column |
+| Items | Search bar (`⌘K` / `/`); Matrix, Today, Upcoming, All, Inbox, Habits, Done (seven distinct icons and Apple system colours: orange, yellow, red, teal, blue, purple, green); then projects grouped by area, each with a progress ring | The selected list, in one centred column |
 | Focus | Timer, Statistics; then today's open items to pick from | The timer page or statistics. See "Focus" |
 | Calendar | A mini month; the project list, where a tick decides which projects the calendar shows | Day, week, month and year views |
 
@@ -175,22 +176,25 @@ its structure follows Things 3, with single ideas borrowed from Todoist and Suns
 
 | List | Contents |
 |---|---|
-| Inbox | Items not filed under a project yet |
-| Today | One sentence on free time and unscheduled work; today's events in small grey type with a project-coloured bar; today's items, each with its project and estimate underneath; things for after work under "今晚" |
-| Upcoming | Day by day from tomorrow: a large date, that day's events, the items planned or due that day |
-| Matrix | Every open item in the four quadrants. See "Priority" |
+| Search | Server search across open and done items (`⌘K` or `/` on desktop; top search bar on phone) |
+| Inbox | Items not filed under a project yet (no explanatory subtitle) |
+| Today | Date and weekday beside the heading; one sentence on free time and unscheduled work; today's events in small grey type with a project-coloured bar; then, in priority order and only when non-empty: 逾期, 事项, 今晚, 习惯 |
+| Upcoming | Day by day from tomorrow: a large date, that day's events, the items planned or due that day, and scheduled habits |
+| Matrix | Every open item in the four quadrants (the quadrant headers carry the axes; no explanatory subtitle under the heading). See "Priority" |
 | All | Every open item, one section per project; the project name opens the project |
-| Done | Finished items |
-| Project page | Progress ring and name; the project's notes; how many items are open and how many are not on the calendar; the project's next events; then the items, optionally under headings |
+| Habits | One unified card per active habit combining its rule summary with an interactive 7-day week strip, week navigation (`‹ 本周 ›`), and a collapsed 已暂停 section. See "Habits" |
+| Done | Concise total count (`共 N 件`) and finished items grouped by month |
+| Project page | Progress ring and name; the project's notes; how many items are open and how many are not on the calendar; due habits and next events; then the items, optionally under headings. The `···` menu offers editing, archiving and deleting on every platform |
 
 An item row:
 
 | Element | Notes |
 |---|---|
-| Checkbox | A rounded square that fills and ticks when done. The checkbox on a time block is the same shape in the project's colour |
+| Checkbox | A rounded square tinted with its project's colour (blue/tint for inbox) that fills and ticks when done. The checkbox on a calendar time block or habit block uses the same shape and project colour |
 | Star | In a project page and in All, items planned for today carry a yellow star |
+| Facts | Under the title: a small project colour dot and name (omitted on the project page), estimate, tomatoes or time spent |
 | Right side | The deadline with a small flag, red when due today; the scheduled time in grey; an agent's proposed time in a dashed box, "待定 14:00" |
-| Opening it | The row expands in place into a card: notes, the agent's suggestion with its reason (accept or reject), time, estimate, deadline, project |
+| Opening it | The row expands in place into a card: notes, the agent's suggestion with its reason (accept or reject), time, estimate, focus, deadline, important, project (grouped by area), with delete separated on the trailing edge |
 
 ## Signing in on another device
 
@@ -241,17 +245,18 @@ the request id is all that is taken from it.
 
 ## Phone apps
 
-The iOS and Android apps are native and share one design: [mobile.html](mobile.html) shows its ten
-key screens with the same three data sets as the desktop mockup, in light and dark. The apps talk
-to the same server and account as the web app. The web app at phone width keeps its own layout
-(see "Structure"); it is not what the apps copy.
+The iOS and Android apps are native and share one design: [mobile.html](mobile.html) shows its key
+screens (including Habits and its rule/occurrence sheets) with the same three data sets as the
+desktop mockup, in light and dark. The apps talk to the same server and account as the web app. The
+web app at phone width drills down from the list picker into the active list (`‹ 事项`) rather than
+stacking navigation above every page.
 
 ### Navigation
 
 | Part | Rule |
 |---|---|
 | Tabs | Three: items, calendar, focus. Tapping the current tab returns to its first page |
-| Items tab | A navigation stack whose root is the list of lists (Matrix, Today, Upcoming, All, Inbox, Done, then projects by area). The app opens with Matrix already pushed, so the back button reads "事项" |
+| Items tab | A navigation stack whose root is the list of lists (Matrix, Today, Upcoming, All, Inbox, Habits, Done, then projects by area). The app opens with Matrix already pushed, so the back button reads "事项" |
 | Bell | On the first page of each tab, with the number of things waiting. Not inside activity or settings |
 | Gear | Only on the items root |
 | Add | One round button beside the tab bar, on every page that has the tab bar. It never floats over the list. In the calendar it creates an event, elsewhere an item |
@@ -273,8 +278,9 @@ to the same server and account as the web app. The web app at phone width keeps 
 | Page | Rule |
 |---|---|
 | Matrix | The four quadrants stacked, each a heading with its axis in small grey type and a count; six items, then "显示其余 N 件". 安排时间做 says how many are not on the calendar |
-| Today | The date beside the title; the budget sentence (it says "排不下" in red and what to protect when the day does not fit); the first five events as single grey lines; then 逾期, 事项, 今晚 |
-| Project | Ring and name (three lines at most), notes, the summary line, the next two events, items under headings, "显示 N 件已完成" |
+| Today | The date beside the title; the budget sentence (it says "排不下" in red and what to protect when the day does not fit); the first five events as single grey lines; then 逾期, 事项, 今晚, 习惯 |
+| Habits | Week switcher (`‹ 本周 ›`), 7-day completion summary, one card per active habit with its rule summary and an interactive 7-day circle strip, and a collapsed 已暂停 fold. Tapping a habit opens the rule sheet; tapping a day opens the occurrence sheet |
+| Project | Ring and name (three lines at most), notes, the summary line, due habits, the next two events, items under headings, "显示 N 件已完成". `···` offers 编辑项目, 归档项目 and 删除项目 |
 | Item sheet | Checkbox and title, notes, the suggestion with its reason and 拒绝 / 接受, then one grouped list: 时间, 截止, 预计, 项目, 重要. 开始专注 is the main button; delete is under "···" |
 | New item | Only the title is required. 今天, 截止, 预计, the project and 重要 are optional chips. Without a project it goes to the inbox; created inside a project or Today it starts there |
 | Calendar, month | Month grid over the selected day's agenda. Today is red; the selected day is a filled circle. Up to three dots per day in project colours, hollow when tentative |
@@ -477,19 +483,41 @@ Light and dark are both supported, following the system by default.
 
 ## Habits
 
-Keep the three modes. Add Habits inside the Items navigation and native list root. The
-Habits page has the existing add affordance, definitions, pause/resume, and a date-range
-history. New/edit forms contain title, project, weekdays, time, next-day switch, duration
-and optional reminder. Rule edits apply tomorrow; the occurrence sheet edits only the
-selected date, including an explicit date/time for rescheduling. A missed habit does not
-become an overdue item. Ordinary task counts and project progress exclude habit records.
-Today and project pages show due habit rows with the existing checkbox and compact time
-label. Calendar projections open the same occurrence controls. Weekly records distinguish
-completed, skipped, missed, future and off days; never hard-code a denominator of seven.
-Details show planned versus actual completion. Backfill cannot record a future action.
-The native habit page offers local reminders and explains offline synchronization limits;
-the web control explicitly says the page must stay open. Notification scheduling is not
-delivery, and notifications/focus never complete a habit. Pause replaces destructive deletion.
-The linked `habits.html` preserves the original concept exploration; its sample statistics
-and shortcuts are not the implementation contract. The running web app contains the complete
-create/edit/history flows. Native clients use the existing grouped lists and sheets.
+Keep the three modes. Habits sits in the Items navigation and native list root with its own
+`repeat` icon in purple (`#af52de` / `#bf5af2`), giving all seven smart lists distinct symbols and
+colours. Both [mockup.html](mockup.html) and [mobile.html](mobile.html) are the single design
+contract for habits (the earlier concept sketch `habits.html` is retired).
+
+### The Habits page
+
+One row per active habit replaces separate rule and flat-history lists:
+
+| Part | Rule |
+|---|---|
+| Header | Purple `repeat` icon, "习惯" (no explanatory subtitle), and a week capsule (`‹ 本周 ›` or date range) stepping 7 days at a time (`basis=plan`). Forward stops at the current week |
+| Summary | `近 7 天完成 X/Y` (plus ` · 跳过 Z` only when non-zero). Future days are excluded; never hard-code a denominator of seven |
+| Habit row | Project colour dot, title (up to two lines), compact schedule line (`每天 · 18:40 · 20 分钟`, bell icon when reminded), weekly ratio (`5/6`), and an interactive **7-day circle strip** (`一..日`): filled circle with `✓` (done), dashed circle with `−` (skipped), soft outline (missed), crisp interactive ring (open today), faint disabled circle (future), minimal `·` dot (off day) |
+| Paused habits | Folded under a quiet `已暂停 (N)` disclosure at the bottom, preserving history instead of destructive deletion |
+| Rule editor | Expands in place as a card on web or rises as a bottom sheet on phones (never raw alert dialogs or raw `HH:MM` text inputs): title, notes, **7 horizontal weekday pills** (`一..日`), time toggle with native time picker, duration presets (`时间点`, `15 分钟`, `30 分钟`, `45 分钟`, `1 小时`, custom), `归入今晚（次日凌晨）` switch, reminder picker (`不提醒`, `准时`, `提前 5/15/30 分钟`), area-grouped project picker, and pause/resume. Rule edits apply from tomorrow |
+
+### Habits across Today, Upcoming, Project and Calendar
+
+- **Row grammar**: Due habits in Today, Upcoming and Project pages use the exact same row layout
+  and rounded-square checkbox as items (tinted by project colour, falling back to purple; dashed
+  `−` when skipped; disabled when future). The subtitle shows `↻`, project dot and name (omitted on
+  Project), duration and completion/skip state — never raw `YYYY-MM-DD` ISO dates. The right side
+  shows only the clean wall-clock time (`18:40`, `次日 00:00` or `今天 00:00`, blank when untimed).
+- **Occurrence controls**: Clicking a habit row or day circle opens the occurrence card (web) or
+  occurrence bottom sheet (phones): mark done, skip, undo, reschedule this occurrence only
+  (`仅这次改期`, explicit date and time pickers within 7 days), adjust actual completion time
+  (`实际完成时间`, never in the future), or jump to rule editing (`修改规则`).
+- **Calendar projections**: Timed habits appear on the calendar with `item_done` reflecting
+  completion, a checkbox for direct tick/untick and a subtle `↻` mark. Clicking opens a dedicated
+  habit popover (web) or occurrence sheet (phones).
+- **Isolation**: Missed habits never become overdue items, and ordinary task counts and project
+  progress exclude habit records.
+- **Reminders**: Local reminder opt-in lives cleanly in Settings alongside Focus reminders, with
+  platform-accurate limits (web requires an open tab; native schedules up to 60 reminders over 14
+  days after sync; offline devices may still alert; scheduling is not delivery, and neither
+  notifications nor focus timers complete a habit). The Habits page only shows a quiet one-line
+  prompt when an active habit has a reminder configured while local reminders are off.

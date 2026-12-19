@@ -123,6 +123,19 @@ def main():
     c.token = c.call("POST", "/tokens", {"name": "Claude Code · demo", "kind": "agent"})["token"]["token"]
     c.call("POST", "/suggestions", {"kind": "schedule_item", "item_id": main_item, "start": at(0, "14:00"), "end": at(0, "15:30"),
                                      "reason": "上午有产品讨论，下午是今天最长的一段空档。"}, token=True)
+
+    # Sample habits covering daily, weekday, next-day evening, completed, skipped, and paused states.
+    def habit(title, **fields):
+        return c.call("POST", "/habits", {"title": title, **fields})["habit"]["id"]
+
+    read_h = habit("英语精读", project_id=read, weekdays=[1, 2, 3, 4, 5, 6, 7], time="18:40", duration_minutes=30,
+                   reminder_minutes=15, notes="精读一篇外刊并摘录 3 个表达。")
+    review_h = habit("晨间复盘", project_id=dev, weekdays=[1, 2, 3, 4, 5, 6, 7], time="09:00", duration_minutes=15,
+                     reminder_minutes=0, notes="看一眼今天空闲预算和最关键的三件事。")
+    diary_h = habit("夜间写日记", project_id=life, weekdays=[1, 2, 3, 4, 5, 6, 7], time="00:00", day_offset=1,
+                    duration_minutes=15)
+    habit("周末长跑", project_id=life, weekdays=[6, 7], time="07:30", duration_minutes=45, paused=True)
+    c.call("PATCH", f"/habits/{review_h}/occurrences/{day(0)}", {"status": "done"})
     print("registered demo@example.com / demo-password")
 
 

@@ -1,9 +1,17 @@
 /* ---------- task sidebar ---------- */
 .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { position: sticky; top: 10px; height: calc(100vh - 20px); margin: 10px 0 10px 10px; border-radius: 18px; padding: 12px 12px 4px; overflow-y: auto; display: flex; flex-direction: column; }
-.mode { margin-bottom: 14px; }
+.mode { margin-bottom: 12px; }
 .mode button { flex: 1; }
 body[data-mode="cal"] #side-tasks, body[data-mode="cal"] #list, body[data-mode="tasks"] #side-cal, body[data-mode="tasks"] #cal, body[data-mode="tasks"] .only-cal { display: none; }
+.sbar-in { position: relative; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 9px; margin-bottom: 10px; border-radius: 9px; background: var(--fill); color: var(--label-2); transition: box-shadow .15s ease, background-color .15s ease; }
+.sbar-in:focus-within { background: var(--bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 40%, transparent); }
+.sbar-in svg { width: 15px; height: 15px; stroke-width: 2; flex: none; }
+.sbar-in input { flex: 1; min-width: 0; border: 0; background: none; color: var(--label); font: inherit; font-size: 13.5px; outline: none; }
+.sbar-in input::placeholder { color: var(--label-2); }
+.sbar-in kbd { font: 11px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: var(--label-3); border: .5px solid var(--sep); border-radius: 5px; padding: 3px 5px; flex: none; }
+.sbar-in .clr { width: 18px; height: 18px; border-radius: 50%; background: var(--label-3); color: var(--bg); display: grid; place-items: center; flex: none; }
+.sbar-in .clr svg { width: 11px; height: 11px; stroke-width: 2.6; }
 .mini { padding: 2px 2px 16px; }
 .mini-h { font-size: 13px; font-weight: 600; padding: 0 7px 6px; }
 .mini-g { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 1px; font-size: 12px; }

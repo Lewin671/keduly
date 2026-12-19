@@ -252,3 +252,17 @@ func TestPauseCannotLeaveEarlierMoveIntoPausedPeriod(t *testing.T) {
 	c.Call("PATCH", "/habits/"+h.ID+"/occurrences/2026-10-13", M{"scheduled_at": "2026-10-14T12:00:00+08:00"}, 200, nil)
 	wantCode(t, c, "PATCH", "/habits/"+h.ID, M{"version": 1, "paused": true}, 409, "habit_records_depend")
 }
+
+func TestHabitCalendarProjectionItemDone(t *testing.T) {
+	_, c := setup(t)
+	h := habitCreate(t, c, M{"title": "Walk", "time": "11:00", "duration_minutes": 20})
+	events := listEvents(t, c, "2026-10-13T00:00:00Z", "2026-10-14T00:00:00Z")
+	if len(events) != 1 || events[0].HabitID == nil || *events[0].HabitID != h.ID || events[0].ItemDone == nil || *events[0].ItemDone {
+		t.Fatalf("expected open habit projection with item_done=false, got %+v", events)
+	}
+	c.Call("PATCH", "/habits/"+h.ID+"/occurrences/2026-10-13", M{"status": "done"}, 200, nil)
+	events = listEvents(t, c, "2026-10-13T00:00:00Z", "2026-10-14T00:00:00Z")
+	if len(events) != 1 || events[0].ItemDone == nil || !*events[0].ItemDone {
+		t.Fatalf("expected done habit projection with item_done=true, got %+v", events)
+	}
+}

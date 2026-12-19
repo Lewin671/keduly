@@ -194,7 +194,7 @@ private fun Shell(startRoute: String?) {
                                 tab === TABS[1] -> Sheet.EventForm(null, app.calendarDate.value ?: day)
                                 route == "project/{id}" -> Sheet.NewItem(projectId = entry?.arguments?.getString("id"))
                                 route == "today" -> Sheet.NewItem(today = true)
-                                route == "habits" -> Sheet.NewHabit
+                                route == "habits" -> Sheet.HabitRule(null)
                                 else -> Sheet.NewItem()
                             }
                         },

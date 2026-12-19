@@ -113,6 +113,10 @@ export interface Draft {
 /** Id of the item shown as a card, or NEW. */
 export const openCard = signal<string | null>(null);
 export const draft = signal<Draft | null>(null);
+/** Live search query typed into the sidebar search box. */
+export const searchQuery = signal('');
+/** On narrow phone screens in items mode, either the root list picker or the active list is shown. */
+export const mobileNav = signal<'root' | 'list'>('list');
 
 export function openItem(id: string | null): void {
   draft.value = null;
@@ -133,6 +137,8 @@ export function resetListState(): void {
 
 onSessionEnd(() => {
   resetListState();
+  searchQuery.value = '';
+  mobileNav.value = 'list';
   patches.value = {};
   removed.value = {};
 });

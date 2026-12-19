@@ -484,7 +484,8 @@ func (op *Op) habitEntries(from, to time.Time) ([]entry, error) {
 			continue
 		}
 		id, date := o.HabitID, o.Date
-		ev := api.Event{ID: fmt.Sprintf("habit:%s:%s", id, date), Title: o.Title, Notes: o.Notes, ProjectID: o.ProjectID, Start: o.ScheduledAt, End: o.EndAt, Status: "confirmed", Readonly: true, CreatedBy: api.Actor{Kind: "system", Name: ""}, UpdatedAt: op.now(), HabitID: &id, HabitDate: &date}
+		done := o.Status == "done"
+		ev := api.Event{ID: fmt.Sprintf("habit:%s:%s", id, date), Title: o.Title, Notes: o.Notes, ProjectID: o.ProjectID, Start: o.ScheduledAt, End: o.EndAt, Status: "confirmed", ItemDone: &done, Readonly: true, CreatedBy: api.Actor{Kind: "system", Name: ""}, UpdatedAt: op.now(), HabitID: &id, HabitDate: &date}
 		out = append(out, entry{ev: ev, start: s, end: e, block: true})
 	}
 	return out, nil

@@ -59,8 +59,6 @@ struct TodayView: View {
             .buttonStyle(.plain)
         }
 
-        if !today.habits.isEmpty { SectionHeader(L("habit.heading")); HabitOccurrenceRows(records:today.habits) }
-
         // An item that is past its deadline stands under 逾期 even when it was planned for today.
         let late = today.overdue + today.items.filter { item in !item.isDone && (item.dueDate.map { $0 < today.date } ?? false) }
         let rest = today.items.filter { item in !late.contains { $0.id == item.id } }
@@ -82,6 +80,13 @@ struct TodayView: View {
                 Image(systemName: "moon.fill").font(.app(15)).foregroundStyle(Color(uiColor: Palette.indigoUI))
             }
             ItemRows(items: evening, showPlan: false)
+        }
+        if !today.habits.isEmpty {
+            let doneCount = today.habits.filter { $0.status == "done" }.count
+            SectionHeader(title: L("habit.heading"), trailing: "\(doneCount)/\(today.habits.count)") {
+                Image(systemName: "repeat").font(.app(15, .semibold)).foregroundStyle(Palette.purple)
+            }
+            HabitOccurrenceRows(records: today.habits)
         }
     }
 

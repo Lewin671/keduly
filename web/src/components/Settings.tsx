@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { addDays } from '../lib/dates';
 import { stamp } from '../lib/format';
 import { notifyBlocked, remind, setRemind } from '../state/focus';
+import { habitReminderEnabled, setHabitReminderEnabled } from '../state/habit-reminders';
 import { useResource } from '../state/resource';
 import { config, reportError, signOut, today, user, write, keepZone } from '../state/store';
 import { setTheme, theme, type Theme } from '../state/theme';
@@ -295,6 +296,12 @@ function FocusSettings(): JSX.Element | null {
             <input type="checkbox" checked={remind.value} onChange={event => setRemind(event.currentTarget.checked)} />
           </label>
         </div></div>
+        <div class="g-row"><div class="gb">
+          <label class="switch grow">
+            <span class="gm">{t('habit.webReminder')}<div class="sub">{t(notifyBlocked() ? 'habit.permissionDenied' : 'habit.webLimit')}</div></span>
+            <input type="checkbox" checked={habitReminderEnabled.value} onChange={event => { void setHabitReminderEnabled(event.currentTarget.checked); }} />
+          </label>
+        </div></div>
       </div>
       <div class="g-f">{t('focusSettings.footer')}</div>
     </div>
@@ -304,9 +311,9 @@ function FocusSettings(): JSX.Element | null {
 function Cli(): JSX.Element {
   const lines: Array<[comment: string, ...commands: string[]]> = [
     [t('cli.login'), `keduly login --server ${location.origin}`],
-    [t('cli.look'), 'keduly agenda --today --json', `keduly free --date ${addDays(today.value, 1)} --duration 60m`],
+    [t('cli.look'), 'keduly agenda --days 1 --json', `keduly free --date ${addDays(today.value, 1)} --duration 60m`],
     [t('cli.add'), t('cli.addCommand')],
-    [t('cli.plan'), 'keduly plan --today', 'keduly undo'],
+    [t('cli.plan'), 'keduly suggest schedule "准备演示环境" --start "明天 14:00" --duration 1h --reason "下午有完整空档"', 'keduly undo'],
     [t('cli.focus'), 'keduly focus start "实现 CalDAV 同步"', 'keduly focus status', 'keduly focus stop'],
   ];
   return (

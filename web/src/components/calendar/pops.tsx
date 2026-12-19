@@ -1,5 +1,5 @@
-import { getOccurrences } from '../../api/habits';
-import { HabitRows } from '../items/Habits';
+import { getOccurrences, recordHabit } from '../../api/habits';
+import { editingHabitId, habitColor, statusLabel } from '../items/Habits';
 import { useResource } from '../../state/resource';
 // The popovers of the calendar: a suggestion to decide, the event editor, a time block's actions.
 import type { JSX } from 'preact';
@@ -12,7 +12,7 @@ import { addDays, atLocal, hhmm, toUtc, ymd, wall } from '../../lib/dates';
 import { dayLabel } from '../../lib/format';
 import { calPop, closeCalPop, type EventDraft } from '../../state/calendar';
 import { openTimer, startFocus, workingOn } from '../../state/focus';
-import { openItem } from '../../state/items';
+import { mobileNav, openItem } from '../../state/items';
 import { navigate } from '../../state/route';
 import { activeProjects, colorOf, projectOf, suggestions, today, write } from '../../state/store';
 import { decide, describe, timeRange } from '../../state/suggestions';
@@ -203,12 +203,13 @@ export function CalPopover({ day, place }: { day: string | null; place: string }
   if (!pop || pop.kind === 'session' || pop.day !== day) return null;
   const event = pop.kind === 'event' ? pop.event : undefined;
   const key = event ? `${event.id}|${event.instance}|${event.status}` : 'new';
+  const color = event?.habit_id ? habitColor(event.project_id) : colorOf(event?.project_id);
   return (
-    <Popover key={key} within="self" onClose={closeCalPop} style={`--c:${colorOf(event?.project_id)};${place}`} label={event?.title ?? t('event.new')}>
+    <Popover key={key} within="self" onClose={closeCalPop} style={`--c:${color};${place}`} label={event?.title ?? t('event.new')}>
       {pop.kind === 'new' ? <EventEditor initial={pop.draft} />
         : !event ? null
         : event.status !== 'confirmed' ? <SuggestionPop event={event} />
-        : event.habit_id ? <CalendarHabit event={event}/>
+        : event.habit_id ? <HabitPop event={event} />
         : event.item_id ? <BlockPop event={event} />
         : event.readonly ? <DetailsPop event={event} />
         : <EventEditor event={event} initial={draftFor(event)} />}
@@ -216,9 +217,85 @@ export function CalPopover({ day, place }: { day: string | null; place: string }
   );
 }
 
-function CalendarHabit({event}:{event:CalEvent}):JSX.Element {
- const res=useResource(`habit:${event.habit_id}:${event.habit_date}`,()=>getOccurrences(event.habit_date!,event.habit_date!));
- if(res.failed)return <p>{t('habit.loadFailed')}</p>;
- if(!res.data)return <p>{t('habit.loading')}</p>;
- return <HabitRows occurrences={res.data.filter(o=>o.habit_id===event.habit_id)} expanded/>;
+/** A habit projection on the calendar: complete, skip, reschedule once, or jump to rule editor. */
+function HabitPop({ event }: { event: CalEvent }): JSX.Element {
+  const res = useResource(`habit:${event.habit_id}:${event.habit_date}`, () => getOccurrences(event.habit_date!, event.habit_date!));
+  const occ = res.data?.find(o => o.habit_id === event.habit_id);
+  const startWall = event.start ? wall(event.start) : null;
+  const [moveDate, setMoveDate] = useState(startWall ? ymd(startWall) : (event.habit_date ?? today.value));
+  const [moveTime, setMoveTime] = useState(startWall ? hhmm(startWall) : '18:30');
+  const [busy, setBusy] = useState(false);
+
+  const isDone = occ ? occ.status === 'done' : Boolean(event.item_done);
+  const isSkip = occ?.status === 'skipped';
+  const isFuture = occ ? occ.status === 'future' : (event.habit_date ?? '') > today.value;
+  const statusText = occ ? statusLabel(occ) : (isDone ? t('habit.done') : isFuture ? t('habit.future') : t('habit.open'));
+
+  const act = async (body: Record<string, unknown>) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const ok = await write(recordHabit(event.habit_id!, event.habit_date!, body));
+      if (ok) closeCalPop();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <div class="pt"><i />↻ {event.title}</div>
+      <div class="pw">{whenText(event)} · {statusText}</div>
+      <div class="pa">
+        {isDone ? (
+          <>
+            <button type="button" class="pbtn" disabled={busy} onClick={() => { void act({ status: 'skipped' }); }}>{t('habit.skip')}</button>
+            <button type="button" class="pbtn" disabled={busy} onClick={() => { void act({ status: 'open', skip_reason: '' }); }}>{t('habit.undoDone')}</button>
+          </>
+        ) : isSkip ? (
+          <>
+            <button type="button" class="pbtn" disabled={busy} onClick={() => { void act({ status: 'open', skip_reason: '' }); }}>{t('habit.undoSkip')}</button>
+            <button type="button" class="pbtn go" disabled={busy} onClick={() => { void act({ status: 'done' }); }}>{t('habit.markDone')}</button>
+          </>
+        ) : (
+          <>
+            <button type="button" class="pbtn" disabled={busy || isFuture} onClick={() => { void act({ status: 'skipped' }); }}>{t('habit.skip')}</button>
+            <button type="button" class="pbtn go" disabled={busy || isFuture} onClick={() => { void act({ status: 'done' }); }}>{t('habit.markDone')}</button>
+          </>
+        )}
+      </div>
+      <form
+        class="pr form"
+        onSubmit={e => {
+          e.preventDefault();
+          if (moveDate && moveTime) void act({ scheduled_at: toUtc(atLocal(moveDate, moveTime)) });
+        }}
+      >
+        <label class="lbl">
+          {t('habit.move')}
+          <div class="frow">
+            <input class="fld grow" type="date" value={moveDate} aria-label={t('field.date')} onInput={e => setMoveDate(e.currentTarget.value)} />
+            <input class="fld" type="time" value={moveTime} aria-label={t('field.start')} onInput={e => setMoveTime(e.currentTarget.value)} />
+          </div>
+        </label>
+        <div class="frow end">
+          <button type="submit" class="sb go" disabled={busy || !moveDate || !moveTime}>{t('common.save')}</button>
+        </div>
+      </form>
+      <div class="links">
+        <button
+          type="button"
+          class="tb"
+          onClick={() => {
+            editingHabitId.value = event.habit_id!;
+            mobileNav.value = 'list';
+            closeCalPop();
+            navigate({ mode: 'items', list: 'habits' });
+          }}
+        >
+          {t('habit.rules')}
+        </button>
+      </div>
+    </>
+  );
 }

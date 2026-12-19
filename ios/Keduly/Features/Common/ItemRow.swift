@@ -16,8 +16,9 @@ struct ItemRow: View {
     private var item: Item { model.current(source) }
 
     var body: some View {
+        let checkColor = model.project(item.projectId).map { Palette.project($0.color) } ?? Palette.tint
         HStack(alignment: .top, spacing: 1) {
-            Checkbox(on: item.isDone, color: Palette.tint, label: L("item.complete", item.title)) {
+            Checkbox(on: item.isDone, color: checkColor, label: L("item.complete", item.title)) {
                 await model.toggle(item)
             }
             .padding(.leading, -11)

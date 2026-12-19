@@ -2,13 +2,14 @@
 import type { JSX } from 'preact';
 
 export type IconName =
-  | 'cal' | 'week' | 'tray' | 'list' | 'checklist' | 'bell' | 'gear' | 'search' | 'plus' | 'pluscircle' | 'left' | 'right'
+  | 'cal' | 'repeat' | 'week' | 'tray' | 'list' | 'checklist' | 'bell' | 'gear' | 'search' | 'plus' | 'pluscircle' | 'left' | 'right' | 'x'
   | 'term' | 'phone' | 'star' | 'layers' | 'book' | 'flag' | 'clock' | 'moon' | 'grid' | 'person' | 'more' | 'trash' | 'copy' | 'timer' | 'chart' | 'play';
 
 export function Sprite(): JSX.Element {
   return (
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 4.5l3 3-3 3" /><path d="M4 11V9.5a2 2 0 012-2h14" /><path d="M7 19.5l-3-3 3-3" /><path d="M20 13v1.5a2 2 0 01-2 2H4" /></symbol>
       <symbol id="i-week" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" /><path d="M3.5 10h17M9.2 10v10.5M14.8 10v10.5" /></symbol>
       <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13.5l2.4-7.2A2 2 0 018.3 5h7.4a2 2 0 011.9 1.3l2.4 7.2v4a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 13.5h4.5a3.5 3.5 0 007 0H20" /></symbol>
       <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11" /><circle cx="4.8" cy="7" r="1" fill="currentColor" /><circle cx="4.8" cy="12" r="1" fill="currentColor" /><circle cx="4.8" cy="17" r="1" fill="currentColor" /></symbol>
@@ -20,6 +21,7 @@ export function Sprite(): JSX.Element {
       <symbol id="i-pluscircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" /><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2" /></symbol>
       <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" /></symbol>
       <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></symbol>
       <symbol id="i-term" viewBox="0 0 24 24"><path d="M5 8l4.5 4L5 16M12.5 16.5H19" /></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3" /><path d="M11 5.5h2" /></symbol>
       <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6-4.4-4.2 6-.9z" fill="currentColor" stroke="none" /></symbol>
@@ -54,6 +56,16 @@ export function Pie({ done, open, color }: { done: number; open: number; color: 
     <svg class="pie" viewBox="0 0 16 16" style={{ color }} aria-hidden="true">
       <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5" />
       <circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="4.8" stroke-dasharray={`${frac * 15.08} 15.08`} transform="rotate(-90 8 8)" />
+    </svg>
+  );
+}
+
+/** The app's cobalt-blue K squircle mark. */
+export function KMark(): JSX.Element {
+  return (
+    <svg class="kmark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#2867D6" />
+      <path d="M9.5 8.5v15M22 8.5L12 16l10 7.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   );
 }

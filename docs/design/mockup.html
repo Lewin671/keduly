@@ -12,8 +12,8 @@
   --sep: rgba(60, 60, 67, .14); --fill: rgba(118, 118, 128, .12); --fill-2: rgba(118, 118, 128, .07);
   --group: #f5f5f7; --tile: #ffffff; --seg-on: #ffffff; --sheet: #ffffff;
   --glass: rgba(242, 242, 247, .78); --glass-edge: rgba(0, 0, 0, .07); --glass-hi: rgba(255, 255, 255, .7);
-  --pop: rgba(255, 255, 255, .88);
-  --tomato: #f25c45; --blue: #007aff; --red: #ff3b30; --green: #34c759; --orange: #ff9500; --indigo: #5856d6; --teal: #30b0c7; --pink: #ff2d55; --purple: #af52de; --brown: #a2845e; --gray: #8e8e93; --ink: #48484a;
+  --pop: rgba(255, 255, 255, .9);
+  --tomato: #f25c45; --blue: #007aff; --brand: #2867d6; --red: #ff3b30; --green: #34c759; --orange: #ff9500; --indigo: #5856d6; --teal: #30b0c7; --pink: #ff2d55; --purple: #af52de; --brown: #a2845e; --gray: #8e8e93; --ink: #48484a;
   --mix: #000000; --shadow: 0 12px 40px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .1);
 }
 @media (prefers-color-scheme: dark) {
@@ -21,9 +21,9 @@
     --bg: #1c1c1e; --label: #ffffff; --label-2: rgba(235, 235, 245, .62); --label-3: rgba(235, 235, 245, .3);
     --sep: rgba(84, 84, 88, .62); --fill: rgba(118, 118, 128, .26); --fill-2: rgba(118, 118, 128, .14);
     --group: rgba(255, 255, 255, .055); --tile: rgba(255, 255, 255, .08); --seg-on: #636366; --sheet: #242426;
-    --glass: rgba(44, 44, 46, .74); --glass-edge: rgba(0, 0, 0, .4); --glass-hi: rgba(255, 255, 255, .1);
-    --pop: rgba(44, 44, 46, .9);
-    --tomato: #ff6b55; --blue: #0a84ff; --red: #ff453a; --green: #30d158; --orange: #ff9f0a; --indigo: #7d7aff; --teal: #40c8e0; --pink: #ff375f; --purple: #bf5af2; --brown: #ac8e68; --ink: #8e8e93;
+    --glass: rgba(44, 44, 46, .76); --glass-edge: rgba(0, 0, 0, .4); --glass-hi: rgba(255, 255, 255, .1);
+    --pop: rgba(44, 44, 46, .92);
+    --tomato: #ff6b55; --blue: #0a84ff; --brand: #6c9dff; --red: #ff453a; --green: #30d158; --orange: #ff9f0a; --indigo: #7d7aff; --teal: #40c8e0; --pink: #ff375f; --purple: #bf5af2; --brown: #ac8e68; --ink: #8e8e93;
     --mix: #ffffff; --shadow: 0 12px 40px rgba(0, 0, 0, .55), 0 0 0 .5px rgba(255, 255, 255, .14);
   }
 }
@@ -31,9 +31,9 @@
   --bg: #1c1c1e; --label: #ffffff; --label-2: rgba(235, 235, 245, .62); --label-3: rgba(235, 235, 245, .3);
   --sep: rgba(84, 84, 88, .62); --fill: rgba(118, 118, 128, .26); --fill-2: rgba(118, 118, 128, .14);
   --group: rgba(255, 255, 255, .055); --tile: rgba(255, 255, 255, .08); --seg-on: #636366; --sheet: #242426;
-  --glass: rgba(44, 44, 46, .74); --glass-edge: rgba(0, 0, 0, .4); --glass-hi: rgba(255, 255, 255, .1);
-  --pop: rgba(44, 44, 46, .9);
-  --tomato: #ff6b55; --blue: #0a84ff; --red: #ff453a; --green: #30d158; --orange: #ff9f0a; --indigo: #7d7aff; --teal: #40c8e0; --pink: #ff375f; --purple: #bf5af2; --brown: #ac8e68; --ink: #8e8e93;
+  --glass: rgba(44, 44, 46, .76); --glass-edge: rgba(0, 0, 0, .4); --glass-hi: rgba(255, 255, 255, .1);
+  --pop: rgba(44, 44, 46, .92);
+  --tomato: #ff6b55; --blue: #0a84ff; --brand: #6c9dff; --red: #ff453a; --green: #30d158; --orange: #ff9f0a; --indigo: #7d7aff; --teal: #40c8e0; --pink: #ff375f; --purple: #bf5af2; --brown: #ac8e68; --ink: #8e8e93;
   --mix: #ffffff; --shadow: 0 12px 40px rgba(0, 0, 0, .55), 0 0 0 .5px rgba(255, 255, 255, .14);
 }
 
@@ -44,19 +44,31 @@ body {
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei", sans-serif;
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; letter-spacing: -.1px;
 }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; letter-spacing: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; letter-spacing: inherit; transition: background-color .14s ease, color .14s ease, opacity .14s ease, transform .12s ease; }
+button:disabled { opacity: .38; cursor: default; }
 h1, h2, h3, p { margin: 0; }
 svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 code, pre { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: 0; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 1px; }
 .glass { background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); box-shadow: inset 0 0 0 .5px var(--glass-hi), 0 0 0 .5px var(--glass-edge), 0 8px 28px rgba(0, 0, 0, .07); }
 
-/* ---------- task sidebar ---------- */
+/* ---------- layout & sidebar ---------- */
 .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
-.sidebar { position: sticky; top: 10px; height: calc(100vh - 20px); margin: 10px 0 10px 10px; border-radius: 18px; padding: 12px 12px 4px; overflow-y: auto; display: flex; flex-direction: column; }
-.mode { margin-bottom: 14px; }
+.sidebar { position: sticky; top: 10px; height: calc(100vh - 20px); margin: 10px 0 10px 10px; border-radius: 18px; padding: 12px 12px 6px; overflow-y: auto; display: flex; flex-direction: column; }
+.mode { margin-bottom: 12px; }
 .mode button { flex: 1; }
 body[data-mode="cal"] #side-tasks, body[data-mode="cal"] #list, body[data-mode="tasks"] #side-cal, body[data-mode="tasks"] #cal, body[data-mode="tasks"] .only-cal { display: none; }
+
+/* sidebar search */
+.sbar-in { position: relative; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 9px; margin-bottom: 10px; border-radius: 9px; background: var(--fill); color: var(--label-2); transition: box-shadow .15s ease, background-color .15s ease; }
+.sbar-in:focus-within { background: var(--bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 40%, transparent); }
+.sbar-in svg { width: 15px; height: 15px; stroke-width: 2; flex: none; }
+.sbar-in input { flex: 1; min-width: 0; border: 0; background: none; color: var(--label); font: inherit; font-size: 13.5px; outline: none; }
+.sbar-in input::placeholder { color: var(--label-2); }
+.sbar-in kbd { font: 11px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: var(--label-3); border: .5px solid var(--sep); border-radius: 5px; padding: 3px 5px; flex: none; }
+.sbar-in .clr { width: 18px; height: 18px; border-radius: 50%; background: var(--label-3); color: var(--bg); display: grid; place-items: center; flex: none; }
+.sbar-in .clr svg { width: 11px; height: 11px; stroke-width: 2.6; }
+
 .mini { padding: 2px 2px 16px; }
 .mini-h { font-size: 13px; font-weight: 600; padding: 0 7px 6px; }
 .mini-g { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 1px; font-size: 12px; }
@@ -71,47 +83,60 @@ body[data-mode="cal"] #side-tasks, body[data-mode="cal"] #list, body[data-mode="
 .s-label { font-size: 13px; font-weight: 600; color: var(--label-2); padding: 0 8px 4px; }
 .projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin-bottom: 18px; }
 .proj { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px 0 6px; border-radius: 9px; width: 100%; text-align: left; }
+.proj:hover { background: var(--fill-2); }
 .proj .pn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- items: sidebar ---------- */
 .nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .nv { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 9px; border-radius: 8px; width: 100%; text-align: left; font-size: 14.5px; }
+.nv:hover:not(.on) { background: var(--fill-2); }
 .nv svg { color: var(--c); }
 .nv .n { margin-left: auto; color: var(--label-2); font-size: 13px; }
-.nv.on { background: var(--fill); }
+.nv.on { background: var(--fill); font-weight: 500; }
 .nv.add { color: var(--label-2); margin-top: 8px; --c: var(--label-2); }
-.area { font-size: 13px; font-weight: 700; padding: 18px 9px 4px; }
+.area { font-size: 12.5px; font-weight: 700; color: var(--label-2); padding: 16px 9px 4px; letter-spacing: .1px; }
 .pie { width: 16px; height: 16px; flex: none; margin: 0 1px; }
 
 /* ---------- items: list ---------- */
-.list { max-width: 700px; margin: 4px auto 0; padding-bottom: 90px; }
-.lh { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 8px; }
+.list { max-width: 700px; margin: 0 auto; padding-bottom: 90px; }
+.mback { display: none; }
+.lh { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 10px; }
 .lh svg { width: 26px; height: 26px; color: var(--c); flex: none; margin-top: 4px; }
-.lh h2 { font-size: 26px; font-weight: 700; letter-spacing: -.4px; line-height: 1.3; overflow-wrap: anywhere; }
-.notes, .summary { color: var(--label-2); font-size: 14px; margin: 0 0 12px 37px; max-width: 560px; }
+.lh h2 { font-size: 26px; font-weight: 700; letter-spacing: -.45px; line-height: 1.3; overflow-wrap: anywhere; flex: 1; min-width: 0; }
+.lh h2 small { font-size: 15px; font-weight: 400; color: var(--label-2); letter-spacing: -.1px; margin-left: 10px; white-space: nowrap; }
+.lh-end { display: flex; align-items: center; gap: 8px; flex: none; margin-top: 1px; }
+.notes, .summary { color: var(--label-2); font-size: 14px; margin: 0 0 12px 37px; max-width: 580px; }
+.summary b { color: var(--label); font-weight: 600; }
+.summary .warn { color: var(--red); font-weight: 600; }
 .evs { margin: 0 0 16px 37px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .ev { display: flex; gap: 10px; font-size: 13px; line-height: 18px; color: var(--label-2); padding-left: 9px; border-left: 2px solid var(--c); }
 .ev time { flex: none; min-width: 40px; }
-.sec { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; padding: 24px 0 7px 2px; margin-bottom: 4px; border-bottom: .5px solid var(--sep); }
+.sec { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; padding: 22px 0 7px 2px; margin-bottom: 4px; border-bottom: .5px solid var(--sep); }
 .sec svg { width: 16px; height: 16px; color: var(--c); }
 button.sec { width: 100%; text-align: left; }
 .dh { display: flex; align-items: baseline; gap: 10px; padding: 16px 0 4px 2px; margin-top: 12px; border-top: .5px solid var(--sep); }
 .dh b { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
 .dh span { font-size: 14px; font-weight: 600; color: var(--label-2); }
 .dh + .evs { margin-left: 2px; margin-bottom: 8px; }
-.todo { border-radius: 9px; margin: 0 -10px; padding: 0 10px; }
-.todo .tr { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; width: 100%; text-align: left; }
+.todo { border-radius: 9px; margin: 0 -10px; padding: 0 10px; transition: background-color .12s ease; }
+.todo:not(.open):hover { background: var(--fill-2); }
+.todo .tr { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; width: 100%; text-align: left; cursor: pointer; }
 .todo .tm { flex: 1; min-width: 0; }
 .todo .tt svg { width: 14px; height: 14px; color: #f5b400; vertical-align: -2px; margin-right: 5px; }
-.todo .ts { color: var(--label-2); font-size: 12.5px; }
+.todo .ts { color: var(--label-2); font-size: 12.5px; display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin-top: 1px; }
+.todo .ts > * + *::before { content: "·"; margin: 0 5px; color: var(--label-3); }
+.pdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; flex: none; vertical-align: 1px; }
+.todo .ts .rep { font-size: 12px; color: var(--label-2); }
 .todo .rt { display: flex; align-items: center; gap: 12px; color: var(--label-2); font-size: 13px; white-space: nowrap; padding-top: 1px; }
 .flag { display: inline-flex; align-items: center; gap: 3px; }
 .flag svg { width: 12px; height: 12px; stroke-width: 2; }
 .flag.hot { color: var(--red); }
 .chip-t { border: 1px dashed var(--label-3); border-radius: 5px; padding: 0 6px; font-size: 12px; line-height: 18px; }
 .todo.done .tt { color: var(--label-2); text-decoration: line-through; }
-/* An opened item becomes a card in place. */
-.todo.open { background: var(--sheet); box-shadow: 0 0 0 .5px var(--glass-edge), 0 8px 26px rgba(0, 0, 0, .13); margin: 10px -16px; padding: 7px 16px 14px; animation: pop .2s cubic-bezier(.25, 1.1, .4, 1); transform-origin: center top; }
+.todo.skipped .tt { color: var(--label-2); }
+
+/* An opened item or habit occurrence becomes a card in place. */
+.todo.open { background: var(--sheet); box-shadow: 0 0 0 .5px var(--glass-edge), 0 8px 26px rgba(0, 0, 0, .13); margin: 10px -16px; padding: 8px 16px 14px; animation: pop .2s cubic-bezier(.25, 1.1, .4, 1); transform-origin: center top; }
 .todo.open .tt { font-weight: 600; }
 .card { margin-left: 27px; }
 .card .cn { color: var(--label-2); font-size: 14px; padding: 0 0 12px; }
@@ -119,35 +144,106 @@ button.sec { width: 100%; text-align: left; }
 .card .sg { display: flex; align-items: center; gap: 8px; background: var(--fill-2); border-radius: 9px; padding: 9px 9px 9px 12px; font-size: 13px; margin-bottom: 12px; }
 .card .sg div { flex: 1; min-width: 0; }
 .card .sg b { font-weight: 600; }
-.card .cm { display: flex; flex-wrap: wrap; gap: 6px; }
-.ck { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 6px; background: var(--fill); font-size: 12.5px; color: var(--label-2); }
-.ck { max-width: 100%; overflow: hidden; white-space: nowrap; }
+.card .cm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ck { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 6px; background: var(--fill); font-size: 12.5px; color: var(--label-2); max-width: 100%; overflow: hidden; white-space: nowrap; }
+.ck:hover { background: color-mix(in srgb, var(--fill) 65%, var(--label-3)); color: var(--label); }
 .ck svg { width: 13px; height: 13px; stroke-width: 1.9; flex: none; }
-.ck i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-.empty { color: var(--label-2); font-size: 14px; padding: 10px 0 0 37px; }
-.chk { --c: var(--blue); width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--label-3); flex: none; display: grid; place-items: center; margin-top: 2px; transition: background .15s, border-color .15s; }
+.ck i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.ck.trash { margin-left: auto; padding: 0 7px; background: transparent; color: var(--label-3); }
+.ck.trash:hover { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+
+/* Unified rounded-square checkbox tinted by project colour. */
+.chk { --c: var(--blue); width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--c) 55%, var(--label-3)); flex: none; display: grid; place-items: center; margin-top: 2px; transition: background-color .15s, border-color .15s, transform .12s; }
 .chk::after { content: ""; width: 8px; height: 4px; border-left: 1.8px solid #fff; border-bottom: 1.8px solid #fff; transform: rotate(-45deg) translate(.5px, -1px) scale(0); transition: transform .2s cubic-bezier(.3, 1.5, .5, 1); }
 .chk.on { background: var(--c); border-color: var(--c); }
 .chk.on::after { transform: rotate(-45deg) translate(.5px, -1px) scale(1); }
+.chk.skip { border-style: dashed; border-color: var(--label-3); background: transparent; }
+.chk.skip::after { width: 7px; height: 0; border-left: 0; border-bottom: 1.8px solid var(--label-2); transform: none; }
+
 .fab { position: fixed; right: 34px; bottom: 30px; z-index: 9; width: 52px; height: 52px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 40%, transparent); }
+.fab:hover { filter: brightness(1.06); }
+.fab:active { transform: scale(.94); }
 .fab svg { width: 24px; height: 24px; stroke-width: 2.2; }
 body[data-mode="cal"] .fab { display: none; }
 
+/* ---------- habits page: unified rows + 7-day circle strip ---------- */
+.week-cap { height: 30px; border-radius: 15px; font-size: 13px; }
+.week-cap button { height: 30px; padding: 0 10px; }
+.week-cap button:nth-child(2) { padding: 0 12px; white-space: nowrap; }
+.hnotice { display: flex; align-items: center; gap: 10px; margin: 0 0 14px 37px; padding: 8px 12px; border-radius: 10px; background: var(--fill-2); font-size: 13px; color: var(--label-2); }
+.hnotice span { flex: 1; min-width: 0; }
+.hhead { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 34px); align-items: end; gap: 4px; padding: 6px 4px 8px; border-bottom: .5px solid var(--sep); }
+.hhead .hcol { text-align: center; font-size: 11px; line-height: 1.35; color: var(--label-2); }
+.hhead .hcol b { display: block; font-size: 12px; font-weight: 500; color: var(--label); margin-top: 1px; }
+.hhead .hcol.tdy, .hhead .hcol.tdy b { color: var(--red); font-weight: 600; }
+
+.hrow-wrap { border-bottom: .5px solid var(--sep); }
+.hrow-wrap:last-child { border-bottom: 0; }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 34px); align-items: center; gap: 4px; padding: 11px 4px; border-radius: 10px; margin: 0 -4px; transition: background-color .12s ease; }
+.hrow:hover { background: var(--fill-2); }
+.hinfo { min-width: 0; text-align: left; padding-right: 10px; }
+.hinfo .ht { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.hinfo .ht span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.hinfo .hs { display: flex; align-items: center; gap: 5px; margin-top: 2px; padding-left: 14px; font-size: 12.5px; color: var(--label-2); min-width: 0; }
+.hinfo .hs .hstxt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hinfo .hs svg { width: 12px; height: 12px; flex: none; opacity: .8; }
+.hinfo .hscore { margin-left: auto; flex: none; font-weight: 500; color: var(--label-2); }
+
+/* 7-day circle cells */
+.hcell { position: relative; display: grid; place-items: center; height: 34px; }
+.hdot { --c: var(--purple); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; transition: transform .12s ease, background-color .14s ease, border-color .14s ease; }
+.hdot:not(:disabled):hover { transform: scale(1.08); }
+.hdot.done { background: var(--c); color: #fff; }
+.hdot.done::after { content: ""; width: 8px; height: 4.5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(.5px, -1px); }
+.hdot.skip { border: 1.4px dashed var(--label-3); color: var(--label-2); }
+.hdot.skip::after { content: ""; width: 8px; height: 0; border-bottom: 1.8px solid var(--label-2); }
+.hdot.miss { border: 1.4px solid var(--sep); background: var(--fill-2); }
+.hdot.open { border: 1.8px solid var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); }
+.hdot.future { border: 1.3px solid var(--sep); opacity: .35; }
+.hdot.sel { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--c); }
+.hoff { width: 4px; height: 4px; border-radius: 50%; background: var(--label-3); opacity: .55; }
+.hcell > .pop { top: calc(100% + 6px); right: -6px; left: auto; transform-origin: calc(100% - 18px) 0; }
+
+/* Inline habit rule editor card */
+.hcard { background: var(--sheet); box-shadow: 0 0 0 .5px var(--glass-edge), 0 8px 26px rgba(0, 0, 0, .13); border-radius: 12px; margin: 8px -12px 14px; padding: 14px 16px; animation: pop .2s cubic-bezier(.25, 1.1, .4, 1); transform-origin: center top; display: grid; gap: 11px; }
+.hcard .htitle { font-size: 16px; font-weight: 600; width: 100%; border: 0; background: none; color: var(--label); outline: none; font-family: inherit; }
+.hcard .hnotes { font-size: 13.5px; width: 100%; border: 0; background: none; color: var(--label-2); outline: none; font-family: inherit; resize: none; }
+.hcard .htitle::placeholder, .hcard .hnotes::placeholder { color: var(--label-3); }
+.wd-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.wd-pill { width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--label-2); font-size: 13px; font-weight: 500; display: grid; place-items: center; }
+.wd-pill.on { background: var(--c, var(--purple)); color: #fff; font-weight: 600; }
+.hgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+.hfoot { display: flex; align-items: center; gap: 8px; padding-top: 6px; border-top: .5px solid var(--sep); }
+.hfoot .hrule-note { font-size: 12px; color: var(--label-2); flex: 1; min-width: 0; }
+.hpaused-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: .5px solid var(--sep); }
+.hpaused-row:last-child { border-bottom: 0; }
+.hpaused-row .hinfo { opacity: .68; flex: 1; }
+
+/* Apple-style switch */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.switch input { -webkit-appearance: none; appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: var(--fill); position: relative; transition: background .15s; cursor: pointer; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
+.switch input:checked { background: var(--green); }
+.switch input:checked::after { transform: translateX(16px); }
+
 /* ---------- calendar ---------- */
-.main { min-width: 0; padding: 16px 32px 48px 26px; }
-.bar { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 18px; }
+.main { min-width: 0; padding: 14px 32px 48px 26px; }
+.bar { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 16px; }
+body:not([data-mode="cal"]) .bar { min-height: 36px; margin-bottom: 6px; }
 .bar h1 { font: 400 28px/1.15 -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif; letter-spacing: -.5px; color: var(--label-2); white-space: nowrap; }
 .bar h1 b { font-weight: 700; color: var(--label); margin-right: 4px; }
 .tools { margin-left: auto; display: flex; align-items: center; gap: 10px; position: relative; }
 .seg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; }
 .seg button { height: 30px; padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 500; }
 .seg button.on { background: var(--seg-on); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 2px 6px rgba(0, 0, 0, .12); }
+.seg.small button { flex: 1 0 auto; height: 26px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
 .cap { display: flex; align-items: center; height: 34px; border-radius: 17px; background: var(--fill); font-size: 14px; font-weight: 500; }
 .cap button { height: 34px; padding: 0 12px; display: grid; place-items: center; }
 .cap button + button { border-left: .5px solid var(--sep); }
 .cap svg { width: 15px; height: 15px; stroke-width: 2.2; }
 .cap .red { color: var(--red); }
 .rbtn { width: 34px; height: 34px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; position: relative; flex: none; }
+.rbtn:hover { background: color-mix(in srgb, var(--fill) 65%, var(--label-3)); }
 .rbtn.on { background: var(--blue); color: #fff; }
 .rbtn svg { width: 17px; height: 17px; }
 .badge { position: absolute; top: -4px; right: -5px; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
@@ -158,7 +254,6 @@ body[data-mode="cal"] .fab { display: none; }
 .hours div { height: var(--hour); color: var(--label-2); font-size: 11px; font-weight: 500; text-align: right; padding-right: 9px; transform: translateY(-7px); }
 .nowcap { position: absolute; right: 4px; transform: translateY(-50%); background: var(--red); color: #fff; font-size: 11px; font-weight: 600; border-radius: 8px; padding: 1px 6px; z-index: 3; }
 .col { position: relative; background: linear-gradient(var(--sep) 1px, transparent 1px) left top / 100% var(--hour) repeat-y; }
-/* Every block takes its colour from its project. Events have a bar; tasks have a checkbox. */
 .blk { position: absolute; border-radius: 6px; padding: 3px 7px 3px 10px; overflow: hidden; font-size: 12.5px; line-height: 1.32; display: flex; gap: 6px; align-items: flex-start; text-align: left; background: color-mix(in srgb, var(--c) 20%, var(--bg)); color: color-mix(in srgb, var(--c) 62%, var(--mix)); }
 .blk .bx { min-width: 0; }
 .blk .bt, .blk .bm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -168,7 +263,7 @@ body[data-mode="cal"] .fab { display: none; }
 .blk.short .bx { display: flex; gap: 7px; align-items: baseline; }
 .blk.event::before { content: ""; position: absolute; left: 3px; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--c); }
 .blk.task { padding-left: 7px; background: color-mix(in srgb, var(--c) 12%, var(--bg)); }
-/* Suggested by an agent, waiting for the user: same slot, dashed outline, lighter fill. */
+.blk.habit { cursor: pointer; }
 .blk.tent { background: color-mix(in srgb, var(--c) 5%, var(--bg)); border: 1px dashed color-mix(in srgb, var(--c) 65%, var(--bg)); cursor: pointer; padding-left: 9px; }
 .blk.tent::before { display: none; }
 .blk.tent .bt { font-weight: 500; }
@@ -256,9 +351,11 @@ body[data-mode="cal"] .fab { display: none; }
 .sec.fold .chev { width: 13px; height: 13px; stroke-width: 2.4; color: var(--label-3); transform: rotate(90deg); transition: transform .15s; }
 .sec.fold.shut .chev { transform: none; }
 .logged { color: var(--label-2); font-size: 13px; padding: 18px 0 6px 2px; }
+.logged:hover { color: var(--label); }
 .blank { display: grid; justify-items: center; gap: 6px; padding: 80px 20px; text-align: center; color: var(--label-2); font-size: 14px; }
 .blank b { font-size: 17px; font-weight: 600; color: var(--label); }
 .hint { color: var(--label-2); font-size: 13px; padding: 4px 8px; margin: 0; }
+
 /* ---------- importance and the four quadrants ---------- */
 .imp { color: var(--orange); font-weight: 800; margin-right: 5px; }
 button.ck { cursor: pointer; }
@@ -287,14 +384,12 @@ button.ck { cursor: pointer; }
 /* ---------- focus: the pomodoro timer ---------- */
 #focus-slot { display: contents; }
 body[data-mode="focus"] :is(#side-tasks, #side-cal, #cal, #list, .only-cal, .fab), body:not([data-mode="focus"]) :is(#side-focus, #focus) { display: none; }
-/* A tomato is the unit: filled when earned, an outline when still to do. */
 .tom { width: 14px; height: 14px; flex: none; color: var(--tomato); vertical-align: -2.5px; }
 .tom.off { color: var(--label-3); }
 .tc { white-space: nowrap; }
 .tc .tom { margin-right: 2px; }
 .nv .tom, .sec .tom { width: 14px; height: 14px; color: var(--tomato); margin-right: 2px; }
 .nv .tom.off { color: var(--label-3); }
-/* While a timer runs the timer page takes the whole window, tinted with the project's colour. */
 body[data-zen] { background: color-mix(in srgb, var(--zc) 7%, var(--bg)); }
 body[data-zen] :is(.sidebar, .bar, .tabbar) { display: none; }
 body[data-zen] .app { grid-template-columns: minmax(0, 1fr); }
@@ -323,10 +418,10 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .za { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
 .zb { height: 44px; min-width: 128px; padding: 0 22px; border-radius: 22px; background: var(--fill); font-size: 15px; font-weight: 600; }
 .zb.go { background: var(--blue); color: #fff; min-width: 170px; }
+.zb:active { transform: scale(.97); }
 .zf { color: var(--label-2); font-size: 13px; margin-top: 22px; }
 .nv.sel .nl { font-weight: 600; }
 .nv .fdot { margin: 0 4px; }
-/* The running timer elsewhere in the app: a capsule in the toolbar that leads back to the timer page. */
 .fcap { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 9px; border-radius: 17px; background: var(--fill); font-size: 13px; min-width: 0; max-width: 260px; }
 .fcap b { font-weight: 600; font-size: 14px; white-space: nowrap; }
 .fcap span { color: var(--label-2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -334,18 +429,16 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .ring circle { fill: none; stroke-width: 2.4; }
 .ring .r0 { stroke: var(--label-3); }
 .ring .r1 { stroke: currentColor; stroke-linecap: round; }
-/* On an item row: a play button on hover, and the countdown while it is the one being worked on. */
 .play { width: 22px; height: 22px; border-radius: 50%; background: var(--fill); color: var(--label-2); display: grid; place-items: center; }
 .play svg { width: 10px; height: 10px; margin-left: 1px; }
 @media (hover: hover) { .todo .play { opacity: 0; } .todo:hover .play, .todo.open .play, .play:focus-visible { opacity: 1; } }
 .fgo { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: color-mix(in srgb, var(--c) 70%, var(--mix)); }
 .fgo .ring { width: 14px; height: 14px; }
 .ck.go { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); font-weight: 500; }
+.ck.go:hover { background: color-mix(in srgb, var(--blue) 22%, transparent); color: var(--blue); }
 .ck.go svg { width: 10px; height: 10px; }
-/* What was actually done: a thin line in the project's colour beside the plan. */
 .fs { position: absolute; left: -5px; width: 3px; border-radius: 2px; background: var(--c); z-index: 1; }
 .wk .fs { left: 0; width: 2px; }
-/* A session nothing was planned for is a block of its own: an outline, lighter than the plan. */
 .blk.ses { padding-left: 6px; gap: 5px; background: color-mix(in srgb, var(--c) 10%, var(--bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, var(--bg)); cursor: pointer; }
 .blk.ses .tom { width: 12px; height: 12px; margin-top: 2px; }
 .blk.ses.short .tom { margin-top: 0; }
@@ -353,7 +446,6 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .wk .blk.ses { padding-left: 4px; gap: 4px; }
 .blk.ses.narrow .tom { display: none; }
 .blk[data-fpop] { cursor: pointer; }
-/* Statistics, after Screen Time: a few figures, a week of stacked bars, then where the time went. */
 .figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 10px 0 26px 2px; }
 .figs span, .figs em { display: block; font-style: normal; font-size: 12.5px; color: var(--label-2); }
 .figs b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -.6px; line-height: 1.25; white-space: nowrap; }
@@ -377,14 +469,16 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .srow .sbar i { display: block; height: 100%; border-radius: 2px; background: var(--c); }
 .rrow { display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); margin: 0 -8px; padding: 7px 10px; border-radius: 8px; font-size: 14.5px; text-align: left; }
 .rrow:hover, .rrow[aria-expanded="true"] { background: var(--fill); }
-/* A record opens a popover that says what the session was for. */
 .ranch { position: relative; }
 .ranch > .pop { top: calc(100% + 2px); left: 94px; }
-.zs .anch { position: relative; display: inline-flex; }
+.zs .anch, .cm .anch { position: relative; display: inline-flex; }
 .zs .anch > .pop { top: calc(100% + 8px); left: 50%; margin-left: -143px; text-align: left; color: var(--label); }
+.cm .anch > .pop { top: calc(100% + 6px); left: 0; text-align: left; }
 .zlink { color: var(--blue); font-size: 14px; }
 .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
 .form .lbl { display: grid; gap: 4px; font-size: 12px; color: var(--label-2); }
+.frow { display: flex; align-items: center; gap: 8px; }
+.frow .fld { width: auto; flex: 1; }
 .fld { height: 32px; width: 100%; min-width: 0; border: 0; border-radius: 8px; background: var(--fill); color: var(--label); font: inherit; font-size: 14px; letter-spacing: inherit; padding: 0 10px; }
 .fld::placeholder { color: var(--label-3); opacity: 1; }
 .rrow time { flex: none; width: 92px; color: var(--label-2); font-size: 13px; }
@@ -392,21 +486,23 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .rrow em { font-style: normal; color: var(--label-2); font-size: 13px; white-space: nowrap; }
 
 /* Mockup-only control for switching the sample data. Not part of the product. */
-.demo { margin-top: auto; padding: 16px 2px 8px; display: grid; gap: 6px; font-size: 11.5px; color: var(--label-2); }
-.demo .seg button { flex: 1; height: 26px; padding: 0; font-size: 12px; }
+.demo { margin-top: auto; padding: 14px 2px 6px; display: grid; gap: 6px; font-size: 11.5px; color: var(--label-2); }
+.demo .seg button { flex: 1; height: 26px; padding: 0; font-size: 11.5px; }
 
 /* ---------- popovers ---------- */
-@keyframes pop { from { opacity: 0; transform: scale(.92); } }
-.pop, .panel { z-index: 20; border-radius: 14px; background: var(--pop); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: var(--shadow); animation: pop .22s cubic-bezier(.25, 1.25, .4, 1); color: var(--label); }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+.pop, .panel { z-index: 20; border-radius: 14px; background: var(--pop); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: var(--shadow); animation: pop .2s cubic-bezier(.25, 1.25, .4, 1); color: var(--label); }
 .pop { position: absolute; width: 286px; padding: 14px; font-size: 13px; transform-origin: 24px 0; }
 .pop .pt { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
 .pop .pt i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 .pop .pw { color: var(--label-2); margin: 2px 0 0 16px; }
 .pop .pr { margin-top: 11px; padding-top: 11px; border-top: .5px solid var(--sep); }
 .pop .pr span { display: block; color: var(--label-2); font-size: 12px; margin-bottom: 1px; }
-.pop .pa { display: flex; gap: 8px; margin-top: 13px; }
+.pop .pa { display: flex; gap: 8px; margin-top: 12px; }
+.pop .links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; }
 .pbtn { flex: 1; height: 30px; border-radius: 15px; background: var(--fill); font-weight: 500; font-size: 13px; }
 .pbtn.go { background: var(--blue); color: #fff; }
+.pbtn:active, .sb:active { transform: scale(.97); }
 
 .panel { position: absolute; top: 44px; right: 0; width: 380px; max-height: 70vh; overflow-y: auto; padding: 6px 0 4px; transform-origin: calc(100% - 60px) 0; }
 .panel h3 { font-size: 12px; font-weight: 600; color: var(--label-2); padding: 10px 16px 2px; }
@@ -419,6 +515,7 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .ico { width: 28px; height: 28px; border-radius: 7px; background: var(--c, var(--gray)); color: #fff; display: grid; place-items: center; flex: none; }
 .ico svg { width: 16px; height: 16px; stroke-width: 2; }
 .tb { color: var(--blue); font-size: 14px; white-space: nowrap; }
+.tb.danger { color: var(--red); }
 .sb { height: 28px; padding: 0 13px; border-radius: 14px; background: var(--fill); font-size: 13px; font-weight: 500; }
 .sb.go { background: var(--blue); color: #fff; }
 
@@ -426,18 +523,20 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .hud.on { display: flex; animation: pop .22s cubic-bezier(.25, 1.25, .4, 1); transform-origin: center; }
 .hud button { color: var(--blue); font-weight: 600; }
 
-/* ---------- signing in on another device ---------- */
+/* ---------- signing in ---------- */
 .auth { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: grid; place-items: center; padding: 20px; background: linear-gradient(var(--group), var(--group)), var(--bg); }
-.auth-card { width: min(360px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 32px 28px 22px; border-radius: 18px; background: var(--sheet); box-shadow: var(--shadow); text-align: center; }
-.auth-card h1 { font-size: 30px; font-weight: 700; letter-spacing: -.6px; }
+.auth-card { width: min(360px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 30px 28px 22px; border-radius: 18px; background: var(--sheet); box-shadow: var(--shadow); text-align: center; }
+.auth-card .kmark { width: 48px; height: 48px; justify-self: center; margin-bottom: -2px; }
+.auth-card h1 { font-size: 28px; font-weight: 700; letter-spacing: -.6px; }
 .auth-card h2 { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
 .auth-card p { color: var(--label-2); font-size: 14px; overflow-wrap: anywhere; }
 .auth-card .tip { font-size: 12px; }
 .auth-card .warn, .g-form .warn { text-align: left; font-size: 12.5px; color: color-mix(in srgb, var(--orange) 72%, var(--label)); }
 .auth-card .pbtn { flex: none; height: 38px; border-radius: 19px; font-size: 15px; margin-top: 6px; }
 .auth-card .tb { justify-self: center; font-size: 13.5px; padding: 4px 8px; }
-.auth-card .lbl { text-align: left; font-size: 12.5px; color: var(--label-2); }
-.pin-in { height: 46px; margin-top: 6px; border-radius: 8px; background: var(--fill); display: grid; place-items: center; font-size: 24px; font-weight: 600; letter-spacing: 10px; padding-left: 10px; color: var(--label); }
+.auth-card .lbl { text-align: left; font-size: 12.5px; color: var(--label-2); display: grid; gap: 4px; }
+.auth-card .fld { height: 38px; font-size: 15px; }
+.pin-in { height: 46px; margin-top: 2px; border-radius: 8px; background: var(--fill); display: grid; place-items: center; font-size: 24px; font-weight: 600; letter-spacing: 10px; padding-left: 10px; color: var(--label); }
 .pin-show { font-size: 30px; font-weight: 700; letter-spacing: 8px; padding-left: 8px; margin-top: -6px; }
 .qr { width: 196px; height: 196px; justify-self: center; border-radius: 12px; background: #fff; fill: #000; }
 .qr.blank { display: grid; place-content: center; justify-items: center; gap: 10px; background: var(--fill); color: var(--label-2); font-size: 13px; }
@@ -465,29 +564,48 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 pre.cli { margin: 0; padding: 13px 14px; overflow-x: auto; line-height: 1.75; }
 pre.cli .c { color: var(--label-2); }
 
-/* ---------- iPhone: calendar and tasks become two tabs ---------- */
+/* ---------- phone width: clean drill-down instead of stacked navigation ---------- */
 .tabbar { display: none; }
 @media (max-width: 860px) {
-  .app { display: block; }
-  .sidebar { position: static; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px 16px 0; }
-  .mode, body[data-mode="cal"] .sidebar { display: none; }
+  .app { display: flex; flex-direction: column; }
+  .sidebar { position: static; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px 16px 110px; }
+  .mode, body[data-mode="cal"] .sidebar, .sbar-in kbd { display: none; }
+  /* In items mode on phone widths, either the list picker (root) or the active list (list) is shown. */
+  body[data-mode="tasks"][data-mnav="list"] .sidebar { display: none; }
+  body[data-mode="tasks"][data-mnav="root"] #list { display: none; }
+  body[data-mode="tasks"][data-mnav="root"] .main { order: -1; padding: 10px 16px 0; }
+  body[data-mode="tasks"][data-mnav="root"] .sidebar { order: 1; padding-top: 2px; }
+  .mback { display: inline-flex; align-items: center; gap: 2px; color: var(--blue); font-size: 16px; margin: -2px 0 8px -6px; padding: 4px 6px 4px 2px; }
+  .mback svg { width: 20px; height: 20px; stroke-width: 2.2; }
   .main { padding: 14px 16px 110px; }
   .bar { flex-wrap: wrap; gap: 10px; }
   .bar h1 { width: 100%; font-size: 30px; }
   .tools { margin-left: 0; width: 100%; }
   .tools .seg { margin-right: auto; }
-  body[data-mode="tasks"] .bar h1 { width: auto; flex: 1; }
-  body[data-mode="tasks"] .tools { width: auto; }
+  body[data-mode="tasks"] .bar h1, body[data-mode="focus"] .bar h1 { width: auto; flex: 1; }
+  body[data-mode="tasks"] .tools, body[data-mode="focus"] .tools { width: auto; }
   .seg button { padding: 0 11px; }
   .nav-cap { display: none; }
   .panel { left: 0; right: 0; width: auto; }
-  /* Month cells are too narrow for titles: show one dot per item, as on iPhone. */
   .mo-head div { text-align: center; padding: 0 0 6px; font-size: 12px; }
   .mcell { min-height: 62px; padding: 4px 2px; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 3px; }
   .mday { width: 100%; justify-content: center; margin-bottom: 1px; }
   .me { width: auto; } .me .mt, .me .mx, .more { display: none; }
   .yr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
   .list { margin-top: 0; }
+  .notes, .summary, .evs, .hnotice { margin-left: 0; }
+  .lh { flex-wrap: wrap; }
+  .lh h2 small { display: block; margin: 2px 0 0; font-size: 14px; }
+  .hhead { display: none; }
+  .hrow { grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 8px; padding: 12px 2px; }
+  .hinfo { grid-column: 1 / -1; padding-right: 0; }
+  .hcell { height: auto; grid-template-rows: 14px 28px; align-items: center; gap: 3px; }
+  .hcell::before { content: attr(data-wd); font-size: 10.5px; line-height: 14px; color: var(--label-2); }
+  .hcell.tdy::before { color: var(--red); font-weight: 600; }
+  .hcell > .pop { position: fixed; left: 16px; right: 16px; top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); width: auto; transform-origin: center bottom; }
+  .hcard { margin: 8px 0 14px; }
+  .hgrid { grid-template-columns: minmax(0, 1fr); }
+  .todo.open { margin: 8px 0; padding: 8px 12px 14px; }
   .demo { display: none; }
   .fcap span { display: none; }
   .fcap { padding-right: 11px; }
@@ -508,19 +626,18 @@ pre.cli .c { color: var(--label-2); }
 }
 </style>
 </head>
-<body data-mode="tasks">
+<body data-mode="tasks" data-mnav="list">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-week" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M9.2 10v10.5M14.8 10v10.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 4.5l3 3-3 3"/><path d="M4 11V9.5a2 2 0 012-2h14"/><path d="M7 19.5l-3-3 3-3"/><path d="M20 13v1.5a2 2 0 01-2 2H4"/></symbol>
   <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13.5l2.4-7.2A2 2 0 018.3 5h7.4a2 2 0 011.9 1.3l2.4 7.2v4a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 13.5h4.5a3.5 3.5 0 007 0H20"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r="1" fill="currentColor"/><circle cx="4.8" cy="12" r="1" fill="currentColor"/><circle cx="4.8" cy="17" r="1" fill="currentColor"/></symbol>
   <symbol id="i-checklist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-pluscircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
   <symbol id="i-term" viewBox="0 0 24 24"><path d="M5 8l4.5 4L5 16M12.5 16.5H19"/></symbol>
@@ -533,16 +650,15 @@ pre.cli .c { color: var(--label-2); }
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
   <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 11.2a2 2 0 002 1.8h5.2a2 2 0 002-1.8L17.5 7"/></symbol>
   <symbol id="i-tom" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.6" fill="currentColor"/><path d="M12 7.8V4.2M12 7.6c-1.3-1.5-2.9-1.8-4.3-1.3M12 7.6c1.3-1.5 2.9-1.8 4.3-1.3" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-tom-o" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.2V4.2M12 7c-1.3-1.5-2.9-1.8-4.3-1.3M12 7c1.3-1.5 2.9-1.8 4.3-1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M6 19.5v-7M12 19.5v-14M18 19.5v-10" stroke-width="2.6"/></symbol>
   <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4M9.5 3h5M12 3v3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
 <div class="app">
-  <!-- The sidebar navigates within the current mode: calendar or items. -->
   <aside class="sidebar glass">
     <div class="seg mode" role="group" aria-label="模式"><button data-mode="tasks">事项</button><button data-mode="cal">日历</button><button data-mode="focus">专注</button></div>
     <div id="side-cal">
@@ -550,9 +666,23 @@ pre.cli .c { color: var(--label-2); }
       <div class="s-label">项目</div>
       <div class="projects" id="cal-projects"></div>
     </div>
-    <div id="side-tasks"><div class="nav" id="nav"></div></div>
+    <div id="side-tasks">
+      <div class="sbar-in">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input id="search-input" type="text" placeholder="搜索" aria-label="搜索事项" autocomplete="off">
+        <kbd id="search-kbd">⌘K</kbd>
+        <button id="search-clr" class="clr" style="display:none" aria-label="清除搜索"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="nav" id="nav"></div>
+    </div>
     <div id="side-focus"></div>
-    <div class="demo">设计稿演示数据<div class="seg"><button data-set="normal">日常</button><button data-set="busy">拥挤</button><button data-set="empty">空白</button></div><div class="seg"><button data-fx="ff">专注计时快进 10 分钟</button></div>换设备登录<div class="seg"><button data-signin="qr">扫码</button><button data-signin="expired">过期</button><button data-signin="approve">授权</button><button data-signin="code">接收</button><button data-signin="gone">失效</button></div></div>
+    <div class="demo">
+      设计稿演示数据
+      <div class="seg"><button data-set="normal">日常</button><button data-set="busy">拥挤</button><button data-set="empty">空白</button></div>
+      <div class="seg"><button data-fx="ff">专注计时快进 10 分钟</button></div>
+      登录与换设备
+      <div class="seg"><button data-signin="login">登录</button><button data-signin="qr">扫码</button><button data-signin="approve">授权</button><button data-signin="code">接收</button><button data-signin="gone">失效</button></div>
+    </div>
   </aside>
 
   <main class="main">
@@ -573,7 +703,7 @@ pre.cli .c { color: var(--label-2); }
     <div id="focus"></div>
   </main>
 
-  <button class="fab" aria-label="新事项"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button class="fab" id="fab-btn" aria-label="新事项"><svg class="i"><use href="#i-plus"/></svg></button>
 
   <nav class="tabbar glass" aria-label="切换">
     <button data-mode="tasks"><svg class="i"><use href="#i-checklist"/></svg>事项</button>
@@ -585,14 +715,15 @@ pre.cli .c { color: var(--label-2); }
 <div class="hud glass" id="hud"></div>
 
 <script>
-// Sample data for October 2026. Today is Tue Oct 13.
-// Three sets: an ordinary week, an overloaded one that stresses the layout, and a brand-new empty account.
+// Sample data for October 2026. Today is Tue Oct 13, 10:40.
 const H0 = 0, H1 = 24, YEAR = 2026, MONTH = 9, TODAY = 13, NOW = 10 + 40 / 60;
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+const DAY_LETTERS = ['一', '二', '三', '四', '五', '六', '日'];
 const PALETTE = ['var(--blue)', 'var(--indigo)', 'var(--orange)', 'var(--teal)', 'var(--green)', 'var(--pink)', 'var(--purple)', 'var(--brown)'];
 
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
 function normalData() {
-  // A project is both a task list and a calendar colour: events and tasks belong to one.
   const projects = {
     keduly: { name: 'Keduly 开发', c: 'var(--blue)', notes: '给 AI 用的日历：Go 服务、CalDAV 同步、命令行。目标是 10 月 20 日发布第一个能自己用起来的版本。' },
     team: { name: '团队事务', c: 'var(--indigo)', notes: '周报、周会和各种例行的事。' },
@@ -601,13 +732,11 @@ function normalData() {
     life: { name: '生活', c: 'var(--green)' },
   };
   const areas = [['工作', ['keduly', 'team', 'client']], ['个人', ['hike', 'life']]];
-  // Suggestions from agents. Each is confirmed or rejected on its own.
   const props = {
     prep: { state: 'pending', who: 'Claude Code', what: '新建事项，排到今天 09:30', why: '设计评审 10:00 开始，材料还没准备。' },
     weekly: { state: 'pending', who: 'Claude Code', what: '排到今天 14:00', why: '今天 18:00 截止，这是下午第一个 1 小时空档。' },
     dentist: { state: 'pending', who: 'Claude Code', what: '从周三 10:30 改到周五 10:00', why: '和「客户演示」时间冲突。' },
   };
-  // date: day of October. prop + role: 'add' = the suggestion would create it, 'remove' = take it away.
   const items = [
     { date: 8, s: 14, e: 15, t: '节后计划会', k: 'event', p: 'team' },
     { date: 9, s: 10, e: 11.5, t: '需求评审', k: 'event', p: 'keduly' },
@@ -618,7 +747,7 @@ function normalData() {
     { date: 13, s: 12, e: 13, t: '午饭 · 和李然', k: 'event', p: 'life' },
     { date: 13, s: 14, e: 15, t: '写周报', k: 'task', task: 'weekly', p: 'team', prop: 'weekly', role: 'add' },
     { date: 13, s: 15.5, e: 17, t: '实现 CalDAV 同步', k: 'task', task: 'caldav', p: 'keduly' },
-    { date: 13, s: 18.5, e: 19.5, t: '健身', k: 'event', p: 'life' },
+    { date: 13, s: 19.5, e: 20.5, t: '健身', k: 'event', p: 'life' },
     { date: 14, s: 10, e: 11.5, t: '客户演示', k: 'event', p: 'client' },
     { date: 14, s: 10.5, e: 11.5, t: '看牙', k: 'event', p: 'life', prop: 'dentist', role: 'remove' },
     { date: 14, s: 14, e: 16, t: '写 CLI 登录流程', k: 'task', task: 'cli', p: 'keduly' },
@@ -639,10 +768,7 @@ function normalData() {
     { date: 29, s: 14, e: 16, t: '整理月报', k: 'task', task: 'monthly', p: 'team' },
     { date: 29, s: 16, e: 17, t: '周会', k: 'event', p: 'team' },
   ];
-  // Daily stand-up on working days after the holiday week.
   for (const d of [8, 9, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30]) items.push({ date: d, s: 9, e: 9.5, t: '站会', k: 'event', p: 'team' });
-  // g: time bucket. p: project (none = inbox). h: heading inside the project. date: day it is planned for.
-  // when: confirmed slot. prop/slot: slot suggested by an agent. dueDate: day of the deadline.
   const tasks = [
     { id: 'landlord', g: 'inbox', t: '给房东回消息' },
     { id: 'fc', g: 'inbox', t: '调研 FullCalendar 授权' },
@@ -666,27 +792,42 @@ function normalData() {
     { id: 'book', g: 'later', p: 'life', t: '读《深度工作》' },
     { id: 'photos', g: 'later', p: 'life', t: '整理相册' },
   ];
+  for (const id of ['prep', 'caldav', 'weekly', 'cli', 'demo', 'notes', 'conflict', 'book']) tasks.find(t => t.id === id).imp = true;
+
+  // Habits: unified rules + per-day records (keys are day-of-October numbers).
+  const habits = [
+    {
+      id: 'walk', title: '晚饭后快走', p: 'life', weekdays: [1, 2, 3, 4, 5, 6, 7], time: '18:40', dur: 30, nextDay: false, rem: 0, paused: false, notes: '出门绕湖一圈，不带电脑。',
+      rec: { 7: { s: 'done', at: '18:48' }, 8: { s: 'done', at: '18:55' }, 9: { s: 'skip' }, 10: { s: 'done', at: '19:05' }, 11: { s: 'miss' }, 12: { s: 'done', at: '18:42' }, 13: { s: 'open' } },
+    },
+    {
+      id: 'wrap', title: '收工 · 写下明天第一步', p: 'keduly', weekdays: [1, 2, 3, 4, 5], time: '23:00', dur: 10, nextDay: false, rem: 5, paused: false, notes: '合上电脑前确认明天早上第一件事。',
+      rec: { 7: { s: 'done', at: '22:58' }, 8: { s: 'done', at: '23:10' }, 9: { s: 'done', at: '23:04' }, 12: { s: 'done', at: '23:02' }, 13: { s: 'done', at: '09:50' } },
+    },
+    {
+      id: 'bed', title: '上床休息', p: 'life', weekdays: [1, 2, 3, 4, 5, 6, 7], time: '00:00', dur: 0, nextDay: true, rem: 15, paused: false, notes: '',
+      rec: { 7: { s: 'done', at: '00:08' }, 8: { s: 'miss' }, 9: { s: 'done', at: '00:15' }, 10: { s: 'done', at: '00:02' }, 11: { s: 'miss' }, 12: { s: 'done', at: '00:11' }, 13: { s: 'open' } },
+    },
+    {
+      id: 'read-en', title: '晨间英文精读', p: '', weekdays: [1, 3, 5], time: '07:30', dur: 25, nextDay: false, rem: null, paused: true, notes: '先暂停，十月下旬恢复。',
+      rec: { 7: { s: 'done', at: '07:40' }, 9: { s: 'miss' } },
+    },
+  ];
+
   const recent = [
-    { id: 'gym', ico: 'phone', t: '「健身」从 18:00 改到 18:30', sub: 'iPhone 日历 · 今天 07:58' },
-    { id: 'fc', ico: 'term', c: 'var(--indigo)', t: '新建事项「调研 FullCalendar 授权」', sub: 'Codex · 昨天 21:14' },
+    { id: 'gym', ico: 'phone', t: '「健身」从 19:00 改到 19:30', sub: 'iPhone 日历 · 今天 07:58' },
+    { id: 'fc', ico: 'term', c: 'var(--indigo)', t: '新建事项「调研 FullCalendar 授权」', sub: 'Claude Code · 昨天 21:14' },
     { id: 'req', ico: 'person', c: 'var(--blue)', t: '完成了「整理需求文档」', sub: '你 · 昨天 17:40' },
     { id: 'api', ico: 'term', c: 'var(--indigo)', t: '「写接口文档」改到周四 13:00', sub: 'Claude Code · 昨天 16:05' },
   ];
-  // imp: marked important by the user. Urgency is never stored; it follows from the deadline.
-  for (const id of ['prep', 'caldav', 'weekly', 'cli', 'demo', 'notes', 'conflict', 'book']) tasks.find(t => t.id === id).imp = true;
-  // Focus sessions: the time actually spent. task: the item it counts towards (none = free focus).
-  // Free focus may be given a title (t) and filed under a project (p) afterwards.
-  // A session that ran its full length is one tomato; one that was given up keeps its minutes only.
   const sessions = [{ date: 12, s: 16, e: 16.2, task: 'req' }];
   const toms = (date, task, at, n) => { for (let k = 0; k < n; k++) sessions.push({ date, s: at + k * 0.5, e: at + k * 0.5 + 25 / 60, task }); };
   toms(7, 'book', 20, 2); toms(8, 'conflict', 10, 3); toms(8, 'review', 15, 1); toms(9, 'demo', 14, 2); toms(9, 'followup', 15.5, 2);
   toms(10, 'book', 9, 2); toms(10, 'hotel', 11, 1); toms(11, 'photos', 16, 1); toms(12, 'req', 10, 4); toms(12, 'caldav', 15 + 5 / 60, 2); toms(13, 'pr', 9 + 32 / 60, 1);
-  sessions.push({ date: 13, s: 8.5, e: 8.5 + 25 / 60 }, { date: 12, s: 20, e: 20 + 25 / 60, t: '读 CalDAV 的 RFC', p: tasks.find(t => t.id === 'caldav').p }, { date: 12, s: 21, e: 21.2 });
-  return { projects, areas, props, items, tasks, recent, sessions, done: ['req'], del: true, history: 5 };
+  sessions.push({ date: 13, s: 8.5, e: 8.5 + 25 / 60 }, { date: 12, s: 20, e: 20 + 25 / 60, t: '读 CalDAV 的 RFC', p: 'keduly' }, { date: 12, s: 21, e: 21.2 });
+  return { projects, areas, props, items, tasks, habits, recent, sessions, done: ['req'], del: true, history: 5 };
 }
 
-// Everything the ordinary week has, plus the cases that break layouts: long text, big counts,
-// overlapping and very short events, all-day and multi-day events, early and late hours, overdue items.
 function busyData() {
   const d = normalData(), done = [...d.done];
   d.areas.push(['副业', []]);
@@ -715,91 +856,169 @@ function busyData() {
   );
   for (let day = 19; day <= 30; day++) if (mondayIndex(day) < 5) d.items.push(
     { date: day, s: 11, e: 12, t: '候选人面试', k: 'event', p: 'hiring' }, { date: day, s: 15 + day % 3, e: 16 + day % 3, t: '渠道伙伴电话', k: 'event', p: 'q4' });
-  // A pile of agent suggestions across the week.
   [['写招聘 JD', 14, 9.5, 10.5, 'hiring'], ['回复开源 issue', 14, 16, 17, 'oss'], ['整理报税材料', 15, 14.5, 15.5, 'money'], ['备课：第 3 讲', 15, 19, 20.5, 'course'],
     ['写博客初稿', 16, 11, 12.5, 'blog'], ['背单词', 16, 7.5, 8, 'english'], ['比较三家装修报价', 16, 13, 14, 'reno'], ['更新渠道名单', 14, 11.5, 12, 'q4']].forEach(([t, date, s, e, p], k) => {
     const id = 's' + k, slot = `${DAY_NAMES[mondayIndex(date)]} ${hhmm(s)}`;
-    d.props[id] = { state: 'pending', who: k % 2 ? 'Codex' : 'Claude Code', what: `排到${slot}`, why: '这是当天第一个够长的空档。' };
+    d.props[id] = { state: 'pending', who: 'Claude Code', what: `排到${slot}`, why: '这是当天第一个够长的空档。' };
     d.items.push({ date, s, e, t, k: 'task', task: id, p, prop: id, role: 'add' });
     d.tasks.push({ id, g: 'week', p, t, est: e - s, date, prop: id, slot });
   });
-  // Long text.
   d.tasks.find(t => t.id === 'landlord').t = '给房东回消息：确认下个季度的房租转账日期、物业费怎么分摊，以及厨房水龙头漏水什么时候派人来修';
   d.tasks.push({ id: 'minutes', g: 'today', p: 'q4', date: 13, est: 1.5, t: '整理渠道伙伴大会的会议纪要并发给所有与会人，同时抄送区域负责人和财务，注意隐去尚未公开的返点比例',
-    notes: '纪要分三部分：一是各伙伴上季度的出货和回款情况；二是明年合作框架里大家有分歧的条款（账期、独家区域、市场费用分摊）；三是会后的待办和负责人。返点比例还没对外公布，发出去之前务必再检查一遍附件。' });
-  // Big counts: a backed-up inbox, a full day, a project with dozens of items.
+    notes: '纪要分三部分：一是各伙伴上季度的出货和回款情况；二是明年合作框架里大家有分歧的条款；三是会后的待办和负责人。' });
   ['续费域名', '买牙膏和洗衣液', '看看朋友推荐的那本书', '问问保险能不能报销体检', '修自行车', '取快递', '给妈妈打电话', '退掉买错的数据线', '研究一下 passkey 登录', '订下个月回家的车票']
     .forEach((t, k) => d.tasks.push({ id: 'in' + k, g: 'inbox', t }));
   [['回复三封客户邮件', 'client', 0.5], ['审两个 PR', 'keduly', 0.75], ['确认周五的会议室', 'team', 0.25], ['给新同事开账号', 'team', 0.25], ['更新项目周计划', 'keduly', 0.5], ['订周六去西山的车', 'hike', 0.25], ['约装修公司复尺', 'reno', 0.25]]
     .forEach(([t, p, est], k) => d.tasks.push({ id: 'td' + k, g: 'today', p, t, est, date: 13 }));
-  ['解析重复规则 RRULE', '处理时区换算', '全天日程的起止边界', 'ETag 冲突检测', '增量同步 sync-token', '日历颜色属性', '邀请和参会人', '提醒 VALARM', '附件字段', '跨天日程拆分', '删除后的墓碑记录', 'iOS 首次同步的全量拉取', 'DAVx⁵ 兼容性', 'Thunderbird 兼容性']
-    .forEach((t, k) => { d.tasks.push({ id: 'k' + k, g: 'later', p: 'keduly', h: '同步', t }); if (k < 5) done.push('k' + k); });
-  ['周视图窄列标题被截断', '手机上清单导航占太多高度', '深色模式下虚线框对比度偏低', '年视图其他月份是假数据', '弹窗在屏幕底部会被裁掉', '搜索还不能用']
-    .forEach((t, k) => { d.tasks.push({ id: 'q' + k, g: 'later', p: 'keduly', h: '已知问题', t }); if (k < 3) done.push('q' + k); });
-  // Overdue.
+  ['解析重复规则 RRULE', '处理时区换算', '全天日程的起止边界', 'ETag 冲突检测', '增量同步 sync-token', '日历颜色属性', '邀请和参会人', '提醒 VALARM']
+    .forEach((t, k) => { d.tasks.push({ id: 'k' + k, g: 'later', p: 'keduly', h: '同步', t }); if (k < 4) done.push('k' + k); });
   d.tasks.push({ id: 'tax', g: 'week', p: 'money', t: '提交个税专项附加扣除', est: 0.5, due: '10月9日', dueDate: 9 },
     { id: 'contract', g: 'week', p: 'client', t: '把合同修订稿发给法务', est: 0.25, due: '10月11日', dueDate: 11 });
-  for (const id of ['tax', 'minutes', 'td0', 'k6', 'k11', 's2']) d.tasks.find(t => t.id === id).imp = true;
-  // Focus: many sessions in one day, a very short one, an item far over its estimate, one with no estimate,
-  // free focus, and a timer already running on the item with the longest title.
+  for (const id of ['tax', 'minutes', 'td0', 'k6', 's2']) d.tasks.find(t => t.id === id).imp = true;
+
+  // Crowded habits: long title, untimed, weekday subsets, moved occurrence, extra paused.
+  d.habits[0].title = '晚饭后沿着小区外环快走二十分钟并拉伸肩颈记录步数';
+  d.habits.push(
+    { id: 'water', title: '喝够 2L 水', p: '', weekdays: [1, 2, 3, 4, 5, 6, 7], time: '', dur: 0, nextDay: false, rem: null, paused: false, notes: '',
+      rec: { 7: { s: 'done' }, 8: { s: 'done' }, 9: { s: 'miss' }, 10: { s: 'done' }, 11: { s: 'done' }, 12: { s: 'done' }, 13: { s: 'open' } } },
+    { id: 'speak', title: '英语影子跟读 15 分钟', p: 'english', weekdays: [1, 3, 5], time: '08:00', dur: 15, nextDay: false, rem: 10, paused: false, notes: '跟读一节播客。',
+      rec: { 7: { s: 'done', at: '08:16' }, 9: { s: 'done', at: '08:12' }, 12: { s: 'skip' } } },
+    { id: 'review-q4', title: '晨间复盘渠道重点数据', p: 'q4', weekdays: [1, 2, 3, 4, 5], time: '08:45', dur: 15, nextDay: false, rem: 0, paused: false, notes: '',
+      rec: { 7: { s: 'done', at: '08:50' }, 8: { s: 'miss' }, 9: { s: 'done', at: '08:55' }, 12: { s: 'done', at: '08:48' }, 13: { s: 'done', at: '08:52' } } },
+    { id: 'stretch', title: '睡前拉伸', p: 'life', weekdays: [2, 4, 6], time: '22:30', dur: 10, nextDay: false, rem: null, paused: true, notes: '', rec: {} },
+  );
+
   d.sessions.push({ date: 13, s: 5.5, e: 5.92, task: 'td4' }, { date: 13, s: 7.3, e: 7.45, task: 'td2' }, { date: 13, s: 7.5, e: 7.92, task: 'td1' },
     { date: 13, s: 8, e: 8.42, task: 'td1' }, { date: 13, s: 8.5, e: 8.92, task: 'td0' }, { date: 11, s: 20, e: 20.67, task: 'in8' }, { date: 12, s: 21, e: 21.42 });
   for (let k = 0; k < 7; k++) d.sessions.push({ date: 12, s: 13 + k * 0.5, e: 13 + k * 0.5 + 25 / 60, task: 'td3' });
   return { ...d, done, history: 14, focus: { task: 'minutes', ago: 380 } };
 }
 
-const NAV = [['matrix', '四象限', 'grid', 'var(--orange)'], ['today', '今天', 'star', '#f5b400'], ['upcoming', '计划', 'cal', 'var(--red)'], ['all', '全部', 'layers', 'var(--teal)'], ['inbox', '收件箱', 'tray', 'var(--blue)'], ['done', '已完成', 'book', 'var(--green)']];
+// Seven smart lists: seven unique icons, seven unique Apple system colours.
+const NAV = [
+  ['matrix', '四象限', 'grid', 'var(--orange)'],
+  ['today', '今天', 'star', '#f5b400'],
+  ['upcoming', '计划', 'cal', 'var(--red)'],
+  ['all', '全部', 'layers', 'var(--teal)'],
+  ['inbox', '收件箱', 'tray', 'var(--blue)'],
+  ['habits', '习惯', 'repeat', 'var(--purple)'],
+  ['done', '已完成', 'book', 'var(--green)'],
+];
 const OLDER = [
   { id: 'o1', ico: 'term', c: 'var(--indigo)', t: '「周回顾」排到周五 15:00', sub: 'Claude Code · 10月11日 20:30' },
   { id: 'o2', ico: 'phone', t: '新建日程「朋友聚餐」', sub: 'iPhone 日历 · 10月10日 12:41' },
   { id: 'o3', ico: 'person', c: 'var(--blue)', t: '完成了「节后计划会纪要」', sub: '你 · 10月9日 18:02' },
-  { id: 'o4', ico: 'term', c: 'var(--indigo)', t: '新建事项「写发布说明」', sub: 'Codex · 10月9日 10:15' },
+  { id: 'o4', ico: 'term', c: 'var(--indigo)', t: '新建事项「写发布说明」', sub: 'Claude Code · 10月9日 10:15' },
 ];
-const DATA = { normal: normalData, busy: busyData, empty: () => ({ projects: {}, areas: [], props: {}, items: [], tasks: [], recent: [], sessions: [], done: [], del: false }) };
-let PROJECTS, AREAS, props, items, tasks, recent, sessions, done, fresh, del, dataset;
-// The focus timer. null = idle; kind 'work' or 'rest' counts down from start for len seconds; 'over' = a work period just ended.
-const WORK = 25 * 60, REST = 5 * 60, LONG = 15 * 60, ROUND = 4;   // a long rest after every fourth tomato
-let fview = 'timer', pick, lastMode = 'tasks';   // focus mode: timer or stats; the item picked for the next tomato ('' = free focus)
-let timer = null, focusClock = NOW;   // focusClock: where on the sample day the next session is recorded
-let openFocus = null;           // index into items of the time block whose focus popover is open
-let openSes = null;             // the session whose popover is open: an index into sessions, or 'timer' for the running one
-const undone = new Set(), collapsed = new Set();
-const hidden = new Set();      // projects switched off in the calendar sidebar
-let mode = 'cal', view = 'day', filter = 'matrix', panel = null, showDone = false, lastView = null;
-// Loading on demand: how many rows each long list currently shows, which lists are fetching, and how far back the log goes.
+const DATA = { normal: normalData, busy: busyData, empty: () => ({ projects: {}, areas: [], props: {}, items: [], tasks: [], habits: [], recent: [], sessions: [], done: [], del: false }) };
+
+let PROJECTS, AREAS, props, items, tasks, habits, recent, sessions, done, fresh, del, dataset;
+const WORK = 25 * 60, REST = 5 * 60, LONG = 15 * 60, ROUND = 4;
+let fview = 'timer', pick, lastMode = 'tasks';
+let timer = null, focusClock = NOW;
+let openFocus = null, openSes = null, openHabitCal = null;
+const undone = new Set(), collapsed = new Set(), hidden = new Set();
+let mode = 'tasks', view = 'day', filter = 'matrix', panel = null, showDone = false, lastView = null;
+let searchQuery = '';
 let more = {}, historyDepth = 0, logLoaded = 1;
-let signin = null, linking = false;   // the sign-in screen on show (mockup only), and whether settings shows the sign-in code
+let signin = null, linking = false;
+let habitRemind = true, focusRemind = true;
+// Habits page UI state
+let habitWeekOffset = 0; // 0 = 7 days ending TODAY (Oct 7–13); -1 = Sep 30–Oct 6
+let openHabitRule = null; // habit id, or 'new'
+let openHabitOcc = null; // `${habitId}:${day}` for inline card or circle popover
+let showPausedHabits = false;
+let mobileNav = 'list'; // 'list' | 'root' at <=860px
 const loading = new Set();
-let expanded = null;            // id of the item opened as a card
-let open = null;                // index into items of the entry whose popover is open
-let hudTimer = null;
+let expanded = null, open = null, hudTimer = null;
+
 const colourOf = x => x.p && PROJECTS[x.p] ? PROJECTS[x.p].c : 'var(--gray)';
+const chkColorOf = x => x.p && PROJECTS[x.p] ? PROJECTS[x.p].c : 'var(--blue)';
+const habitColorOf = h => h.p && PROJECTS[h.p] ? PROJECTS[h.p].c : 'var(--purple)';
+const kMarkSVG = () => '<svg class="kmark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="#2867D6"/><path d="M9.5 8.5v15M22 8.5L12 16l10 7.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function load(name) {
   const d = DATA[name]();
   dataset = name;
-  ({ projects: PROJECTS, areas: AREAS, props, tasks, recent, sessions } = d);
+  ({ projects: PROJECTS, areas: AREAS, props, tasks, habits, recent, sessions } = d);
   timer = d.focus ? { kind: 'work', task: d.focus.task, start: Date.now() - d.focus.ago * 1000, len: WORK } : null;
-  focusClock = NOW - (d.focus ? d.focus.ago / 3600 : 0); openFocus = openSes = null; fview = 'timer'; pick = undefined;
+  focusClock = NOW - (d.focus ? d.focus.ago / 3600 : 0); openFocus = openSes = openHabitCal = null; fview = 'timer'; pick = undefined;
   sessions.forEach(x => { x.full = (x.e - x.s) * 60 > 24.5; });
   items = d.items.sort((a, b) => a.date - b.date || (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0) || (a.s || 0) - (b.s || 0));
   done = new Set(d.done);
-  fresh = new Set();            // completed during this session: stay in place instead of moving to the logged group
+  fresh = new Set();
   del = d.del ? 'pending' : 'none';
   [undone, collapsed, hidden].forEach(x => x.clear());
-  filter = 'matrix'; expanded = open = panel = lastView = null; showDone = false;
+  filter = 'matrix'; searchQuery = ''; expanded = open = panel = lastView = null; showDone = false;
+  habitWeekOffset = 0; openHabitRule = openHabitOcc = null; showPausedHabits = false;
   more = {}; loading.clear(); historyDepth = d.history || 0; logLoaded = 1;
+  if ($('search-input')) $('search-input').value = '';
   document.getElementById('hud').classList.remove('on');
 }
 
 const $ = id => document.getElementById(id);
-const hhmm = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+const hhmm = h => String(Math.floor(h) % 24).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+const parseHM = s => { const [h, m] = s.split(':').map(Number); return h + m / 60; };
 const dur = h => h < 1 ? Math.round(h * 60) + ' 分钟' : (Number.isInteger(h) ? h : h.toFixed(1)) + ' 小时';
 const icon = (n, cls = '') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
 const stateOf = x => x.prop ? props[x.prop].state : null;
 const mondayIndex = date => (new Date(YEAR, MONTH, date).getDay() + 6) % 7;
 
-/* ---------- focus: the pomodoro timer ---------- */
+/* ---------- habit helpers ---------- */
+function habitScheduledOn(h, d) {
+  if (h.paused && d >= TODAY) return false;
+  return h.weekdays.includes(mondayIndex(d) + 1);
+}
+function habitStatus(h, d) {
+  const r = h.rec[d];
+  if (r) return r.s;
+  if (!habitScheduledOn(h, d)) return 'off';
+  if (d > TODAY) return 'future';
+  if (d < TODAY) return 'miss';
+  return 'open';
+}
+function habitScheduleLabel(h) {
+  const wd = h.weekdays.slice().sort((a, b) => a - b);
+  let freq = wd.length === 7 ? '每天'
+    : wd.join(',') === '1,2,3,4,5' ? '工作日'
+    : wd.join(',') === '6,7' ? '周末'
+    : '每周' + wd.map(i => DAY_LETTERS[i - 1]).join('、');
+  const parts = [freq];
+  if (h.time) parts.push(h.nextDay ? `次日 ${h.time}` : h.time);
+  else parts.push('不定时');
+  if (h.dur) parts.push(`${h.dur} 分钟`);
+  return parts.join(' · ');
+}
+function habitProjectOptions(selectedId) {
+  let out = `<option value="" ${!selectedId ? 'selected' : ''}>不属于项目</option>`;
+  const inArea = new Set(AREAS.flatMap(([, ids]) => ids));
+  for (const [id, p] of Object.entries(PROJECTS)) {
+    if (!inArea.has(id)) out += `<option value="${id}" ${id === selectedId ? 'selected' : ''}>${esc(p.name)}</option>`;
+  }
+  for (const [area, ids] of AREAS) {
+    const valid = ids.filter(id => PROJECTS[id]);
+    if (!valid.length) continue;
+    out += `<optgroup label="${esc(area)}">${valid.map(id => `<option value="${id}" ${id === selectedId ? 'selected' : ''}>${esc(PROJECTS[id].name)}</option>`).join('')}</optgroup>`;
+  }
+  return out;
+}
+function habitBlocksOn(date) {
+  const out = [];
+  for (const h of habits) {
+    if (!h.time || (h.p && hidden.has(h.p))) continue;
+    // Physical calendar date: nextDay habits fall on logical date + 1.
+    const logDate = h.nextDay ? date - 1 : date;
+    const st = habitStatus(h, logDate);
+    if (st === 'off' || st === 'skip') continue;
+    const rec = h.rec[logDate];
+    const startH = parseHM((rec && rec.moved) || h.time);
+    const lenH = Math.max(h.dur / 60, 0.35);
+    out.push({ date, s: startH, e: Math.min(startH + lenH, 24), t: h.title, k: 'task', habit: h.id, habitDate: logDate, p: h.p, done: st === 'done' });
+  }
+  return out;
+}
+
+/* ---------- focus ---------- */
 const pad2 = n => String(Math.floor(n)).padStart(2, '0');
 const span = m => { m = Math.max(1, Math.round(m)); return m < 60 ? m + ' 分钟' : Math.floor(m / 60) + ' 小时' + (m % 60 ? ` ${m % 60} 分钟` : ''); };
 const clockOf = h => { const m = Math.round(h * 60); return pad2(m / 60) + ':' + pad2(m % 60); };
@@ -808,30 +1027,25 @@ const remain = () => Math.max(0, timer.len - (Date.now() - timer.start) / 1000);
 const mmss = s => { s = Math.ceil(s); return pad2(s / 60) + ':' + pad2(s % 60); };
 const usedMin = id => sessions.filter(x => x.task === id).reduce((s, x) => s + (x.e - x.s) * 60, 0);
 const tomsOf = id => sessions.filter(x => x.task === id && x.full).length;
-const tomsNeeded = t => t.est ? Math.ceil(t.est * 3600 / WORK) : 0;   // the estimate, in tomatoes
+const tomsNeeded = t => t.est ? Math.ceil(t.est * 3600 / WORK) : 0;
 const todayToms = () => sessions.filter(x => x.date === TODAY && x.full).length;
 const focusing = id => !!timer && timer.kind === 'work' && timer.task === id;
-// A session's project is its item's; free focus has its own, and its own title.
 const sessionProject = x => { const t = tasks.find(t => t.id === x.task); return (t ? t.p : x.p) || ''; };
 const sessionColour = x => colourOf({ p: sessionProject(x) });
 const sessionTitle = x => (tasks.find(t => t.id === x.task) || { t: x.t || '自由专注' }).t;
 const tom = (on = true) => `<svg class="tom ${on ? '' : 'off'}" aria-hidden="true"><use href="#i-tom${on ? '' : '-o'}"/></svg>`;
-// Tomatoes earned on an item against the number its estimate comes to: "2/4".
 const tomCount = t => { const n = tomsOf(t.id), need = tomsNeeded(t); return n ? `<span class="tc">${tom()}${n}${need ? '/' + need : ''}</span>` : ''; };
 const ring = frac => `<svg class="ring" viewBox="0 0 18 18"><circle class="r0" cx="9" cy="9" r="7"/><circle class="r1" data-ring="44" cx="9" cy="9" r="7" stroke-dasharray="${frac * 44} 44"/></svg>`;
 const zen = () => mode === 'focus' && fview === 'timer' && !!timer;
 function record(from, sec, full = false) {
   const x = { date: TODAY, s: focusClock, e: focusClock + sec / 3600, task: from.task, t: from.t, p: from.p, full };
-  sessions.push(x); focusClock = x.e;
-  return x;
+  sessions.push(x); focusClock = x.e; return x;
 }
-// Sessions on a day, including the one in progress, for the line beside the calendar column.
 function sessionsOn(date) {
   const list = sessions.filter(x => x.date === date);
   if (date === TODAY && timer && timer.kind === 'work') list.push({ s: focusClock, e: focusClock + (Date.now() - timer.start) / 3600000, task: timer.task, t: timer.t, p: timer.p });
   return list.filter(x => !hidden.has(sessionProject(x)));
 }
-// What can be picked for the next tomato: today's open items, important first.
 function todayPicks() {
   const list = tasks.filter(x => x.g === 'today' && !done.has(x.id)).sort((a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0)), p = tasks.find(x => x.id === pick);
   if (p && !done.has(p.id) && !list.includes(p)) list.unshift(p);
@@ -842,21 +1056,18 @@ function curPick() {
   const p = tasks.find(x => x.id === pick), list = todayPicks();
   return p && !done.has(p.id) ? p.id : list.length ? list[0].id : undefined;
 }
-// Outside the timer page a running timer is a capsule in the toolbar; clicking it goes back to the page.
 function focusCapHTML() {
   if (!timer || zen()) return '';
   const rest = timer.kind === 'rest', name = rest ? (timer.long ? '长休息' : '休息') : sessionTitle(timer);
-  return `<button class="fcap" data-fx="zen" style="--c:${rest ? 'var(--green)' : sessionColour(timer)}" title="${name}">${ring(timer.len ? remain() / timer.len : 0)}
-    <b ${timer.len ? 'data-clock' : ''}>${timer.len ? mmss(remain()) : '到点了'}</b><span>${name}</span></button>`;
+  return `<button class="fcap" data-fx="zen" style="--c:${rest ? 'var(--green)' : sessionColour(timer)}" title="${esc(name)}">${ring(timer.len ? remain() / timer.len : 0)}
+    <b ${timer.len ? 'data-clock' : ''}>${timer.len ? mmss(remain()) : '到点了'}</b><span>${esc(name)}</span></button>`;
 }
-// The timer page: one large dial, the item, the round of four, and what can be done now.
 function timerHTML() {
   const kind = timer ? timer.kind : 'idle', id = timer ? timer.task : curPick(), t = tasks.find(x => x.id === id), n = todayToms();
   const c = kind === 'rest' ? 'var(--green)' : kind === 'over' ? 'var(--tomato)' : colourOf(t || {}), C = 879.6;
-  const frac = kind === 'idle' || kind === 'over' ? 1 : remain() / timer.len;   // a finished tomato closes the ring in tomato red
+  const frac = kind === 'idle' || kind === 'over' ? 1 : remain() / timer.len;
   const label = { idle: `第 ${n + 1} 个番茄`, work: `第 ${n + 1} 个番茄`, over: `完成第 ${n} 个番茄`, rest: timer && timer.long ? '长休息' : '休息' }[kind];
   const centre = kind === 'over' ? tom() : `<b ${timer ? 'data-clock' : ''}>${mmss(timer ? remain() : WORK)}</b><span>${kind === 'work' ? `到 ${clockOf(focusClock + WORK / 3600)}` : kind === 'rest' ? '休息一下' : '专注'}</span>`;
-  // Four tomatoes make a round. A finished round stays full until the long rest is over.
   const got = n % ROUND || (n && (kind === 'over' || kind === 'rest') ? ROUND : 0);
   const marks = Array.from({ length: ROUND }, (_, k) => tom(k < got)).join('') + `<span>${got === ROUND ? '完成一轮，该长休息了' : `再 ${ROUND - got} 个后长休息`}</span>`;
   const finish = t ? '<button class="zb" data-fx="done">做完了</button>' : '', restLen = n % ROUND === 0 ? LONG : REST;
@@ -865,29 +1076,25 @@ function timerHTML() {
     over: `${finish}<button class="zb" data-fx="again">再来一个</button><button class="zb go" data-fx="rest">${restLen === LONG ? '长休息' : '休息'} ${restLen / 60} 分钟</button>`,
     rest: `<button class="zb" data-fx="skip">跳过休息</button>` }[kind];
   const total = sessions.filter(x => x.date === TODAY).reduce((s, x) => s + (x.e - x.s) * 60, 0);
-  // Free focus can be named and filed while it runs and when it has just been earned.
   const free = !t && timer && timer.kind !== 'rest' ? timer : {};
   const file = free === timer ? ` · <span class="anch"><button class="zlink" data-ses="timer" aria-expanded="${openSes === 'timer'}">${timer.t || timer.p ? '修改' : '归到…'}</button>${openSes === 'timer' ? sesPopHTML(timer) : ''}</span>` : '';
   return `<div class="zen" style="--c:${c}">${timer ? `<button class="zback" data-fx="min">${icon('left')}收起</button>` : ''}
     <div class="zlab">${label}</div>
     <div class="dial"><svg viewBox="0 0 300 300"><circle class="r0" cx="150" cy="150" r="140"/><circle class="r1" data-ring="${C}" cx="150" cy="150" r="140" stroke-dasharray="${frac * C} ${C}"/></svg><div class="dt">${centre}</div></div>
-    <div class="zt" title="${t ? t.t : free.t || ''}"><i style="--c:${colourOf(t || free)}"></i>${t ? t.t : free.t || '自由专注'}</div>
+    <div class="zt" title="${esc(t ? t.t : free.t || '')}"><i style="--c:${colourOf(t || free)}"></i>${esc(t ? t.t : free.t || '自由专注')}</div>
     <div class="zs">${t ? [PROJECTS[t.p] ? PROJECTS[t.p].name : '收件箱', t.est ? dur(t.est) : '', tomCount(t)].filter(Boolean).join(' · ') : PROJECTS[free.p] ? PROJECTS[free.p].name : '不记到任何事项上'}${file}</div>
     <div class="round">${marks}</div><div class="za">${acts}</div>
     ${kind === 'idle' && total ? `<div class="zf">今天 ${tom()}${n} · ${span(total)}</div>` : ''}</div>`;
 }
-// What a session was for: a project, then one of its items, or a title of its own. Without a
-// project the items offered are today's. Each change applies at once.
 function sesPopHTML(x, place = '') {
   const t = tasks.find(t => t.id === x.task), p = sessionProject(x);
   const offered = tasks.filter(o => o === t || (p ? o.p === p && !done.has(o.id) : o.g === 'today'));
-  const opt = (value, label, on) => `<option value="${value}" ${on ? 'selected' : ''}>${label}</option>`;
+  const opt = (value, label, on) => `<option value="${value}" ${on ? 'selected' : ''}>${esc(label)}</option>`;
   return `<div class="pop" style="${place}" role="dialog" aria-label="归到项目或事项"><div class="form">
-    <label class="lbl">项目<select class="fld" data-sf="p">${opt('', '未归项目', !p)}${Object.entries(PROJECTS).map(([id, o]) => opt(id, o.name, id === p)).join('')}</select></label>
+    <label class="lbl">项目<select class="fld" data-sf="p">${habitProjectOptions(p).replace('不属于项目', '未归项目')}</select></label>
     <label class="lbl">事项<select class="fld" data-sf="task">${opt('', '不记到事项上', !t)}${offered.map(o => opt(o.id, o.t, o === t)).join('')}</select></label>
-    ${t ? '' : `<label class="lbl">做了什么<input class="fld" data-sf="t" value="${x.t || ''}" placeholder="自由专注" maxlength="500"></label>`}</div></div>`;
+    ${t ? '' : `<label class="lbl">做了什么<input class="fld" data-sf="t" value="${esc(x.t || '')}" placeholder="自由专注" maxlength="500"></label>`}</div></div>`;
 }
-// The running session is the timer; one that has just been earned is in the records as well.
 function fileSession(field, value) {
   const targets = openSes === 'timer' ? [timer, timer.ses].filter(Boolean) : [sessions[openSes]];
   for (const x of targets) {
@@ -899,7 +1106,6 @@ function fileSession(field, value) {
   if (openSes === 'timer') pick = timer.task || '';
   renderAll();
 }
-// Statistics for the last seven days.
 function statsHTML() {
   const top = head(icon('chart'), '统计', 'var(--blue)');
   if (!sessions.length) return `<div class="list">${top}${blank('还没有专注记录', '完成一个番茄后，这里会显示每天的数量和时间花在哪')}</div>`;
@@ -928,9 +1134,9 @@ function statsHTML() {
     <div class="chart">${line(scale, scale)}${line(scale / 2, Math.abs(avg - scale / 2) < scale * 0.12 ? '' : scale / 2)}${avg ? line(avg, '日均', 'avg') : ''}${cols}</div>
     <div class="cx">${days.map(({ d }) => `<span class="${d === TODAY ? 'tdy' : ''}">${d === TODAY ? '今天' : DAY_NAMES[mondayIndex(d)]}</span>`).join('')}</div>
     <div class="sec"><span>时间花在哪</span></div>
-    ${rows.map(([p, l]) => `<div class="srow" style="--c:${pColour(p)}"><div class="sn"><i class="fdot"></i><span title="${pName(p)}">${pName(p)}</span></div><em>${tom()}${fulls(l)} · ${span(mins(l))}</em><div class="sbar"><i style="width:${mins(l) / most * 100}%"></i></div></div>`).join('')}
+    ${rows.map(([p, l]) => `<div class="srow" style="--c:${pColour(p)}"><div class="sn"><i class="fdot"></i><span title="${esc(pName(p))}">${esc(pName(p))}</span></div><em>${tom()}${fulls(l)} · ${span(mins(l))}</em><div class="sbar"><i style="width:${mins(l) / most * 100}%"></i></div></div>`).join('')}
     ${shownDays.map(({ d, list }) => `<div class="sec"><span>${dayLabel(d)}</span><em>${tom()}${fulls(list)} · ${span(mins(list))}</em></div>`
-      + [...list].sort((a, b) => b.s - a.s).map(x => { const k = sessions.indexOf(x); return `<div class="ranch"><button class="rrow" data-ses="${k}" aria-expanded="${openSes === k}" style="--c:${sessionColour(x)}"><time>${clockOf(x.s)}–${clockOf(x.e)}</time><i class="fdot"></i><span>${sessionTitle(x)}</span><em>${x.full ? tom() : '未完成 · ' + span((x.e - x.s) * 60)}</em></button>${openSes === k ? sesPopHTML(x) : ''}</div>`; }).join('')).join('')}
+      + [...list].sort((a, b) => b.s - a.s).map(x => { const k = sessions.indexOf(x); return `<div class="ranch"><button class="rrow" data-ses="${k}" aria-expanded="${openSes === k}" style="--c:${sessionColour(x)}"><time>${clockOf(x.s)}–${clockOf(x.e)}</time><i class="fdot"></i><span>${esc(sessionTitle(x))}</span><em>${x.full ? tom() : '未完成 · ' + span((x.e - x.s) * 60)}</em></button>${openSes === k ? sesPopHTML(x) : ''}</div>`; }).join('')).join('')}
     ${active.length > shownDays.length ? '<button class="morebtn" style="padding-left:2px;margin-top:10px" data-fx="allrec">更早的记录</button>' : ''}</div>`;
 }
 function renderFocus() {
@@ -938,7 +1144,7 @@ function renderFocus() {
   document.body.style.setProperty('--zc', !timer ? 'transparent' : timer.kind === 'rest' ? 'var(--green)' : sessionColour(timer));
   if (mode !== 'focus') return;
   const cur = timer ? timer.task : curPick();
-  const row = (id, c, title, right) => `<button class="nv ${fview === 'timer' && cur === (id || undefined) ? 'sel' : ''}" data-fx="pick:${id}" title="${title}"><i class="fdot ${fview === 'timer' && cur === (id || undefined) ? '' : 'o'}" style="--c:${c}"></i><span class="nl">${title}</span>${right ? `<span class="n">${right}</span>` : ''}</button>`;
+  const row = (id, c, title, right) => `<button class="nv ${fview === 'timer' && cur === (id || undefined) ? 'sel' : ''}" data-fx="pick:${id}" title="${esc(title)}"><i class="fdot ${fview === 'timer' && cur === (id || undefined) ? '' : 'o'}" style="--c:${c}"></i><span class="nl">${esc(title)}</span>${right ? `<span class="n">${right}</span>` : ''}</button>`;
   $('side-focus').innerHTML = `<div class="nav"><button class="nv ${fview === 'timer' ? 'on' : ''}" data-fx="fview:timer" style="--c:var(--tomato)">${icon('timer')}<span class="nl">计时</span></button>
     <button class="nv ${fview === 'stats' ? 'on' : ''}" data-fx="fview:stats" style="--c:var(--blue)">${icon('chart')}<span class="nl">统计</span></button>
     <div class="area">今天</div>${todayPicks().map(t => row(t.id, colourOf(t), t.t, tomCount(t) || (tomsNeeded(t) ? `${tom(false)}${tomsNeeded(t)}` : ''))).join('')}${row('', 'var(--gray)', '自由专注', '')}</div>`;
@@ -950,7 +1156,6 @@ function paintClock() {
   document.querySelectorAll('[data-clock]').forEach(el => { el.textContent = mmss(l); });
   document.querySelectorAll('[data-ring]').forEach(el => el.setAttribute('stroke-dasharray', `${l / timer.len * el.dataset.ring} ${el.dataset.ring}`));
 }
-// A work period that runs out earns its tomato and asks what next; a rest just ends.
 function tick() {
   if (!timer || !timer.len) return;
   if (remain() > 0) return paintClock();
@@ -964,10 +1169,9 @@ function focusAction(action) {
   const cut = action.indexOf(':'), name = cut < 0 ? action : action.slice(0, cut), id = cut < 0 ? '' : action.slice(cut + 1);
   const title = timer ? brief(sessionTitle(timer)) : '';
   const spent = timer && timer.kind === 'work' ? (Date.now() - timer.start) / 1000 : 0;
-  // Giving up keeps the minutes spent but earns no tomato; under a minute is a slip and is dropped.
   const keep = () => spent >= 60 && !!record(timer, spent);
   const enter = () => { fview = 'timer'; if (mode === 'focus') { renderAll(); window.scrollTo(0, 0); } else setMode('focus'); };
-  openFocus = openSes = null;
+  openFocus = openSes = openHabitCal = null;
   if (name === 'ff') { if (!timer || !timer.len) return hud('先开始一次专注'); timer.start -= 600000; return tick(); }
   if (name === 'fview') { fview = id; renderAll(); return window.scrollTo(0, 0); }
   if (name === 'allrec') { more.rec = 1; return renderFocus(); }
@@ -975,7 +1179,6 @@ function focusAction(action) {
   if (name === 'min') return setMode(lastMode);
   if (name === 'pick') { if (!timer) pick = id; return enter(); }
   if (name === 'start' || name === 'again') {
-    // Starting on something else gives up what was running.
     const next = name === 'again' ? timer.task : id || undefined, kept = keep();
     const same = name === 'again' && !next ? { t: timer.t, p: timer.p } : {};
     pick = next || ''; timer = { kind: 'work', task: next, ...same, start: Date.now(), len: WORK };
@@ -996,10 +1199,9 @@ function shown(i) {
 const taskWhen = t => t.when || (stateOf(t) === 'accepted' ? t.slot : null);
 const tentative = t => stateOf(t) === 'pending';
 const covers = (i, d) => i.allDay ? i.date <= d && (i.to || i.date) >= d : i.date === d;
-const onDay = date => items.filter(i => covers(i, date) && shown(i) && !hidden.has(i.p));
+const onDay = date => items.filter(i => covers(i, date) && shown(i) && !hidden.has(i.p)).concat(habitBlocksOn(date));
 
 /* ---------- calendar: day and week ---------- */
-// Blocks that overlap share the column side by side: each cluster of overlaps gets as many lanes as it needs.
 function lanes(list) {
   const out = new Map(), end = i => Math.max(i.e, i.s + 0.4);
   let cluster = [], until = -1;
@@ -1017,43 +1219,66 @@ function lanes(list) {
   return out;
 }
 function blockHTML(i, H, { lane, of }) {
-  const pending = stateOf(i) === 'pending', isDone = i.task && done.has(i.task), len = i.e - i.s;
-  const cls = ['blk', i.k, len <= 0.5 ? 'short' : len >= 1 ? 'tall' : ''];
+  const pending = stateOf(i) === 'pending', isHabit = !!i.habit, isDone = isHabit ? i.done : (i.task && done.has(i.task)), len = i.e - i.s;
+  const cls = ['blk', i.k, isHabit ? 'habit' : '', len <= 0.5 ? 'short' : len >= 1 ? 'tall' : ''];
   if (pending) cls.push(i.role === 'add' ? 'tent' : 'leaving');
   if (isDone) cls.push('done');
   if (view === 'week' && of >= 3) cls.push('narrow');
-  const chk = i.task && !pending ? `<span class="chk ${isDone ? 'on' : ''}" role="checkbox" data-task="${i.task}" aria-label="完成 ${i.t}"></span>` : '';
-  // Very short events keep a readable minimum height.
-  const style = `style="--c:${colourOf(i)};top:${(i.s - H0) * H + 1}px;height:${Math.max(len * H - 2, 17)}px;left:calc(${lane / of * 100}% + 2px);width:calc(${100 / of}% - 4px)"`;
-  const body = `${chk}<span class="bx"><span class="bt">${i.t}</span><span class="bm">${hhmm(i.s)}–${hhmm(i.e)}${pending ? ' · 待定' : ''}</span></span>`;
-  // A time block that is still open can be clicked to start focusing on its item.
+  const col = isHabit ? habitColorOf(habits.find(h => h.id === i.habit)) : colourOf(i);
+  const chk = isHabit
+    ? `<span class="chk ${isDone ? 'on' : ''}" style="--c:${col}" role="checkbox" data-hchk="${i.habit}:${i.habitDate}" aria-label="完成 ${esc(i.t)}"></span>`
+    : (i.task && !pending ? `<span class="chk ${isDone ? 'on' : ''}" style="--c:${col}" role="checkbox" data-task="${i.task}" aria-label="完成 ${esc(i.t)}"></span>` : '');
+  const style = `style="--c:${col};top:${(i.s - H0) * H + 1}px;height:${Math.max(len * H - 2, 17)}px;left:calc(${lane / of * 100}% + 2px);width:calc(${100 / of}% - 4px)"`;
+  const titleText = isHabit ? `↻ ${esc(i.t)}` : esc(i.t);
+  const body = `${chk}<span class="bx"><span class="bt">${titleText}</span><span class="bm">${hhmm(i.s)}–${hhmm(i.e)}${pending ? ' · 待定' : ''}</span></span>`;
+  if (pending) return `<button class="${cls.join(' ')}" title="${esc(i.t)}" data-open="${items.indexOf(i)}" ${style}>${body}</button>`;
+  if (isHabit) return `<div class="${cls.join(' ')}" title="${esc(i.t)}" data-hcal="${i.habit}:${i.habitDate}:${i.date}" ${style}>${body}</div>`;
   const fpop = i.task && !isDone ? `data-fpop="${items.indexOf(i)}"` : '';
-  return pending ? `<button class="${cls.join(' ')}" title="${i.t}" data-open="${items.indexOf(i)}" ${style}>${body}</button>` : `<div class="${cls.join(' ')}" title="${i.t}" ${fpop} ${style}>${body}</div>`;
+  return `<div class="${cls.join(' ')}" title="${esc(i.t)}" ${fpop} ${style}>${body}</div>`;
 }
 function focusPopHTML(i, place) {
   const t = tasks.find(x => x.id === i.task) || {}, used = usedMin(i.task), on = focusing(i.task);
-  return `<div class="pop" style="--c:${colourOf(i)};${place}"><div class="pt"><i></i>${i.t}</div>
+  return `<div class="pop" style="--c:${colourOf(i)};${place}"><div class="pt"><i></i>${esc(i.t)}</div>
     <div class="pw">${hhmm(i.s)}–${hhmm(i.e)}${t.est || used ? '<br>' + [t.est ? '预计 ' + dur(t.est) : '', used ? '已用 ' + span(used) : ''].filter(Boolean).join(' · ') : ''}</div>
     <div class="pa"><button class="pbtn ${on ? '' : 'go'}" data-fx="${on ? 'zen' : 'start:' + i.task}">${on ? '回到计时' : '开始专注'}</button></div></div>`;
 }
-const allDayHTML = (i, place = '') => `<div class="ad" title="${i.t}" style="--c:${colourOf(i)};${place}">${i.t}</div>`;
+function habitCalPopHTML(h, logDate, place) {
+  const st = habitStatus(h, logDate), col = habitColorOf(h), rec = h.rec[logDate] || {};
+  const isFuture = st === 'future', isDone = st === 'done', isSkip = st === 'skip';
+  const timeVal = rec.moved || h.time || '18:40';
+  const statusText = { done: `已完成${rec.at ? ' ' + rec.at : ''}`, skip: '已跳过', miss: '未完成', future: '尚未到期', open: '待完成' }[st];
+  return `<div class="pop" style="--c:${col};${place}" role="dialog" aria-label="${esc(h.title)}">
+    <div class="pt"><i></i>↻ ${esc(h.title)}</div>
+    <div class="pw">${MONTH + 1}月${logDate}日 ${h.nextDay ? '次日 ' : ''}${timeVal} · ${statusText}</div>
+    <div class="pa">
+      ${isDone ? `<button class="pbtn" data-hact="skip:${h.id}:${logDate}">跳过本次</button><button class="pbtn" data-hact="open:${h.id}:${logDate}">撤销完成</button>`
+        : isSkip ? `<button class="pbtn" data-hact="open:${h.id}:${logDate}">撤销跳过</button><button class="pbtn go" data-hact="done:${h.id}:${logDate}">记为完成</button>`
+        : `<button class="pbtn" ${isFuture ? 'disabled' : ''} data-hact="skip:${h.id}:${logDate}">跳过本次</button><button class="pbtn go" ${isFuture ? 'disabled' : ''} data-hact="done:${h.id}:${logDate}">记为完成</button>`}
+    </div>
+    <div class="pr form">
+      <label class="lbl">仅这次改期
+        <div class="frow"><input class="fld" type="date" value="2026-10-${pad2(logDate)}"><input class="fld" type="time" value="${timeVal}" data-hmove="${h.id}:${logDate}"></div>
+      </label>
+    </div>
+    <div class="links"><button class="tb" data-hedit="${h.id}">修改习惯规则</button></div>
+  </div>`;
+}
+const allDayHTML = (i, place = '') => `<div class="ad" title="${esc(i.t)}" style="--c:${colourOf(i)};${place}">${esc(i.t)}</div>`;
 function popHTML(place) {
   const i = items[open], p = props[i.prop];
   return `<div class="pop" style="--c:${colourOf(i)};${place}">
-    <div class="pt"><i></i>${i.t}</div><div class="pw">${p.what}</div>
+    <div class="pt"><i></i>${esc(i.t)}</div><div class="pw">${p.what}</div>
     <div class="pr"><span>${p.who} 的建议${PROJECTS[i.p] ? ' · ' + PROJECTS[i.p].name : ''}</span>${p.why}</div>
     <div class="pa"><button class="pbtn" data-decide="rejected">拒绝</button><button class="pbtn go" data-decide="accepted">接受</button></div></div>`;
 }
 const popSide = right => right ? 'right:3px;transform-origin:calc(100% - 24px) 0' : 'left:2px';
 function colHTML(date, H) {
-  // A session during its item's time block is a line beside it. Where nothing was planned for it
-  // (and it lasted ten minutes or more) it is a block of its own, sharing the column with the plan.
   const timed = onDay(date).filter(i => !i.allDay), did = sessionsOn(date);
   const alone = did.filter(x => (x.e - x.s) * 60 >= 10 && !timed.some(i => i.task && i.task === x.task && stateOf(i) !== 'pending' && i.s < x.e && i.e > x.s));
   const at = lanes([...timed, ...alone]);
   const sesKey = x => sessions.includes(x) ? sessions.indexOf(x) : 'timer';
   const blocks = alone.map(x => { const { lane, of } = at.get(x), len = x.e - x.s;
-    return `<button class="blk ses ${len <= 0.5 ? 'short' : ''} ${view === 'week' && of >= 3 ? 'narrow' : ''}" data-ses="${sesKey(x)}" title="专注 ${clockOf(x.s)}–${clockOf(x.e)} · ${sessionTitle(x)}" style="--c:${sessionColour(x)};top:${(x.s - H0) * H + 1}px;height:${Math.max(len * H - 2, 17)}px;left:calc(${lane / of * 100}% + 2px);width:calc(${100 / of}% - 4px)">${tom(x.full)}<span class="bx"><span class="bt">${sessionTitle(x)}</span><span class="bm">${clockOf(x.s)}–${clockOf(x.e)}</span></span></button>`; }).join('')
+    return `<button class="blk ses ${len <= 0.5 ? 'short' : ''} ${view === 'week' && of >= 3 ? 'narrow' : ''}" data-ses="${sesKey(x)}" title="专注 ${clockOf(x.s)}–${clockOf(x.e)} · ${esc(sessionTitle(x))}" style="--c:${sessionColour(x)};top:${(x.s - H0) * H + 1}px;height:${Math.max(len * H - 2, 17)}px;left:calc(${lane / of * 100}% + 2px);width:calc(${100 / of}% - 4px)">${tom(x.full)}<span class="bx"><span class="bt">${esc(sessionTitle(x))}</span><span class="bm">${clockOf(x.s)}–${clockOf(x.e)}</span></span></button>`; }).join('')
     + timed.map(i => blockHTML(i, H, at.get(i))).join('');
   const filing = mode === 'cal' && openSes !== null ? alone.find(x => sesKey(x) === openSes) : null;
   const now = date === TODAY ? `<div class="now" style="top:${(NOW - H0) * H}px"></div>` : '';
@@ -1061,15 +1286,20 @@ function colHTML(date, H) {
   const side = popSide(view === 'week' && mondayIndex(date) >= 4);
   const pop = o ? popHTML(`top:${(o.e - H0) * H + 6}px;${side}`) : '';
   const f = openFocus !== null && items[openFocus].date === date ? items[openFocus] : null;
-  const strips = did.filter(x => !alone.includes(x)).map(x => `<i class="fs" title="专注 ${clockOf(x.s)}–${clockOf(x.e)} · ${sessionTitle(x)}" style="--c:${sessionColour(x)};top:${(x.s - H0) * H}px;height:${Math.max((x.e - x.s) * H, 3)}px"></i>`).join('');
-  return strips + blocks + now + pop + (filing ? sesPopHTML(openSes === 'timer' ? timer : filing, `top:${(filing.e - H0) * H + 6}px;${side}`) : '') + (f ? focusPopHTML(f, `top:${(f.e - H0) * H + 6}px;${side}`) : '');
+  let hpop = '';
+  if (openHabitCal && openHabitCal.calDate === date) {
+    const hb = timed.find(i => i.habit === openHabitCal.id && i.habitDate === openHabitCal.logDate);
+    const h = habits.find(x => x.id === openHabitCal.id);
+    if (hb && h) hpop = habitCalPopHTML(h, openHabitCal.logDate, `top:${Math.min((hb.e - H0) * H + 6, (H1 - 4.5) * H)}px;${side}`);
+  }
+  const strips = did.filter(x => !alone.includes(x)).map(x => `<i class="fs" title="专注 ${clockOf(x.s)}–${clockOf(x.e)} · ${esc(sessionTitle(x))}" style="--c:${sessionColour(x)};top:${(x.s - H0) * H}px;height:${Math.max((x.e - x.s) * H, 3)}px"></i>`).join('');
+  return strips + blocks + now + pop + hpop + (filing ? sesPopHTML(openSes === 'timer' ? timer : filing, `top:${(filing.e - H0) * H + 6}px;${side}`) : '') + (f ? focusPopHTML(f, `top:${(f.e - H0) * H + 6}px;${side}`) : '');
 }
 function hoursHTML(H) {
   let h = '';
   for (let x = H0; x < H1; x++) h += `<div>${hhmm(x)}</div>`;
   return h + `<span class="nowcap" style="top:${(NOW - H0) * H}px">${hhmm(NOW)}</span>`;
 }
-// The timeline covers the whole day and scrolls; it opens around the working hours.
 function dayView() {
   const H = 58, all = onDay(TODAY).filter(i => i.allDay);
   return (all.length ? `<div class="allday"><span>全天</span><div>${all.map(i => allDayHTML(i)).join('')}</div></div>` : '')
@@ -1079,25 +1309,24 @@ function weekView() {
   const H = 48, first = TODAY - mondayIndex(TODAY), last = first + 6;
   let top = '<div class="wk-gap"></div>', body = `<div class="hours">${hoursHTML(H)}</div>`;
   for (let d = 0; d < 7; d++) top += `<div class="wk-head ${first + d === TODAY ? 'today' : ''}">${DAY_NAMES[d]}<b>${first + d}</b></div>`;
-  // All-day and multi-day events sit in a row under the dates and span the days they cover.
   const all = items.filter(i => i.allDay && shown(i) && !hidden.has(i.p) && i.date <= last && (i.to || i.date) >= first);
   if (all.length) top += `<div class="wk-adl">全天</div><div class="wk-ad">${all.map(i => allDayHTML(i, `grid-column:${Math.max(i.date, first) - first + 1} / ${Math.min(i.to || i.date, last) - first + 2}`)).join('')}</div>`;
   for (let d = 0; d < 7; d++) body += `<div class="col ${d >= 5 ? 'we' : ''}" style="height:${(H1 - H0) * H}px">${colHTML(first + d, H)}</div>`;
   return `<div class="cal-scroll" data-scroll="${H}"><div class="wk"><div class="wk-top">${top}</div>${body}</div></div>`;
 }
 
-/* ---------- calendar: month ---------- */
+/* ---------- calendar: month & year ---------- */
 function monthEntryHTML(i) {
-  if (i.allDay) return `<div class="me ad" title="${i.t}" style="--c:${colourOf(i)}">${i.t}</div>`;
-  const pending = stateOf(i) === 'pending', isDone = i.task && done.has(i.task);
+  if (i.allDay) return `<div class="me ad" title="${esc(i.t)}" style="--c:${colourOf(i)}">${esc(i.t)}</div>`;
+  const pending = stateOf(i) === 'pending', isHabit = !!i.habit, isDone = isHabit ? i.done : (i.task && done.has(i.task));
+  const col = isHabit ? habitColorOf(habits.find(h => h.id === i.habit)) : colourOf(i);
   const cls = ['me', i.k, pending ? (i.role === 'add' ? 'tent' : 'leaving') : '', isDone ? 'done' : ''].join(' ');
-  const body = `<i></i><span class="mt">${i.t}</span><span class="mx">${pending ? '待定' : hhmm(i.s)}</span>`;
-  return pending ? `<button class="${cls}" title="${i.t}" style="--c:${colourOf(i)}" data-open="${items.indexOf(i)}">${body}</button>` : `<div class="${cls}" title="${i.t}" style="--c:${colourOf(i)}">${body}</div>`;
+  const body = `<i></i><span class="mt">${isHabit ? '↻ ' : ''}${esc(i.t)}</span><span class="mx">${pending ? '待定' : hhmm(i.s)}</span>`;
+  return pending ? `<button class="${cls}" title="${esc(i.t)}" style="--c:${col}" data-open="${items.indexOf(i)}">${body}</button>` : `<div class="${cls}" title="${esc(i.t)}" style="--c:${col}">${body}</div>`;
 }
 function monthView() {
   const MAX = 4, offset = mondayIndex(1), days = new Date(YEAR, MONTH + 1, 0).getDate(), prevDays = new Date(YEAR, MONTH, 0).getDate();
   const cells = Math.ceil((offset + days) / 7) * 7;
-  // On a crowded day keep what matters most: all-day events, then pending suggestions, then the rest by time.
   const rank = i => i.allDay ? 0 : stateOf(i) === 'pending' ? 1 : 2, order = (a, b) => (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0) || (a.s || 0) - (b.s || 0);
   let html = '';
   for (let c = 0; c < cells; c++) {
@@ -1112,15 +1341,12 @@ function monthView() {
   }
   return `<div class="mo-head">${DAY_NAMES.map(n => `<div>${n}</div>`).join('')}</div><div class="mo">${html}</div>`;
 }
-
-/* ---------- calendar: year ---------- */
 function yearView() {
   let html = '';
   for (let m = 0; m < 12; m++) {
     const offset = (new Date(YEAR, m, 1).getDay() + 6) % 7, days = new Date(YEAR, m + 1, 0).getDate();
     let g = '一二三四五六日'.split('').map(x => `<em>${x}</em>`).join('') + '<span></span>'.repeat(offset);
     for (let d = 1; d <= days; d++) {
-      // October uses the real sample data; other months get a made-up but stable busyness level.
       const n = m === MONTH ? onDay(d).length : ((offset + d - 1) % 7 >= 5 ? 0 : [0, 1, 1, 2, 3, 1, 0, 2][(m * 7 + d * 3) % 8] * (m > MONTH ? (d % 3 === 0 ? 1 : 0) : 1));
       const heat = n >= 5 ? 'h3' : n >= 3 ? 'h2' : n >= 1 ? 'h1' : '';
       g += `<span class="${m === MONTH && d === TODAY ? 'today' : heat}">${d}</span>`;
@@ -1129,13 +1355,11 @@ function yearView() {
   }
   return `<div class="yr">${html}</div>`;
 }
-
 function renderCal() {
   if (mode !== 'cal') { lastView = null; return; }
   document.querySelectorAll('.seg [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
   const titles = { day: '<b>10月13日</b>星期二', week: '<b>2026年10月</b>第 42 周', month: '<b>2026年10月</b>', year: '<b>2026年</b>' };
   $('title').innerHTML = titles[view];
-  // Re-rendering must not lose the scroll position; a fresh view opens a little before the working day.
   const old = $('cal').querySelector('[data-scroll]'), keep = old && lastView === view ? old.scrollTop : null;
   $('cal').innerHTML = { day: dayView, week: weekView, month: monthView, year: yearView }[view]();
   const sc = $('cal').querySelector('[data-scroll]');
@@ -1143,7 +1367,6 @@ function renderCal() {
   lastView = view;
 }
 
-/* ---------- calendar sidebar: mini month and project switches ---------- */
 function renderSide() {
   document.querySelectorAll('[data-set]').forEach(b => b.classList.toggle('on', b.dataset.set === dataset));
   const offset = mondayIndex(1), days = new Date(YEAR, MONTH + 1, 0).getDate(), prevDays = new Date(YEAR, MONTH, 0).getDate();
@@ -1154,14 +1377,13 @@ function renderSide() {
   }
   $('mini').innerHTML = `<div class="mini-h">${YEAR}年${MONTH + 1}月</div><div class="mini-g">${g}</div>`;
   $('cal-projects').innerHTML = !Object.keys(PROJECTS).length ? '<p class="hint">还没有项目</p>' : Object.entries(PROJECTS).map(([id, p]) => `<button class="proj ${hidden.has(id) ? 'off' : ''}" data-toggle="${id}" style="--c:${p.c}" aria-pressed="${!hidden.has(id)}">
-    <span class="pc ${hidden.has(id) ? '' : 'on'}"></span><span class="pn" title="${p.name}">${p.name}</span></button>`).join('');
+    <span class="pc ${hidden.has(id) ? '' : 'on'}"></span><span class="pn" title="${esc(p.name)}">${esc(p.name)}</span></button>`).join('');
 }
 
-/* ---------- items ---------- */
+/* ---------- items & habits ---------- */
 const openOnes = list => list.filter(t => !done.has(t.id));
 const unplanned = t => !taskWhen(t) && !tentative(t) && !done.has(t.id);
 const overdue = t => t.dueDate < TODAY && !done.has(t.id);
-// Urgent = overdue, or due today or tomorrow.
 const urgent = t => t.dueDate !== undefined && t.dueDate <= TODAY + 1;
 const dayName = d => d === TODAY ? '今天' : d === TODAY + 1 ? '明天' : DAY_NAMES[mondayIndex(d)];
 const cap = n => n > 99 ? '99+' : n;
@@ -1170,29 +1392,25 @@ function pie(id) {
   return `<svg class="pie" viewBox="0 0 16 16" style="color:${PROJECTS[id].c}"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
     <circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="4.8" stroke-dasharray="${frac * 15.08} 15.08" transform="rotate(-90 8 8)"/></svg>`;
 }
-// Free working hours left today: overlapping events must not be counted twice.
 function freeHours(d) {
-  const spans = items.filter(i => !i.allDay && i.date === d && shown(i)).map(i => [Math.max(i.s, 9), Math.min(i.e, 18)]).filter(([a, b]) => b > a).sort((a, b) => a[0] - b[0]);
-  let busy = 0, end = 9;
+  const spans = onDay(d).filter(i => !i.allDay && !i.habit).map(i => [Math.max(i.s, NOW), Math.min(i.e, 18)]).filter(([a, b]) => b > a).sort((a, b) => a[0] - b[0]);
+  let busy = 0, end = NOW;
   for (const [a, b] of spans) if (b > end) { busy += b - Math.max(a, end); end = b; }
-  return 9 - busy;
+  return Math.max(0, 18 - NOW - busy);
 }
-// A long day is cut to its first few events; the calendar has the rest.
 function eventsHTML(list, label, max = 6) {
   if (!list.length) return '';
   const shownOnes = list.length > max ? list.slice(0, max - 1) : list;
-  return `<div class="evs">${shownOnes.map(i => `<div class="ev" style="--c:${colourOf(i)}"><time>${label ? label(i) : i.allDay ? '全天' : hhmm(i.s)}</time><span>${i.t}</span></div>`).join('')}
+  return `<div class="evs">${shownOnes.map(i => `<div class="ev" style="--c:${colourOf(i)}"><time>${label ? label(i) : i.allDay ? '全天' : hhmm(i.s)}</time><span>${esc(i.t)}</span></div>`).join('')}
     ${list.length > shownOnes.length ? `<div class="ev rest"><span>还有 ${list.length - shownOnes.length} 个日程，在日历里查看</span></div>` : ''}</div>`;
 }
 const eventsOn = d => items.filter(i => covers(i, d) && i.k === 'event' && shown(i) && stateOf(i) !== 'pending');
-// A long list shows its first rows; the rest arrives in batches when asked for.
 const skeleton = (n, cls = '') => Array.from({ length: n }, (_, k) => `<div class="sk ${cls}"><i></i><b style="width:${[46, 30, 38][k % 3]}%"></b></div>`).join('');
 function paged(key, list, size, row) {
   const n = more[key] || size, rest = list.length - n, step = size * 3;
   return list.slice(0, n).map(row).join('')
     + (loading.has(key) ? skeleton(3) : rest > 0 ? `<button class="morebtn" data-more="${key}" data-to="${n + step}">${rest > step ? `再显示 ${step} 件（还有 ${rest} 件）` : `显示其余 ${rest} 件`}</button>` : '');
 }
-// The log of finished items grows without bound, so it is fetched a month at a time. These rows are generated filler.
 const POOL = ['修复登录失败的问题', '整理会议纪要', '回复客户邮件', '更新依赖', '写周报', '报销发票', '审 PR', '预约牙医', '缴水电费', '备份照片', '给车做保养', '整理下载文件夹', '续订云服务', '准备分享稿', '清理收件箱'];
 const historyCount = k => 8 + (k * 7) % 9;
 function historyMonth(k) {
@@ -1200,49 +1418,218 @@ function historyMonth(k) {
   while (m <= 0) { m += 12; y--; }
   const ids = Object.keys(PROJECTS), label = k === 0 ? '本月更早' : y === YEAR ? `${m}月` : `${y}年${m}月`;
   const rows = Array.from({ length: historyCount(k) }, (_, j) => {
+    const pid = ids[(k + j * 2) % ids.length], p = PROJECTS[pid];
     const day = Math.max(1, (k === 0 ? 11 : 28) - j * (k === 0 ? 1 : 3));
-    return `<div class="todo done"><div class="tr"><span class="chk on"></span><div class="tm"><div class="tt">${POOL[(k * 4 + j * 7) % POOL.length]}</div>
-      <div class="ts">${PROJECTS[ids[(k + j * 2) % ids.length]].name}</div></div><div class="rt">${m}月${day}日</div></div></div>`;
+    return `<div class="todo done"><div class="tr"><span class="chk on" style="--c:${p.c}"></span><div class="tm"><div class="tt">${POOL[(k * 4 + j * 7) % POOL.length]}</div>
+      <div class="ts"><i class="pdot" style="--c:${p.c}"></i>${esc(p.name)}</div></div><div class="rt">${m}月${day}日</div></div></div>`;
   }).join('');
   return `<div class="sec"><span>${label}</span><em>${historyCount(k)}</em></div>${rows}`;
 }
 const blank = (title, tip) => `<div class="blank"><b>${title}</b><span>${tip}</span></div>`;
 
-// o.sub: show the project under the title. o.star: mark items planned for today. o.timeOnly: the day is already in the heading.
+// Unified item row: project-coloured checkbox, project colour dot in facts, clean trailing delete in card.
 function todoHTML(t, o = {}) {
   const isDone = done.has(t.id), isOpen = expanded === t.id, when = taskWhen(t), pend = tentative(t);
-  // Tomatoes earned sit next to the estimate: "1.5 小时 · 2/4"; once done, the time it took.
-  const used = usedMin(t.id), on = focusing(t.id);
+  const used = usedMin(t.id), on = focusing(t.id), c = chkColorOf(t), p = t.p && PROJECTS[t.p];
   const time = isDone && used ? `用了 ${span(used)}` : t.est ? dur(t.est) : '';
-  const sub = o.sub ? [PROJECTS[t.p] ? PROJECTS[t.p].name : '', time, tomCount(t) || (used && !isDone ? `已用 ${span(used)}` : '')].filter(Boolean).join(' · ') : '';
+  const subParts = [];
+  if (o.sub) {
+    if (p) subParts.push(`<span><i class="pdot" style="--c:${p.c}"></i>${esc(p.name)}</span>`);
+    if (time) subParts.push(`<span>${time}</span>`);
+    const tc = tomCount(t) || (used && !isDone ? `已用 ${span(used)}` : '');
+    if (tc) subParts.push(`<span>${tc}</span>`);
+  }
   const right = [];
   if (on) right.push(`<span class="fgo" style="--c:${colourOf(t)}">${ring(remain() / timer.len)}<span data-clock>${mmss(remain())}</span></span>`);
   if (t.dueDate && !isDone) right.push(overdue(t) ? `<span class="flag hot">${icon('flag')}逾期 ${TODAY - t.dueDate} 天</span>` : `<span class="flag ${t.dueDate === TODAY ? 'hot' : ''}">${icon('flag')}${t.due}</span>`);
   if (pend) right.push(`<span class="chip-t">待定 ${o.timeOnly ? t.slot.split(' ').pop() : t.slot}</span>`);
   else if (when && !(o.timeOnly && !/\d:\d/.test(when))) right.push(`<span>${o.timeOnly ? when.split(' ').pop() : when}</span>`);
-  if (!isDone && !on) right.push(`<button class="play" data-fx="start:${t.id}" aria-label="专注 ${t.t}" title="开始专注">${icon('play')}</button>`);
+  if (!isDone && !on) right.push(`<button class="play" data-fx="start:${t.id}" aria-label="专注 ${esc(t.t)}" title="开始专注">${icon('play')}</button>`);
   let card = '';
   if (isOpen) {
-    const p = t.prop && props[t.prop];
-    card = `<div class="card"><div class="cn ${t.notes ? '' : 'ph'}">${t.notes || '备注'}</div>
-      ${pend ? `<div class="sg"><div><b>${p.who}</b> 建议：${p.what}。${p.why}</div><button class="sb" data-sg="rejected">拒绝</button><button class="sb go" data-sg="accepted">接受</button></div>` : ''}
-      <div class="cm"><span class="ck">${icon('cal')}${when || (pend ? '待定 ' + t.slot : '未安排')}</span><span class="ck">${icon('clock')}${t.est ? dur(t.est) : '预计用时'}${used ? ' · 已用 ' + span(used) : ''}</span>
-        ${isDone ? '' : `<button class="ck go" data-fx="${on ? 'zen' : 'start:' + t.id}">${icon(on ? 'timer' : 'play')}${on ? '回到计时' : '开始专注'}</button>`}${t.due ? `<span class="ck">${icon('flag')}截止${t.due}</span>` : ''}<button class="ck ${t.imp ? 'hot' : ''}" data-imp="${t.id}"><b>!</b>${t.imp ? '重要' : '标为重要'}</button><span class="ck"><i style="--c:${colourOf(t)}"></i>${PROJECTS[t.p] ? PROJECTS[t.p].name : '收件箱'}</span></div></div>`;
+    const prop = t.prop && props[t.prop];
+    card = `<div class="card"><div class="cn ${t.notes ? '' : 'ph'}">${esc(t.notes || '备注')}</div>
+      ${pend ? `<div class="sg"><div><b>${prop.who}</b> 建议：${prop.what}。${prop.why}</div><button class="sb" data-sg="rejected">拒绝</button><button class="sb go" data-sg="accepted">接受</button></div>` : ''}
+      <div class="cm">
+        <span class="ck">${icon('cal')}${when || (pend ? '待定 ' + t.slot : '未安排')}</span>
+        <span class="ck">${icon('clock')}${t.est ? dur(t.est) : '预计用时'}${used ? ' · 已用 ' + span(used) : ''}</span>
+        ${isDone ? '' : `<button class="ck go" data-fx="${on ? 'zen' : 'start:' + t.id}">${icon(on ? 'timer' : 'play')}${on ? '回到计时' : '开始专注'}</button>`}
+        ${t.due ? `<span class="ck">${icon('flag')}截止${t.due}</span>` : ''}
+        <button class="ck ${t.imp ? 'hot' : ''}" data-imp="${t.id}"><b>!</b>${t.imp ? '重要' : '标为重要'}</button>
+        <span class="ck"><i style="--c:${colourOf(t)}"></i>${p ? esc(p.name) : '收件箱'}</span>
+        <button class="ck trash" aria-label="删除" title="删除" data-hud-msg="演示：确认后删除该事项">${icon('trash')}</button>
+      </div></div>`;
   }
   return `<div class="todo ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''}" data-id="${t.id}">
-    <div class="tr"><button class="chk ${isDone ? 'on' : ''}" data-task="${t.id}" aria-label="完成 ${t.t}"></button>
-      <div class="tm"><div class="tt">${t.imp && !isDone ? '<b class="imp" title="重要">!</b>' : ''}${o.star && t.g === 'today' && !isDone ? icon('star') : ''}${t.t}</div>${sub && !isOpen ? `<div class="ts">${sub}</div>` : ''}</div>
+    <div class="tr"><button class="chk ${isDone ? 'on' : ''}" style="--c:${c}" data-task="${t.id}" aria-label="完成 ${esc(t.t)}"></button>
+      <div class="tm"><div class="tt">${t.imp && !isDone ? '<b class="imp" title="重要">!</b>' : ''}${o.star && t.g === 'today' && !isDone ? icon('star') : ''}${esc(t.t)}</div>${subParts.length && !isOpen ? `<div class="ts">${subParts.join('')}</div>` : ''}</div>
       <div class="rt">${right.join('')}</div></div>${card}</div>`;
 }
-const head = (ic, name, c) => `<div class="lh" style="--c:${c}">${ic}<h2>${name}</h2></div>`;
+
+// Unified habit occurrence row in Today / Upcoming / Project: identical visual rhythm to todoHTML, zero raw ISO dates.
+function habitRowHTML(h, day, o = {}) {
+  const st = habitStatus(h, day), col = habitColorOf(h), rec = h.rec[day] || {};
+  const key = `${h.id}:${day}`, isOpen = openHabitOcc === key;
+  const isDone = st === 'done', isSkip = st === 'skip', isFuture = st === 'future';
+  const p = h.p && PROJECTS[h.p];
+  const facts = ['<span class="rep">↻</span>'];
+  if (!o.noProject && p) facts.push(`<span><i class="pdot" style="--c:${p.c}"></i>${esc(p.name)}</span>`);
+  if (h.dur) facts.push(`<span>${h.dur} 分钟</span>`);
+  if (isDone && rec.at) facts.push(`<span>已完成 ${rec.at}</span>`);
+  else if (isSkip) facts.push('<span>已跳过</span>');
+  else if (st === 'miss') facts.push('<span>未完成</span>');
+  const timeVal = rec.moved || h.time;
+  const rightTime = timeVal ? (h.nextDay ? `次日 ${timeVal}` : timeVal) : '';
+  const card = !isOpen ? '' : `<div class="card">
+    ${h.notes ? `<div class="cn">${esc(h.notes)}</div>` : ''}
+    <div class="cm">
+      ${!isFuture ? `<button class="ck ${isDone ? '' : 'go'}" data-hact="${isDone ? 'open' : 'done'}:${key}">${isDone ? '撤销完成' : '记为完成'}</button>` : ''}
+      ${!isFuture && !isSkip ? `<button class="ck" data-hact="skip:${key}">跳过本次</button>` : ''}
+      ${isSkip ? `<button class="ck" data-hact="open:${key}">恢复待完成</button>` : ''}
+      <span class="anch"><button class="ck" data-hpop="move:${key}">${icon('cal')}仅这次改期</button></span>
+      ${!isFuture ? `<span class="anch"><button class="ck" data-hpop="actual:${key}">${icon('clock')}${rec.at ? '实际 ' + rec.at : '实际完成时间'}</button></span>` : ''}
+      <button class="ck" style="margin-left:auto" data-hedit="${h.id}">修改规则</button>
+    </div></div>`;
+  return `<div class="todo ${isDone ? 'done' : ''} ${isSkip ? 'skipped' : ''} ${isOpen ? 'open' : ''}" data-hocc="${key}">
+    <div class="tr">
+      <button class="chk ${isDone ? 'on' : isSkip ? 'skip' : ''}" style="--c:${col}" ${isFuture ? 'disabled' : ''} data-hchk="${key}" aria-label="${isDone ? '撤销' : '完成'} ${esc(h.title)}"></button>
+      <div class="tm"><div class="tt">${esc(h.title)}</div>${!isOpen ? `<div class="ts">${facts.join('')}</div>` : ''}</div>
+      <div class="rt">${rightTime ? `<span>${rightTime}</span>` : ''}</div>
+    </div>${card}</div>`;
+}
+
+// Inline habit rule editor card (creating or editing a habit on the Habits page).
+function habitEditorCardHTML(h) {
+  const isNew = !h;
+  const draft = h || { id: 'new', title: '', notes: '', p: '', weekdays: [1, 2, 3, 4, 5, 6, 7], time: '18:30', dur: 20, nextDay: false, rem: 0, paused: false };
+  const col = habitColorOf(draft);
+  const durs = [[0, '时间点'], [15, '15 分钟'], [30, '30 分钟'], [45, '45 分钟'], [60, '1 小时']];
+  const rems = [['off', '不提醒'], ['0', '准时'], ['5', '提前 5 分钟'], ['15', '提前 15 分钟'], ['30', '提前 30 分钟']];
+  const remVal = draft.rem === null || draft.rem === undefined ? 'off' : String(draft.rem);
+  return `<form class="hcard" data-hform="${draft.id}" style="--c:${col}">
+    <input class="htitle" name="title" value="${esc(draft.title)}" placeholder="想坚持做什么？" required>
+    <textarea class="hnotes" name="notes" rows="1" placeholder="备注">${esc(draft.notes || '')}</textarea>
+    <div>
+      <div class="lbl" style="margin-bottom:6px">重复</div>
+      <div class="wd-pills">${DAY_LETTERS.map((l, i) => `<button type="button" class="wd-pill ${draft.weekdays.includes(i + 1) ? 'on' : ''}" data-hwd="${draft.id}:${i + 1}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="hgrid">
+      <label class="lbl">计划时间（留空不定时）<input class="fld" type="time" name="time" value="${draft.time}"></label>
+      <label class="lbl">项目<select class="fld" name="project">${habitProjectOptions(draft.p)}</select></label>
+    </div>
+    ${draft.time ? `<div class="hgrid">
+      <div class="lbl">预计时长<div class="seg small">${durs.map(([m, label]) => `<button type="button" class="${draft.dur === m ? 'on' : ''}" data-hdur="${draft.id}:${m}">${label}</button>`).join('')}</div></div>
+      <label class="lbl">提醒<select class="fld" name="rem">${rems.map(([v, label]) => `<option value="${v}" ${remVal === v ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+    </div>
+    <label class="switch"><span>归入今晚（次日凌晨执行）</span><input type="checkbox" name="nextDay" ${draft.nextDay ? 'checked' : ''}></label>` : ''}
+    <div class="hfoot">
+      <span class="hrule-note">${isNew ? '从今天开始，未完成不会滚入逾期' : '规则修改从明天起生效，今天可点圆圈单独调整'}</span>
+      ${!isNew ? `<button type="button" class="tb" data-hpause="${draft.id}">${draft.paused ? '恢复习惯' : '暂停习惯'}</button>` : ''}
+      <button type="button" class="sb" data-hclose>取消</button>
+      <button type="submit" class="sb go">${isNew ? '创建' : '保存'}</button>
+    </div>
+  </form>`;
+}
+
+// Compact occurrence popover anchored to a day circle on the Habits 7-day strip.
+function habitCirclePopHTML(h, day) {
+  const st = habitStatus(h, day), col = habitColorOf(h), rec = h.rec[day] || {};
+  const isDone = st === 'done', isSkip = st === 'skip', isFuture = st === 'future';
+  const label = day === TODAY ? '今天' : day === TODAY - 1 ? '昨天' : `${MONTH + 1}月${day}日 ${DAY_NAMES[mondayIndex(day)]}`;
+  const statusText = { done: `已完成${rec.at ? ' ' + rec.at : ''}`, skip: '已跳过', miss: '未完成', future: '尚未到期', open: '待完成' }[st];
+  const timeVal = rec.moved || h.time || '18:40';
+  return `<div class="pop" style="--c:${col}" role="dialog" aria-label="${esc(h.title)} ${label}">
+    <div class="pt"><i></i>${label}</div>
+    <div class="pw">${statusText}${h.time ? ` · 计划 ${h.nextDay ? '次日 ' : ''}${timeVal}` : ''}</div>
+    <div class="pa">
+      ${isDone ? `<button class="pbtn" data-hact="skip:${h.id}:${day}">跳过本次</button><button class="pbtn" data-hact="open:${h.id}:${day}">撤销完成</button>`
+        : isSkip ? `<button class="pbtn" data-hact="open:${h.id}:${day}">撤销跳过</button><button class="pbtn go" data-hact="done:${h.id}:${day}">记为完成</button>`
+        : `<button class="pbtn" ${isFuture ? 'disabled' : ''} data-hact="skip:${h.id}:${day}">跳过本次</button><button class="pbtn go" ${isFuture ? 'disabled' : ''} data-hact="done:${h.id}:${day}">记为完成</button>`}
+    </div>
+    ${h.time ? `<div class="pr form"><label class="lbl">仅这次改期<div class="frow"><input class="fld" type="date" value="2026-10-${pad2(day)}"><input class="fld" type="time" value="${timeVal}" data-hmove="${h.id}:${day}"></div></label></div>` : ''}
+  </div>`;
+}
+
+function habitsPageHTML() {
+  const endDay = TODAY + habitWeekOffset * 7;
+  const days = Array.from({ length: 7 }, (_, i) => endDay - 6 + i);
+  const rangeText = habitWeekOffset === 0 ? '本周' : `${MONTH + 1}月${Math.max(1, days[0])}日–${days[6]}日`;
+  const active = habits.filter(h => !h.paused), paused = habits.filter(h => h.paused);
+  const weekCtrl = habits.length ? `<div class="lh-end"><div class="cap week-cap">
+    <button data-hweek="-1" aria-label="上一周">${icon('left')}</button>
+    <button data-hweek="0" class="${habitWeekOffset === 0 ? '' : 'red'}">${rangeText}</button>
+    <button data-hweek="1" ${habitWeekOffset >= 0 ? 'disabled' : ''} aria-label="下一周">${icon('right')}</button>
+  </div></div>` : '';
+  const top = head(icon('repeat'), '习惯', 'var(--purple)', weekCtrl);
+  if (!habits.length && openHabitRule !== 'new') {
+    return top + blank('还没有习惯', '点右下角的加号添加第一个习惯，它会按计划出现在「今天」和日历');
+  }
+  let doneCount = 0, totalCount = 0, skipCount = 0;
+  for (const h of active) {
+    for (const d of days) {
+      const st = habitStatus(h, d);
+      if (st === 'off' || st === 'future') continue;
+      totalCount++;
+      if (st === 'done') doneCount++;
+      else if (st === 'skip') skipCount++;
+    }
+  }
+  const hasReminder = active.some(h => h.rem !== null && h.rem !== undefined);
+  const remindBanner = hasReminder && !habitRemind
+    ? `<div class="hnotice"><span>已设提醒，但此浏览器提醒尚未开启</span><button class="tb" data-panel="settings">去设置</button></div>` : '';
+  const colHead = `<div class="hhead"><div></div>${days.map(d => `<div class="hcol ${d === TODAY ? 'tdy' : ''}">${DAY_LETTERS[mondayIndex(d)]}<b>${d > 0 ? d : 30 + d}</b></div>`).join('')}</div>`;
+  const renderRow = h => {
+    const col = habitColorOf(h), p = h.p && PROJECTS[h.p];
+    let hd = 0, ht = 0;
+    const cells = days.map(d => {
+      const st = habitStatus(h, d), key = `${h.id}:${d}`, sel = openHabitOcc === key;
+      if (st !== 'off' && st !== 'future') { ht++; if (st === 'done') hd++; }
+      const wd = DAY_LETTERS[mondayIndex(d)];
+      if (st === 'off') return `<div class="hcell ${d === TODAY ? 'tdy' : ''}" data-wd="${wd}"><span class="hoff" aria-label="休息日"></span></div>`;
+      return `<div class="hcell ${d === TODAY ? 'tdy' : ''}" data-wd="${wd}">
+        <button class="hdot ${st} ${sel ? 'sel' : ''}" style="--c:${col}" ${st === 'future' ? 'disabled' : ''} data-hcell="${key}" aria-label="${esc(h.title)} ${MONTH + 1}月${d}日"></button>
+        ${sel ? habitCirclePopHTML(h, d) : ''}
+      </div>`;
+    }).join('');
+    const meta = [p ? esc(p.name) : '', habitScheduleLabel(h)].filter(Boolean).join(' · ');
+    return `<div class="hrow-wrap"><div class="hrow">
+      <button class="hinfo" data-hrule="${h.id}">
+        <div class="ht"><i class="pdot" style="--c:${col}"></i><span>${esc(h.title)}</span></div>
+        <div class="hs"><span class="hstxt">${meta}</span>${h.rem !== null && h.rem !== undefined ? icon('bell') : ''}<span class="hscore">${hd}/${ht}</span></div>
+      </button>
+      ${cells}
+    </div>${openHabitRule === h.id ? habitEditorCardHTML(h) : ''}</div>`;
+  };
+  const pausedHTML = paused.length ? `<button class="logged" data-hpaused>已暂停 (${paused.length})</button>`
+    + (showPausedHabits ? paused.map(h => `<div class="hpaused-row">
+      <button class="hinfo" data-hrule="${h.id}"><div class="ht"><i class="pdot" style="--c:${habitColorOf(h)}"></i><span>${esc(h.title)}</span></div><div class="hs">${habitScheduleLabel(h)}</div></button>
+      <button class="tb" data-hpause="${h.id}">恢复</button>
+    </div>${openHabitRule === h.id ? habitEditorCardHTML(h) : ''}`).join('') : '') : '';
+
+  return top
+    + (active.length ? `<p class="summary">近 7 天完成 <b>${doneCount}/${totalCount}</b>${skipCount ? ` · 跳过 ${skipCount} 次` : ''}</p>` : '')
+    + remindBanner
+    + (openHabitRule === 'new' ? habitEditorCardHTML(null) : '')
+    + (active.length ? colHead + active.map(renderRow).join('') : '')
+    + pausedHTML;
+}
+
+const mobileBack = () => `<button class="mback" data-mnav="root">${icon('left')}事项</button>`;
+const head = (ic, name, c, extra = '') => `${mobileBack()}<div class="lh" style="--c:${c}">${ic}<h2>${name}</h2>${extra}</div>`;
 
 function listHTML() {
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    const hits = tasks.filter(t => t.t.toLowerCase().includes(q) || (t.notes && t.notes.toLowerCase().includes(q)));
+    const top = head(icon('search'), `搜索「${esc(searchQuery.trim())}」`, 'var(--blue)');
+    return top + (hits.length ? `<p class="summary">找到 ${hits.length} 件</p>` + hits.map(t => todoHTML(t, { sub: true })).join('') : blank('没有找到事项', '换一个词试试，标题和备注都会搜索'));
+  }
+  if (filter === 'habits') return habitsPageHTML();
   if (filter.startsWith('p:')) {
-    // A project: notes, what is coming up on the calendar, then items under their headings.
     const id = filter.slice(2), p = PROJECTS[id], mine = tasks.filter(t => t.p === id), left = openOnes(mine);
-    const top = head(pie(id), p.name, p.c) + (p.notes ? `<p class="notes">${p.notes}</p>` : '');
-    if (!mine.length) return top + blank('这个项目还没有事项', '点右下角的加号添加');
-    // Items finished earlier are folded away so a long-running project stays readable.
+    const pHabits = habits.filter(h => !h.paused && h.p === id && habitScheduledOn(h, TODAY));
+    const top = head(pie(id), esc(p.name), p.c) + (p.notes ? `<p class="notes">${esc(p.notes)}</p>` : '');
+    if (!mine.length && !pHabits.length) return top + blank('这个项目还没有事项', '点右下角的加号添加');
     const logged = mine.filter(t => done.has(t.id) && !fresh.has(t.id)), live = mine.filter(t => !logged.includes(t));
     const next = items.filter(i => i.p === id && i.k === 'event' && i.date >= TODAY && shown(i) && stateOf(i) !== 'pending').slice(0, 3);
     const gaps = mine.filter(unplanned).length, row = t => todoHTML(t, { star: true });
@@ -1253,44 +1640,49 @@ function listHTML() {
       + live.filter(t => !t.h).map(row).join('')
       + headings.map(h => {
         const list = live.filter(t => t.h === h), key = id + '/' + h, shut = collapsed.has(key);
-        return `<button class="sec fold ${shut ? 'shut' : ''}" data-collapse="${key}">${icon('right', 'chev')}<span>${h}</span><em>${openOnes(list).length}</em></button>` + (shut ? '' : list.map(row).join(''));
+        return `<button class="sec fold ${shut ? 'shut' : ''}" data-collapse="${key}">${icon('right', 'chev')}<span>${esc(h)}</span><em>${openOnes(list).length}</em></button>` + (shut ? '' : list.map(row).join(''));
       }).join('')
+      + (pHabits.length ? `<div class="sec" style="--c:var(--purple)">${icon('repeat')}<span>习惯</span><em>${pHabits.filter(h => habitStatus(h, TODAY) === 'done').length}/${pHabits.length}</em></div>` + pHabits.map(h => habitRowHTML(h, TODAY, { noProject: true })).join('') : '')
       + (logged.length ? `<button class="logged" data-showdone>${showDone ? '隐藏' : '显示'} ${logged.length} 件已完成</button>` + (showDone ? (loading.has('logged') ? skeleton(3) : paged('logged:' + id, logged, 10, row)) : '') : '');
   }
   if (filter === 'today') {
     const list = tasks.filter(t => t.g === 'today'), late = tasks.filter(t => overdue(t) && t.g !== 'today');
-    // Important items lead the day.
     const day = list.filter(t => !t.evening).sort((a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0)), night = list.filter(t => t.evening), events = eventsOn(TODAY);
-    const top = head(icon('star'), '今天', '#f5b400');
-    if (!list.length && !late.length && !events.length) return top + blank('今天没有安排', '点右下角的加号添加事项，或者让 AI 帮你排：keduly plan --today');
-    const free = freeHours(TODAY), gaps = day.filter(unplanned), need = gaps.reduce((s, t) => s + Math.max((t.est || 0) - usedMin(t.id) / 60, 0), 0);   // work left = estimate minus time already spent
+    const dueHabits = habits.filter(h => !h.paused && habitScheduledOn(h, TODAY));
+    const top = head(icon('star'), '今天<small>10月13日 星期二</small>', '#f5b400');
+    if (!list.length && !late.length && !events.length && !dueHabits.length) return top + blank('今天没有安排', '点右下角的加号添加事项，或者让 AI 帮你安排今天');
+    const free = freeHours(TODAY), gaps = [...late, ...day].filter(unplanned), need = gaps.reduce((s, t) => s + Math.max((t.est || 0) - usedMin(t.id) / 60, 0), 0);
     const keep = gaps.filter(t => t.imp).length, rest = gaps.length - keep;
-    const verdict = need <= free ? '' : keep && rest ? `，排不下：先保住 ${keep} 件重要的，其余 ${rest} 件可以往后放` : '，排不下，需要取舍';
+    const verdict = need <= free ? '' : keep && rest ? `，<span class="warn">排不下</span>：先保住 ${keep} 件重要的，其余 ${rest} 件可以往后放` : '，<span class="warn">排不下</span>，需要取舍';
     const row = t => todoHTML(t, { sub: true });
+    const needDaySec = late.length > 0 || night.length > 0 || dueHabits.length > 0;
+    const habitsDone = dueHabits.filter(h => habitStatus(h, TODAY) === 'done').length;
     return top
-      + `<p class="summary">${free <= 0 ? '18:00 前已经排满' : `18:00 前还有 ${dur(free)}空闲`}${gaps.length ? `，${gaps.length} 件事项未安排（${dur(need)}）${verdict}` : '，事项都已安排'}</p>`
+      + `<p class="summary">${free <= 0 ? '18:00 前已经排满' : `18:00 前还有 <b>${dur(free)}</b>空闲`}${gaps.length ? `，${gaps.length} 件事项未安排（${dur(need)}）${verdict}` : '，事项都已安排'}</p>`
       + eventsHTML(events)
-      + (late.length ? `<div class="sec" style="--c:var(--red)">${icon('flag')}<span>逾期</span><em>${late.length}</em></div>` + late.map(row).join('') + `<div class="sec"><span>今天</span><em>${openOnes(day).length}</em></div>` : '')
+      + (late.length ? `<div class="sec" style="--c:var(--red)">${icon('flag')}<span>逾期</span><em>${late.length}</em></div>` + late.map(row).join('') : '')
+      + (day.length && needDaySec ? `<div class="sec"><span>事项</span><em>${openOnes(day).length}</em></div>` : '')
       + day.map(row).join('')
-      + (night.length ? `<div class="sec" style="--c:var(--indigo)">${icon('moon')}<span>今晚</span></div>` + night.map(row).join('') : '');
+      + (night.length ? `<div class="sec" style="--c:var(--indigo)">${icon('moon')}<span>今晚</span><em>${openOnes(night).length}</em></div>` + night.map(row).join('') : '')
+      + (dueHabits.length ? `<div class="sec" style="--c:var(--purple)">${icon('repeat')}<span>习惯</span><em>${habitsDone}/${dueHabits.length}</em></div>` + dueHabits.map(h => habitRowHTML(h, TODAY)).join('') : '');
   }
   if (filter === 'upcoming') {
-    // Day by day from tomorrow: that day's calendar events, then the items planned or due then.
     let html = '';
     for (let d = TODAY + 1; d <= 31; d++) {
       const list = tasks.filter(t => t.g !== 'today' && !done.has(t.id) && (t.date === d || (!t.date && t.dueDate === d))), events = eventsOn(d);
-      if (!list.length && (d > TODAY + 4 || !events.length)) continue;
-      html += `<div class="dh"><b>${d}</b><span>${dayName(d)}</span></div>` + eventsHTML(events, null, 4) + list.map(t => todoHTML(t, { sub: true, timeOnly: true })).join('');
+      const dayHabits = d <= TODAY + 4 ? habits.filter(h => !h.paused && habitScheduledOn(h, d)) : [];
+      if (!list.length && !dayHabits.length && (d > TODAY + 4 || !events.length)) continue;
+      html += `<div class="dh"><b>${d}</b><span>${dayName(d)}</span></div>` + eventsHTML(events, null, 4)
+        + list.map(t => todoHTML(t, { sub: true, timeOnly: true })).join('')
+        + dayHabits.map(h => habitRowHTML(h, d)).join('');
     }
     if (!html) return head(icon('cal'), '计划', 'var(--red)') + blank('接下来没有计划', '给事项定一个日期，它就会出现在这里');
-    // Only the current month is fetched up front; later months come on request.
     const later = [[2, '11月 · 周一', '季度复盘'], [9, '11月 · 周一', '续签租房合同']].map(([d, name, t]) => `<div class="dh"><b>${d}</b><span>${name}</span></div>
       <div class="todo"><div class="tr"><span class="chk"></span><div class="tm"><div class="tt">${t}</div></div></div></div>`).join('');
     return head(icon('cal'), '计划', 'var(--red)') + html
       + (more.nov ? later + '<p class="end">之后没有计划了</p>' : loading.has('nov') ? skeleton(3) : '<button class="morebtn" style="padding-left:2px;margin-top:10px" data-more="nov" data-to="1">加载 11 月</button>');
   }
   if (filter === 'matrix') {
-    // Importance is the user's mark, urgency comes from the deadline; together they sort every open item into four boxes.
     const left = openOnes(tasks);
     if (!left.length) return head(icon('grid'), '四象限', 'var(--orange)') + blank('还没有事项', '有了事项之后，这里会按重要和紧急分成四格');
     const quad = (name, label, c, imp, urg) => {
@@ -1298,34 +1690,32 @@ function listHTML() {
       return `<div class="quad"><div class="quad-h" style="--c:${c}"><b>${name}</b><em>${label}</em><span>${list.length} 件${imp && !urg && gaps ? `，${gaps} 件还没排进日历` : ''}</span></div>
         ${paged('quad:' + name, list, 6, t => todoHTML(t, { sub: true })) || '<div class="none">没有事项</div>'}</div>`;
     };
-    return head(icon('grid'), '四象限', 'var(--orange)') + '<p class="summary">重要由你标记；紧急按截止日期判断：已逾期，或今天、明天截止。</p>'
+    return head(icon('grid'), '四象限', 'var(--orange)')
       + `<div class="matrix">${quad('马上做', '重要 · 紧急', 'var(--red)', true, true)}${quad('安排时间做', '重要 · 不紧急', 'var(--blue)', true, false)}
         ${quad('尽快处理掉', '不重要 · 紧急', 'var(--orange)', false, true)}${quad('有空再说', '不重要 · 不紧急', 'var(--gray)', false, false)}</div>`;
   }
   if (filter === 'all') {
     const html = Object.keys(PROJECTS).map(id => {
       const list = openOnes(tasks.filter(t => t.p === id));
-      return list.length ? `<button class="sec" data-filter="p:${id}">${pie(id)}<span>${PROJECTS[id].name}</span><em>${list.length}</em></button>` + paged('all:' + id, list, 5, t => todoHTML(t, { star: true })) : '';
+      return list.length ? `<button class="sec" data-filter="p:${id}">${pie(id)}<span>${esc(PROJECTS[id].name)}</span><em>${list.length}</em></button>` + paged('all:' + id, list, 5, t => todoHTML(t, { star: true })) : '';
     }).join('');
     return head(icon('layers'), '全部', 'var(--teal)') + (html || blank('还没有事项', '先建一个项目，或者把想到的事记进收件箱'));
   }
   if (filter === 'done') {
     const list = tasks.filter(t => done.has(t.id)), top = head(icon('book'), '已完成', 'var(--green)');
     if (!list.length && !historyDepth) return top + blank('还没有完成的事项', '完成的事项会收在这里');
-    // Newest first, one month per fetch; reaching the bottom of the page asks for the next month.
     const months = Math.min(logLoaded, historyDepth);
     let total = list.length, html = '';
     for (let k = 0; k < historyDepth; k++) total += historyCount(k);
     for (let k = 0; k < months; k++) html += historyMonth(k);
-    return top + `<p class="summary">共 ${total} 件，按完成时间从近到远</p>`
+    return top + `<p class="summary">共 ${total} 件</p>`
       + (list.length ? `<div class="sec"><span>最近</span><em>${list.length}</em></div>` + list.map(t => todoHTML(t, { sub: true })).join('') : '') + html
       + (months < historyDepth ? `<div data-sentinel>${skeleton(3)}</div>` : '<p class="end">已经到最早的一件了</p>');
   }
   const inbox = tasks.filter(t => t.g === 'inbox');
-  return head(icon('tray'), '收件箱', 'var(--blue)') + (inbox.length ? '<p class="summary">还没归到项目里的事项</p>' + paged('inbox', inbox, 20, t => todoHTML(t)) : blank('收件箱是空的', '随手记下的事会先放在这里，之后再归到项目'));
+  return head(icon('tray'), '收件箱', 'var(--blue)') + (inbox.length ? paged('inbox', inbox, 20, t => todoHTML(t)) : blank('收件箱是空的', '随手记下的事会先放在这里，之后再归到项目'));
 }
 
-// Scrolling near the end of the log fetches the next month.
 function fetchHistoryIfNear() {
   const s = $('list').querySelector('[data-sentinel]');
   if (!s || loading.has('history') || s.getBoundingClientRect().top > innerHeight + 120) return;
@@ -1335,18 +1725,22 @@ function fetchHistoryIfNear() {
 addEventListener('scroll', fetchHistoryIfNear, { passive: true });
 
 function renderTasks() {
-  const count = { inbox: openOnes(tasks.filter(t => t.g === 'inbox')).length, today: openOnes(tasks.filter(t => t.g === 'today')).length };
-  $('nav').innerHTML = NAV.map(([id, name, ic, c]) => `<button class="nv ${filter === id ? 'on' : ''}" data-filter="${id}" style="--c:${c}">${icon(ic)}<span class="nl">${name}</span>${count[id] ? `<span class="n">${cap(count[id])}</span>` : ''}</button>`).join('')
-    + AREAS.filter(([, ids]) => ids.length).map(([area, ids]) => `<div class="area">${area}</div>` + ids.map(id => `<button class="nv ${filter === 'p:' + id ? 'on' : ''}" data-filter="p:${id}" title="${PROJECTS[id].name}">${pie(id)}<span class="nl">${PROJECTS[id].name}</span></button>`).join('')).join('')
+  document.body.dataset.mnav = mobileNav;
+  const count = { inbox: openOnes(tasks.filter(t => t.g === 'inbox')).length, today: openOnes(tasks.filter(t => t.g === 'today')).length + tasks.filter(t => overdue(t) && t.g !== 'today').length };
+  const activeNav = searchQuery.trim() ? '' : filter;
+  $('nav').innerHTML = NAV.map(([id, name, ic, c]) => `<button class="nv ${activeNav === id ? 'on' : ''}" data-filter="${id}" style="--c:${c}">${icon(ic)}<span class="nl">${name}</span>${count[id] ? `<span class="n">${cap(count[id])}</span>` : ''}</button>`).join('')
+    + AREAS.filter(([, ids]) => ids.length).map(([area, ids]) => `<div class="area">${esc(area)}</div>` + ids.map(id => `<button class="nv ${activeNav === 'p:' + id ? 'on' : ''}" data-filter="p:${id}" title="${esc(PROJECTS[id].name)}">${pie(id)}<span class="nl">${esc(PROJECTS[id].name)}</span></button>`).join('')).join('')
     + `<button class="nv add">${icon('plus')}新建项目</button>`;
-  $('list').classList.toggle('wide', filter === 'matrix');
+  $('list').classList.toggle('wide', !searchQuery.trim() && filter === 'matrix');
   $('list').innerHTML = listHTML();
+  $('fab-btn').setAttribute('aria-label', filter === 'habits' ? '新建习惯' : '新事项');
+  $('search-clr').style.display = searchQuery ? 'grid' : 'none';
+  $('search-kbd').style.display = searchQuery ? 'none' : '';
   fetchHistoryIfNear();
   if (mode !== 'cal') $('title').innerHTML = '';
 }
 
-/* ---------- signing in on another device ---------- */
-// A stand-in pattern: the real code holds a link to this server and is drawn by the app.
+/* ---------- signing in ---------- */
 function qrSVG() {
   const n = 29, b = 4, size = n + b * 2;
   const finder = (x, y) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([fx, fy]) => x >= fx - 1 && x <= fx + 7 && y >= fy - 1 && y <= fy + 7);
@@ -1363,18 +1757,18 @@ function qrSVG() {
 }
 function signinHTML() {
   const card = {
-    // The device that wants in: a QR code, and a number only someone who can see this screen knows.
-    qr: `<h1>Keduly</h1><p>用已登录 Keduly 的手机扫码</p>${qrSVG()}<p class="tip">扫码后，在手机上输入这组数字</p><div class="pin-show">4821</div>
-      <p class="tip">二维码 2 分钟内有效，只能用一次</p><button class="tb" data-signin="close">用密码登录</button>`,
-    expired: `<h1>Keduly</h1><p>用已登录 Keduly 的手机扫码</p><div class="qr blank"><span>二维码已过期</span><button class="sb go" data-signin="qr">重新生成</button></div>
-      <p class="tip">二维码 2 分钟内有效，只能用一次</p><button class="tb" data-signin="close">用密码登录</button>`,
-    // The signed-in phone that scanned it: nothing is allowed until the number is typed.
+    login: `${kMarkSVG()}<h1>Keduly</h1><p>登录你的账号</p>
+      <label class="lbl">邮箱<input class="fld" type="email" value="me@example.com"></label>
+      <label class="lbl">密码<input class="fld" type="password" value="••••••••"></label>
+      <button class="pbtn go" data-signin="close">登录</button>
+      <button class="tb" data-signin="qr">扫码登录</button>`,
+    qr: `${kMarkSVG()}<h1>Keduly</h1><p>用已登录 Keduly 的手机扫码</p>${qrSVG()}<p class="tip">扫码后，在手机上输入这组数字</p><div class="pin-show">4821</div>
+      <p class="tip">二维码 2 分钟内有效，只能用一次</p><button class="tb" data-signin="login">用密码登录</button>`,
     approve: `<h2>允许这台设备登录？</h2><p>一台设备（Chrome · Mac）想登录你的账号 me@example.com</p>
       <div class="lbl">输入那台设备屏幕上的 4 位数字<div class="pin-in">48</div></div>
       <p class="warn">允许后，那台设备可以查看和修改你的全部内容。如果二维码或链接是别人发给你的，请拒绝。</p>
       <button class="pbtn go" data-signin="close">允许登录</button><button class="tb" data-signin="close">拒绝</button>`,
-    // The new device that scanned a code shown in settings: it asks before signing in.
-    code: `<h2>登录这台设备？</h2><p>将登录 青影 的账号 me@example.com</p>
+    code: `<h2>登录这台设备？</h2><p>将登录 林澈 的账号 me@example.com</p>
       <button class="pbtn go" data-signin="close">登录</button><button class="tb" data-signin="close">取消</button>`,
     gone: `<h2>二维码已失效</h2><p>它已经过期、被用过，或者数字输错了 3 次。请在那台设备上重新生成后再扫。</p><button class="pbtn go" data-signin="close">好</button>`,
   }[signin];
@@ -1410,7 +1804,7 @@ function renderPanels() {
     <div class="sheet-h"><b>设置</b><button data-panel="settings">完成</button></div>
     <div class="groups">
       <div><div class="g-h">账号</div><div class="group">
-        <div class="g-row"><div class="gb"><div class="gm">名字</div><span class="tr">青影</span></div></div>
+        <div class="g-row"><div class="gb"><div class="gm">名字</div><span class="tr">林澈</span></div></div>
         <div class="g-row"><div class="gb"><div class="gm">邮箱</div><span class="tr">me@example.com</span></div></div>
         ${linking ? `<div class="g-form" style="justify-items:center">${qrSVG()}
           <div class="sub" style="justify-self:stretch">用另一台设备的相机扫码，再在那台设备上点「登录」。</div>
@@ -1420,34 +1814,33 @@ function renderPanels() {
         <div class="g-row act"><div class="gb">修改密码…</div></div>
         <div class="g-row act"><div class="gb">退出登录</div></div></div></div>
       <div><div class="g-h">AI 凭证</div><div class="group">
-        ${cred('Claude Code', 'MacBook · 读写，删除需确认', '2 分钟前')}${cred('Codex', 'MacBook · 读写，删除需确认', '昨天 21:14')}${cred('晨间简报', '服务器 · 只读', '今天 08:00')}
+        ${cred('Claude Code', 'MacBook · 读写，删除需确认', '2 分钟前')}${cred('晨间简报', '服务器 · 只读', '今天 08:00')}
         <div class="g-row act"><div class="gb">新建凭证…</div></div></div>
         <div class="g-f">每个 AI 用自己的凭证，可以单独设为只读或随时吊销。</div></div>
       <div><div class="g-h">系统日历</div><div class="group">
-        <div class="g-row"><div class="gb"><div class="gm">服务器地址</div><span class="tr"><code>keduly.example.com/dav</code></span></div></div>
+        <div class="g-row"><div class="gb"><div class="gm">服务器地址</div><span class="tr"><code>keduly.example.com/dav/</code></span></div></div>
         <div class="g-row"><span class="ico">${icon('phone')}</span><div class="gb"><div class="gm"><div>iPhone 日历</div><div class="sub">2 分钟前同步</div></div>${icon('right', 'chev')}</div></div>
-        <div class="g-row"><span class="ico">${icon('cal')}</span><div class="gb"><div class="gm"><div>Mac 日历</div><div class="sub">11 分钟前同步</div></div>${icon('right', 'chev')}</div></div>
         <div class="g-row act"><div class="gb">生成专用密码…</div></div></div>
         <div class="g-f">每个项目在系统日历里显示为一个同名日历。</div></div>
-      <div><div class="g-h">专注</div><div class="group">
+      <div><div class="g-h">专注与提醒</div><div class="group">
         <div class="g-row"><div class="gb"><div class="gm">一个番茄</div><span class="tr">${WORK / 60} 分钟</span>${icon('right', 'chev')}</div></div>
         <div class="g-row"><div class="gb"><div class="gm">休息时长</div><span class="tr">${REST / 60} 分钟</span>${icon('right', 'chev')}</div></div>
         <div class="g-row"><div class="gb"><div class="gm">长休息</div><span class="tr">每 ${ROUND} 个番茄后 ${LONG / 60} 分钟</span>${icon('right', 'chev')}</div></div>
-        <div class="g-row"><div class="gb"><div class="gm"><div>到点提醒</div><div class="sub">浏览器通知和提示音</div></div><span class="tr">已开启</span>${icon('right', 'chev')}</div></div></div>
-        <div class="g-f">计时记在服务器上，换一台设备看到的是同一个计时。专注记录不会同步到系统日历。</div></div>
-      <div><div class="g-h">命令行</div><div class="group"><pre class="cli"><span class="c"># 登录一次，在浏览器里确认</span>
-keduly login
-<span class="c"># 查看、找空档</span>
-keduly agenda --today --json
+        <div class="g-row"><div class="gb"><label class="switch" style="flex:1"><span class="gm">番茄到点提醒<div class="sub">浏览器通知和提示音</div></span><input type="checkbox" data-toggle-frem ${focusRemind ? 'checked' : ''}></label></div></div>
+        <div class="g-row"><div class="gb"><label class="switch" style="flex:1"><span class="gm">习惯提醒<div class="sub">需保持网页打开并允许通知</div></span><input type="checkbox" data-toggle-hrem ${habitRemind ? 'checked' : ''}></label></div></div>
+      </div><div class="g-f">计时记在服务器上，换一台设备看到的是同一个计时。提醒仅对当前浏览器生效，其他离线设备可能仍会提醒。</div></div>
+      <div><div class="g-h">命令行</div><div class="group"><pre class="cli"><span class="c"># 用上面创建的 AI 凭证登录</span>
+keduly login --server https://keduly.example.com
+<span class="c"># 查看今日日程、找空档</span>
+keduly agenda
 keduly free --date 2026-10-14 --duration 60m
 <span class="c"># 新建事项，指定项目、预计用时、截止时间，并标为重要</span>
-keduly task add "准备演示环境" --project 客户交付 --estimate 1h --due wednesday --important
+keduly item add "准备演示环境" --project 客户交付 --estimate 1h --due wednesday --important
 <span class="c"># 排期建议：以待定日程出现在日历上，确认后才生效</span>
-keduly plan --today
-<span class="c"># 专注计时：开始、查看还剩多久、结束</span>
-keduly focus start "实现 CalDAV 同步"
-keduly focus status
-keduly focus stop
+keduly suggest schedule ab12cd34 --start 14:00 --duration 1h --reason "截止前第一段空档"
+<span class="c"># 专注计时与习惯</span>
+keduly focus start ab12cd34
+keduly habit list
 keduly undo</pre></div></div>
       <div><div class="g-h">外观</div><div class="group"><div class="g-row"><div class="gb"><div class="gm">深色模式</div>
         <div class="seg"><button class="${dark ? '' : 'on'}" data-theme-set="light">浅色</button><button class="${dark ? 'on' : ''}" data-theme-set="dark">深色</button></div></div></div></div></div>
@@ -1473,11 +1866,78 @@ function setMode(m) {
   window.scrollTo(0, 0);
 }
 
+/* ---------- search & keyboard shortcuts ---------- */
+$('search-input').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  if (searchQuery.trim()) mobileNav = 'list';
+  renderTasks();
+});
+$('search-clr').addEventListener('click', () => {
+  searchQuery = '';
+  $('search-input').value = '';
+  renderTasks();
+});
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (mode !== 'tasks') setMode('tasks');
+    mobileNav = 'root'; renderTasks();
+    $('search-input').focus();
+  } else if (e.key === 'Escape') {
+    if (openHabitOcc || openHabitCal || open !== null || openFocus !== null || openSes !== null || panel || signin) {
+      openHabitOcc = openHabitCal = open = openFocus = openSes = panel = signin = null;
+      renderAll();
+    } else if (searchQuery) {
+      searchQuery = ''; $('search-input').value = ''; renderTasks();
+    }
+  }
+});
+
 document.addEventListener('change', ev => {
   if (ev.target.dataset.sf && openSes !== null) fileSession(ev.target.dataset.sf, ev.target.value);
+  if (ev.target.dataset.toggleHrem !== undefined) { habitRemind = ev.target.checked; renderAll(); }
+  if (ev.target.dataset.toggleFrem !== undefined) { focusRemind = ev.target.checked; renderAll(); }
+  if (ev.target.dataset.hmove) {
+    const [id, day] = ev.target.dataset.hmove.split(':');
+    const h = habits.find(x => x.id === id);
+    if (h) {
+      h.rec[Number(day)] = { ...(h.rec[Number(day)] || { s: 'open' }), moved: ev.target.value };
+      hud(`已将「${h.title}」本次改到 ${ev.target.value}`);
+      renderAll();
+    }
+  }
 });
+
+document.addEventListener('submit', ev => {
+  const form = ev.target.closest('[data-hform]');
+  if (!form) return;
+  ev.preventDefault();
+  const id = form.dataset.hform;
+  const title = form.title.value.trim();
+  if (!title) return;
+  const notes = form.notes.value.trim();
+  const p = form.project.value;
+  const time = form.time.value;
+  const nextDay = form.nextDay ? form.nextDay.checked : false;
+  const rem = form.rem ? (form.rem.value === 'off' ? null : Number(form.rem.value)) : null;
+  if (id === 'new') {
+    habits.unshift({ id: 'h' + Date.now(), title, notes, p, weekdays: newHabitDraft.weekdays.slice(), time, dur: time ? newHabitDraft.dur : 0, nextDay: time ? nextDay : false, rem: time ? rem : null, paused: false, rec: { [TODAY]: { s: 'open' } } });
+    hud(`已创建习惯「${title}」`);
+  } else {
+    const h = habits.find(x => x.id === id);
+    if (h) { Object.assign(h, { title, notes, p, time, nextDay: time ? nextDay : false, rem: time ? rem : null }); if (!time) h.dur = 0; hud(`已更新「${title}」，规则从明天起生效`); }
+  }
+  openHabitRule = null;
+  renderAll();
+});
+
+const newHabitDraft = { weekdays: [1, 2, 3, 4, 5, 6, 7], dur: 20 };
+
 document.addEventListener('click', ev => {
   const on = sel => ev.target.closest(sel);
+
+  const hm = on('[data-hud-msg]');
+  if (hm) return hud(hm.dataset.hudMsg);
 
   const fx = on('[data-fx]');
   if (fx) return focusAction(fx.dataset.fx);
@@ -1488,26 +1948,129 @@ document.addEventListener('click', ev => {
     p.state = state; open = null; renderAll();
     return hud(`${state === 'accepted' ? '已接受' : '已拒绝'}「${title}」`, () => { p.state = 'pending'; renderAll(); });
   }
+
+  // Habit occurrence actions inside popover or inline card
+  const hact = on('[data-hact]');
+  if (hact) {
+    const [act, id, dStr] = hact.dataset.hact.split(':'), d = Number(dStr);
+    const h = habits.find(x => x.id === id);
+    if (h) {
+      if (act === 'done') h.rec[d] = { ...(h.rec[d] || {}), s: 'done', at: hhmm(NOW) };
+      else if (act === 'skip') h.rec[d] = { ...(h.rec[d] || {}), s: 'skip' };
+      else h.rec[d] = { ...(h.rec[d] || {}), s: d < TODAY ? 'miss' : 'open', at: undefined };
+      openHabitOcc = openHabitCal = null;
+      renderAll();
+      hud(act === 'done' ? `已完成「${h.title}」` : act === 'skip' ? `已跳过本次「${h.title}」` : `已撤销「${h.title}」记录`);
+    }
+    return;
+  }
+  const hedit = on('[data-hedit]');
+  if (hedit) {
+    const id = hedit.dataset.hedit;
+    openHabitOcc = openHabitCal = null;
+    filter = 'habits'; openHabitRule = id; mobileNav = 'list';
+    if (mode !== 'tasks') setMode('tasks'); else renderAll();
+    return;
+  }
+  const hpop = on('[data-hpop]');
+  if (hpop) return hud('正式版：弹出原生日期与时间选择器');
+
   if (on('.pop')) return;
 
-  // A record, or the free focus on the timer page, opens the popover that files it.
+  // Habit weekday pill & duration toggle inside rule card
+  const hwd = on('[data-hwd]');
+  if (hwd) {
+    const [id, dStr] = hwd.dataset.hwd.split(':'), dayNum = Number(dStr);
+    const target = id === 'new' ? newHabitDraft : habits.find(x => x.id === id);
+    if (target) {
+      const has = target.weekdays.includes(dayNum);
+      if (has && target.weekdays.length > 1) target.weekdays = target.weekdays.filter(x => x !== dayNum);
+      else if (!has) target.weekdays.push(dayNum);
+      renderTasks();
+    }
+    return;
+  }
+  const hdur = on('[data-hdur]');
+  if (hdur) {
+    const [id, mStr] = hdur.dataset.hdur.split(':'), m = Number(mStr);
+    const target = id === 'new' ? newHabitDraft : habits.find(x => x.id === id);
+    if (target) { target.dur = m; renderTasks(); }
+    return;
+  }
+  if (on('[data-hclose]')) { openHabitRule = null; return renderTasks(); }
+  const hpause = on('[data-hpause]');
+  if (hpause) {
+    const h = habits.find(x => x.id === hpause.dataset.hpause);
+    if (h) { h.paused = !h.paused; openHabitRule = null; renderAll(); hud(h.paused ? `已暂停「${h.title}」` : `已恢复「${h.title}」`); }
+    return;
+  }
+  if (on('[data-hpaused]')) { showPausedHabits = !showPausedHabits; return renderTasks(); }
+  const hweek = on('[data-hweek]');
+  if (hweek) {
+    const step = Number(hweek.dataset.hweek);
+    habitWeekOffset = step === 0 ? 0 : Math.min(0, habitWeekOffset + step);
+    openHabitOcc = null;
+    return renderTasks();
+  }
+  const hrule = on('[data-hrule]');
+  if (hrule) {
+    const id = hrule.dataset.hrule;
+    openHabitRule = openHabitRule === id ? null : id;
+    openHabitOcc = null;
+    return renderTasks();
+  }
+  const hcell = on('[data-hcell]');
+  if (hcell) {
+    const key = hcell.dataset.hcell;
+    openHabitOcc = openHabitOcc === key ? null : key;
+    return renderTasks();
+  }
+
+  // Direct habit checkbox toggle (Today / Upcoming / Project / Calendar)
+  const hchk = on('[data-hchk]');
+  if (hchk) {
+    const [id, dStr] = hchk.dataset.hchk.split(':'), d = Number(dStr);
+    const h = habits.find(x => x.id === id);
+    if (h && habitStatus(h, d) !== 'future') {
+      const wasDone = habitStatus(h, d) === 'done';
+      h.rec[d] = wasDone ? { ...(h.rec[d] || {}), s: d < TODAY ? 'miss' : 'open', at: undefined } : { ...(h.rec[d] || {}), s: 'done', at: hhmm(NOW) };
+      renderAll();
+    }
+    return;
+  }
+
+  // Calendar habit block click
+  const hcal = on('[data-hcal]');
+  if (hcal && !on('.chk')) {
+    const [id, logDate, calDate] = hcal.dataset.hcal.split(':');
+    const same = openHabitCal && openHabitCal.id === id && openHabitCal.logDate === Number(logDate);
+    openHabitCal = same ? null : { id, logDate: Number(logDate), calDate: Number(calDate) };
+    open = openFocus = openSes = panel = null;
+    return renderAll();
+  }
+  if (openHabitCal) { openHabitCal = null; renderCal(); }
+
   const ses = on('[data-ses]');
   const nextSes = ses ? (ses.dataset.ses === 'timer' ? 'timer' : Number(ses.dataset.ses)) : null;
   if (openSes !== null || nextSes !== null) { openSes = nextSes === openSes ? null : nextSes; renderAll(); if (ses) return; }
 
-  // A time block opens its focus popover; a click on its checkbox still just ticks it.
   const fp = on('[data-fpop]');
   if (fp && !on('.chk')) { const n = Number(fp.dataset.fpop); openFocus = openFocus === n ? null : n; open = panel = null; return renderAll(); }
   if (openFocus !== null) { openFocus = null; renderCal(); }
 
-  // Anything else closes an open suggestion popover; clicking another pending entry opens that one.
   const opener = on('[data-open]');
   const next = opener ? Number(opener.dataset.open) : null;
-  if (open !== null || next !== null) { open = next === open ? null : next; panel = null; renderAll(); if (opener) return; }
+  if (open !== null || next !== null) { open = next === open ? null : next; panel = null; return renderAll(); if (opener) return; }
 
   if (on('[data-hud-undo]')) { $('hud').undo(); return $('hud').classList.remove('on'); }
+  if (on('#fab-btn')) {
+    if (filter === 'habits') { openHabitRule = 'new'; openHabitOcc = null; mobileNav = 'list'; return renderTasks(); }
+    return hud('演示：原地展开新事项卡片');
+  }
 
-  // "Show more": pretend to fetch, show placeholders meanwhile, then reveal the next batch.
+  const mnav = on('button[data-mnav]');
+  if (mnav) { mobileNav = mnav.dataset.mnav; return renderTasks(); }
+
   const mb = on('[data-more]');
   if (mb) {
     const key = mb.dataset.more;
@@ -1544,15 +2107,19 @@ document.addEventListener('click', ev => {
   if (fold) { const k = fold.dataset.collapse; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); return renderTasks(); }
   if (on('[data-showdone]')) {
     showDone = !showDone;
-    if (showDone) { loading.add('logged'); setTimeout(() => { loading.delete('logged'); renderTasks(); }, 450); }   // logged items are fetched only when asked for
+    if (showDone) { loading.add('logged'); setTimeout(() => { loading.delete('logged'); renderTasks(); }, 450); }
     return renderTasks();
   }
 
   const v = on('[data-view]');
-  if (v) { view = v.dataset.view; open = null; return renderCal(); }
+  if (v) { view = v.dataset.view; open = openHabitCal = null; return renderCal(); }
 
   const f = on('[data-filter]');
-  if (f) { filter = f.dataset.filter; expanded = null; renderTasks(); return window.scrollTo(0, 0); }
+  if (f) {
+    filter = f.dataset.filter; searchQuery = ''; $('search-input').value = '';
+    expanded = openHabitOcc = openHabitRule = null; mobileNav = 'list';
+    renderTasks(); return window.scrollTo(0, 0);
+  }
 
   const md = on('button[data-mode]');
   if (md) return setMode(md.dataset.mode);
@@ -1564,13 +2131,11 @@ document.addEventListener('click', ev => {
   if (chk) {
     const id = chk.dataset.task, checked = !done.has(id);
     checked ? (done.add(id), fresh.add(id)) : (done.delete(id), fresh.delete(id));
-    // Ticking off the item being worked on ends its timer and keeps the time spent.
     if (checked && timer && timer.task === id) { const sec = (Date.now() - timer.start) / 1000; if (timer.kind === 'work' && sec >= 60) record(timer, sec); timer = null; }
-    chk.classList.toggle('on', checked);               // let the fill animate before re-rendering
-    return void setTimeout(renderAll, 220);
+    chk.classList.toggle('on', checked);
+    return void setTimeout(renderAll, 200);
   }
 
-  // Suggestion buttons inside an opened item, then opening and closing the card itself.
   const mark = on('[data-imp]');
   if (mark) { const t = tasks.find(x => x.id === mark.dataset.imp); t.imp = !t.imp; return renderTasks(); }
 
@@ -1580,12 +2145,29 @@ document.addEventListener('click', ev => {
     p.state = state; renderAll();
     return hud(`${state === 'accepted' ? '已接受' : '已拒绝'}「${t.t}」`, () => { p.state = 'pending'; renderAll(); });
   }
+
+  // Inline habit occurrence expansion (Today / Upcoming / Project)
+  const hocc = on('[data-hocc]');
+  if (hocc && (on('.tr') || !on('.card'))) {
+    const key = hocc.dataset.hocc;
+    openHabitOcc = openHabitOcc === key ? null : key;
+    expanded = null;
+    return renderTasks();
+  }
+
   const todo = on('.todo');
-  if (todo && todo.dataset.id && (on('.tr') || !on('.card'))) { expanded = expanded === todo.dataset.id ? null : todo.dataset.id; renderTasks(); }
+  if (todo && todo.dataset.id && (on('.tr') || !on('.card'))) {
+    expanded = expanded === todo.dataset.id ? null : todo.dataset.id;
+    openHabitOcc = null;
+    return renderTasks();
+  }
+
+  // Click outside closes open habit circle popover on Habits page
+  if (openHabitOcc && filter === 'habits') { openHabitOcc = null; renderTasks(); }
 });
 
 load('normal');
 setMode('tasks');
 </script>
-<a href="habits.html" style="position:fixed;bottom:8px;right:10px;font:12px -apple-system;color:#007aff;z-index:9999">习惯设计</a></body>
+</body>
 </html>

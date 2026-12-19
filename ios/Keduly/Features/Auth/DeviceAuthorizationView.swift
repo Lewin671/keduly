@@ -39,6 +39,10 @@ struct DeviceAuthorizationView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    Image("Mark")
+                        .resizable()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     Text(L("auth.authorizationLead")).font(.app(22, .bold))
                     Text(L("auth.authorizationHelp")).font(.app(15))
                         .foregroundStyle(Palette.label2)

@@ -24,6 +24,7 @@ enum Palette {
     static let red = Color(uiColor: redUI)
     static let orange = Color(uiColor: orangeUI)
     static let green = Color(uiColor: greenUI)
+    static let purple = Color(uiColor: purpleUI)
     static let teal = Color(uiColor: tealUI)
     static let blue = Color(uiColor: blueUI)
     static let tomato = Color(uiColor: tomatoUI)

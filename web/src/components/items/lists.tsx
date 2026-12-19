@@ -7,7 +7,7 @@ import type { Item, ItemPage, Quadrant, QuadrantKey } from '../../api/types';
 import { t, type MessageKey } from '../../i18n';
 import { addDays, addMonths, daysBetween, monthEnd, monthStart } from '../../lib/dates';
 import { groupByMonth } from '../../lib/done';
-import { dayLabel, weekdayShort } from '../../lib/format';
+import { dayLabel, weekdayLong, weekdayShort } from '../../lib/format';
 import { todaySummary } from '../../lib/summary';
 import { current, draft } from '../../state/items';
 import { track, useResource } from '../../state/resource';
@@ -27,7 +27,6 @@ export function Inbox(): JSX.Element {
   return (
     <>
       {head}
-      <p class="summary">{t('inbox.summary')}</p>
       <DraftRow />
       <Rows items={page.items} />
       <MoreButton rest={page.rest} step={60} loading={page.loading} onMore={page.more} />
@@ -43,7 +42,14 @@ export function Today(): JSX.Element {
     const timer = setInterval(res.reload, 60_000);
     return () => clearInterval(timer);
   }, []);
-  const head = <ListHead icon={<Icon name="star" />} name={t('nav.today')} color="#f5b400" />;
+  const [, month, dateNum] = today.value.split('-').map(Number);
+  const head = (
+    <ListHead
+      icon={<Icon name="star" />}
+      name={<>{t('nav.today')}<small>{t('date.md', { m: month!, d: dateNum! })} {weekdayLong(today.value)}</small></>}
+      color="#f5b400"
+    />
+  );
   const data = res.data;
   if (res.failed) return <>{head}<LoadFailed retry={res.reload} /></>;
   if (!data) return <>{head}<Skeleton /></>;
@@ -65,25 +71,36 @@ export function Today(): JSX.Element {
     important: gaps.filter(i => i.important).length,
     workEnd: user.value?.work_end ?? '18:00',
   });
+  const showItemsHeading = day.length > 0 || data.overdue.length > 0 || night.length > 0 || data.habits.length > 0;
+  const doneHabits = data.habits.filter(h => h.status === 'done').length;
   return (
     <>
       {head}
       <p class="summary">{summary}</p>
       <EventsStrip events={data.events} />
- {data.habits.length>0&&<><div class="sec">{t('habit.heading')}</div><HabitRows occurrences={data.habits}/></>}
-      <DraftRow />
       {data.overdue.length > 0 && (
         <>
           <div class="sec" style={{ '--c': 'var(--red)' }}><Icon name="flag" /><span>{t('today.overdue')}</span><em>{data.overdue.length}</em></div>
           <Rows items={data.overdue} opts={{ sub: true }} />
-          <div class="sec"><span>{t('nav.today')}</span><em>{day.filter(open).length}</em></div>
         </>
       )}
-      <Rows items={day} opts={{ sub: true }} />
+      {(day.length > 0 || draft.value) && (
+        <>
+          {showItemsHeading && <div class="sec"><span>{t('today.items')}</span><em>{day.filter(open).length}</em></div>}
+          <DraftRow />
+          <Rows items={day} opts={{ sub: true }} />
+        </>
+      )}
       {night.length > 0 && (
         <>
-          <div class="sec" style={{ '--c': 'var(--indigo)' }}><Icon name="moon" /><span>{t('when.tonight')}</span></div>
+          <div class="sec" style={{ '--c': 'var(--indigo)' }}><Icon name="moon" /><span>{t('when.tonight')}</span><em>{night.filter(open).length}</em></div>
           <Rows items={night} opts={{ sub: true }} />
+        </>
+      )}
+      {data.habits.length > 0 && (
+        <>
+          <div class="sec" style={{ '--c': 'var(--purple)' }}><Icon name="repeat" /><span>{t('habit.heading')}</span><em>{doneHabits}/{data.habits.length}</em></div>
+          <HabitRows occurrences={data.habits} />
         </>
       )}
     </>
@@ -110,8 +127,9 @@ function UpcomingRange({ from, to, first }: { from: string; to: string; first: b
         return (
           <div key={d.date}>
             <div class="dh"><b>{date}</b><span>{sameMonth ? dayLabel(d.date, day) : `${month} · ${weekdayShort(d.date)}`}</span></div>
-            <EventsStrip events={d.events} max={4} /><HabitRows occurrences={d.habits}/>
+            <EventsStrip events={d.events} max={4} />
             <Rows items={d.items} opts={{ sub: true, timeOnly: true }} />
+            <HabitRows occurrences={d.habits} />
           </div>
         );
       })}
@@ -173,7 +191,6 @@ export function Matrix(): JSX.Element {
   return (
     <>
       {head}
-      <p class="summary">{t('matrix.summary')}</p>
       <DraftRow />
       <div class="matrix">{QUADS.map(q => <Quad key={q.key} spec={q} data={data[q.key]} />)}</div>
     </>

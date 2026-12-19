@@ -1,1 +1,55 @@
-.habit-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--sep);min-width:0}.habit-title{flex:1;min-width:0;text-align:left}.habit-title b{display:block;font-weight:500;overflow-wrap:anywhere}.habit-title small,.habit-row time{color:var(--label-2);font-size:12px}.habit-row time{max-width:120px;text-align:right}.habit-check{width:24px;height:24px;border:1px solid var(--label-3);border-radius:7px;flex:none}.habit-check.checked{color:white;background:var(--blue)}.habit-detail{padding:16px;background:var(--fill-2);border-radius:12px;margin:8px 0}.habit-detail label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}.habit-detail input:not([type=checkbox]),.habit-detail select,.habit-detail textarea{width:55%;min-width:0;background:var(--bg);color:var(--label);border:1px solid var(--sep);border-radius:6px;padding:7px;font:inherit}.habit-detail fieldset{border:0;padding:8px 0}.habit-days,.habit-actions{display:flex;gap:12px;flex-wrap:wrap}.habit-actions{margin-top:16px}.habit-actions button{color:var(--blue)}.habit-remind{display:flex;align-items:center;gap:8px;margin:20px 0 6px}@media(max-width:600px){.habit-row{gap:8px}.habit-check{width:28px;height:28px}.habit-row time{max-width:85px}}
+/* ---------- habits page: unified rows + 7-day circle strip ---------- */
+.week-cap { height: 30px; border-radius: 15px; font-size: 13px; }
+.week-cap button { height: 30px; padding: 0 10px; }
+.week-cap button:nth-child(2) { padding: 0 12px; white-space: nowrap; }
+.hnotice { display: flex; align-items: center; gap: 10px; margin: 0 0 14px 37px; padding: 8px 12px; border-radius: 10px; background: var(--fill-2); font-size: 13px; color: var(--label-2); }
+.hnotice span { flex: 1; min-width: 0; }
+
+.hhead { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 34px); align-items: end; gap: 4px; padding: 6px 4px 8px; border-bottom: .5px solid var(--sep); }
+.hhead .hcol { text-align: center; font-size: 11px; line-height: 1.35; color: var(--label-2); }
+.hhead .hcol b { display: block; font-size: 12px; font-weight: 500; color: var(--label); margin-top: 1px; }
+.hhead .hcol.tdy, .hhead .hcol.tdy b { color: var(--red); font-weight: 600; }
+
+.hrow-wrap { border-bottom: .5px solid var(--sep); }
+.hrow-wrap:last-child { border-bottom: 0; }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 34px); align-items: center; gap: 4px; padding: 11px 4px; border-radius: 10px; margin: 0 -4px; transition: background-color .12s ease; }
+.hrow:hover { background: var(--fill-2); }
+.hinfo { min-width: 0; text-align: left; padding-right: 10px; }
+.hinfo .ht { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.hinfo .ht span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.hinfo .hs { display: flex; align-items: center; gap: 5px; margin-top: 2px; padding-left: 14px; font-size: 12.5px; color: var(--label-2); min-width: 0; }
+.hinfo .hs .hstxt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hinfo .hs svg { width: 12px; height: 12px; flex: none; opacity: .8; }
+.hinfo .hscore { margin-left: auto; flex: none; font-weight: 500; color: var(--label-2); }
+
+/* 7-day circle cells */
+.hcell { position: relative; display: grid; place-items: center; height: 34px; }
+.hdot { --c: var(--purple); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; transition: transform .12s ease, background-color .14s ease, border-color .14s ease; }
+.hdot:not(:disabled):hover { transform: scale(1.08); }
+.hdot.done { background: var(--c); color: #fff; }
+.hdot.done::after { content: ""; width: 8px; height: 4.5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(.5px, -1px); }
+.hdot.skip { border: 1.4px dashed var(--label-3); color: var(--label-2); }
+.hdot.skip::after { content: ""; width: 8px; height: 0; border-bottom: 1.8px solid var(--label-2); }
+.hdot.miss { border: 1.4px solid var(--sep); background: var(--fill-2); }
+.hdot.open { border: 1.8px solid var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); }
+.hdot.future { border: 1.3px solid var(--sep); opacity: .35; }
+.hdot.sel { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--c); }
+.hoff { width: 4px; height: 4px; border-radius: 50%; background: var(--label-3); opacity: .55; }
+.hcell > .pop { top: calc(100% + 6px); left: 0; transform-origin: 18px 0; }
+.hcell > .pop.right { left: auto; right: -6px; transform-origin: calc(100% - 18px) 0; }
+
+/* Inline habit rule editor card */
+.hcard { background: var(--sheet); box-shadow: 0 0 0 .5px var(--glass-edge), 0 8px 26px rgba(0, 0, 0, .13); border-radius: 12px; margin: 8px -12px 14px; padding: 14px 16px; animation: pop .2s cubic-bezier(.25, 1.1, .4, 1); transform-origin: center top; display: grid; gap: 11px; }
+.hcard .htitle { font-size: 16px; font-weight: 600; width: 100%; border: 0; background: none; color: var(--label); outline: none; font-family: inherit; }
+.hcard .hnotes { font-size: 13.5px; width: 100%; border: 0; background: none; color: var(--label-2); outline: none; font-family: inherit; resize: none; }
+.hcard .htitle::placeholder, .hcard .hnotes::placeholder { color: var(--label-3); }
+.hcard .err { color: var(--red); font-size: 13px; }
+.wd-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.wd-pill { width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--label-2); font-size: 13px; font-weight: 500; display: grid; place-items: center; }
+.wd-pill.on { background: var(--c, var(--purple)); color: #fff; font-weight: 600; }
+.hgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+.hfoot { display: flex; align-items: center; gap: 8px; padding-top: 6px; border-top: .5px solid var(--sep); }
+.hfoot .hrule-note { font-size: 12px; color: var(--label-2); flex: 1; min-width: 0; }
+.hpaused-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: .5px solid var(--sep); }
+.hpaused-row:last-child { border-bottom: 0; }
+.hpaused-row .hinfo { opacity: .68; flex: 1; }

@@ -6,6 +6,7 @@ import type { Area, Project } from '../api/types';
 import { t, type MessageKey } from '../i18n';
 import { addMonths, monthGrid, monthStart } from '../lib/dates';
 import { cap } from '../lib/format';
+import { mobileNav, searchQuery } from '../state/items';
 import { navigate, route, type Mode } from '../state/route';
 import { activeProjects, areas, colorOf, counts, hiddenProjects, today, toggleProjectVisible, write } from '../state/store';
 import { FocusSide } from './focus/FocusSide';
@@ -75,21 +76,23 @@ const NAV: ReadonlyArray<{ id: string; name: MessageKey; icon: IconName; color: 
   { id: 'upcoming', name: 'nav.upcoming', icon: 'cal', color: 'var(--red)' },
   { id: 'all', name: 'nav.all', icon: 'layers', color: 'var(--teal)' },
   { id: 'inbox', name: 'nav.inbox', icon: 'tray', color: 'var(--blue)' },
-  { id: 'habits', name: 'habit.heading', icon: 'cal', color: 'var(--teal)' },
+  { id: 'habits', name: 'habit.heading', icon: 'repeat', color: 'var(--purple)' },
   { id: 'done', name: 'nav.done', icon: 'book', color: 'var(--green)' },
 ];
 
-/** Picks a list. On a phone the list sits below the navigation, so it is scrolled to. */
+/** Picks a list, clears any active search, and drills into the list on phone widths. */
 function openList(list: string): void {
+  searchQuery.value = '';
+  mobileNav.value = 'list';
   navigate({ mode: 'items', list });
-  if (matchMedia('(max-width: 860px)').matches) document.getElementById('list')?.scrollIntoView();
-  else scrollTo(0, 0);
+  scrollTo(0, 0);
 }
 
 function ProjectLink({ project }: { project: Project }): JSX.Element {
   const id = `p:${project.id}`;
+  const active = !searchQuery.value.trim() && route.value.list === id;
   return (
-    <button class={`nv ${route.value.list === id ? 'on' : ''}`} title={project.name} onClick={() => openList(id)}>
+    <button class={`nv ${active ? 'on' : ''}`} title={project.name} onClick={() => openList(id)}>
       <Pie done={project.done_count} open={project.open_count} color={colorOf(project.id)} />
       <span class="nl">{project.name}</span>
     </button>
@@ -133,9 +136,31 @@ function ItemsSide(): JSX.Element {
   const list = activeProjects.value;
   const known = new Set(areas.value.map(a => a.id));
   const count: Record<string, number> = { inbox: counts.value.inbox, today: counts.value.today };
-  const selected = route.value.list;
+  const query = searchQuery.value;
+  const selected = query.trim() ? '' : route.value.list;
   return (
     <div id="side-tasks">
+      <div class="sbar-in">
+        <Icon name="search" />
+        <input
+          id="search-input"
+          type="text"
+          value={query}
+          placeholder={t('search.placeholder')}
+          aria-label={t('search.label')}
+          autocomplete="off"
+          onInput={e => {
+            const v = e.currentTarget.value;
+            searchQuery.value = v;
+            if (v.trim()) mobileNav.value = 'list';
+          }}
+        />
+        {query ? (
+          <button type="button" class="clr" aria-label={t('common.clear')} onClick={() => { searchQuery.value = ''; }}>
+            <Icon name="x" />
+          </button>
+        ) : <kbd>⌘K</kbd>}
+      </div>
       <div class="nav">
         {NAV.map(n => (
           <button key={n.id} class={`nv ${selected === n.id ? 'on' : ''}`} style={{ '--c': n.color }} aria-current={selected === n.id ? 'page' : undefined} onClick={() => openList(n.id)}>

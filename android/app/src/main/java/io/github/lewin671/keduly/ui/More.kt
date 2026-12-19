@@ -27,6 +27,11 @@ import io.github.lewin671.keduly.api.Suggestion
 import io.github.lewin671.keduly.core.Times
 import java.time.LocalTime
 import kotlinx.coroutines.launch
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -165,7 +170,16 @@ fun SettingsScreen() {
     val boot by app.boot.collectAsStateWithLifecycle()
     val busy by app.busy.collectAsStateWithLifecycle()
     val user = boot?.user ?: return
+    val context = LocalContext.current
     var dialog by remember { mutableStateOf("") }
+    var remindersEnabled by remember { mutableStateOf(HabitNotifications.reconcile(context)) }
+    var permissionDenied by remember { mutableStateOf(HabitNotifications.denied(context)) }
+    val requestNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        HabitNotifications.setEnabled(context, granted)
+        remindersEnabled = granted
+        permissionDenied = !granted
+        if (granted) app.syncHabitNotifications()
+    }
     val minutes = stringResource(R.string.focus_settings_minutes)
     Screen(stringResource(R.string.settings_title), grouped = true) {
         Scroll {
@@ -190,6 +204,43 @@ fun SettingsScreen() {
                 GroupRow(stringResource(R.string.focus_settings_round), stringResource(R.string.stats_count, user.roundSize), last = true, leading = { RowIcon(KIcons.Grid, K.green) }) { dialog = "round" }
             }
             GroupNote(stringResource(R.string.focus_settings_footer))
+            GroupHeader(stringResource(R.string.habit_heading))
+            Group {
+                val hasExactSetting = Build.VERSION.SDK_INT >= 31
+                GroupRow(
+                    stringResource(R.string.habit_reminders), last = !hasExactSetting,
+                    leading = { RowIcon(KIcons.Repeat, K.purple) },
+                    trailing = {
+                        Switch(
+                            remindersEnabled,
+                            { on ->
+                                if (!on) {
+                                    HabitNotifications.setEnabled(context, false)
+                                    remindersEnabled = false
+                                } else if (Build.VERSION.SDK_INT >= 33 && !HabitNotifications.permitted(context)) {
+                                    HabitNotifications.markRequested(context)
+                                    requestNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    HabitNotifications.setEnabled(context, true)
+                                    remindersEnabled = HabitNotifications.reconcile(context)
+                                    permissionDenied = HabitNotifications.denied(context)
+                                    if (remindersEnabled) app.syncHabitNotifications()
+                                }
+                            },
+                            colors = SwitchDefaults.colors(checkedTrackColor = K.green, checkedThumbColor = androidx.compose.ui.graphics.Color.White),
+                        )
+                    },
+                )
+                if (hasExactSetting) {
+                    GroupRow(
+                        stringResource(R.string.habit_exactSettings), last = true,
+                        leading = { RowIcon(KIcons.Bell, K.label2) },
+                    ) {
+                        context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+                    }
+                }
+            }
+            GroupNote(stringResource(if (permissionDenied) R.string.habit_permissionDenied else R.string.habit_androidLimit))
             UpdateGroup()
             GroupHeader(stringResource(R.string.auth_server))
             Group {

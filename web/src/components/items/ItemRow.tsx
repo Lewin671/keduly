@@ -9,7 +9,7 @@ import { isComposing, useEscape } from '../../lib/keys';
 import { dayLabel, dueLabel, dur, monthDay, overdueDays, slotLabel, span, whenLabel } from '../../lib/format';
 import { current, draft, NEW, openCard, openItem, saveItem, toggleDone } from '../../state/items';
 import { route } from '../../state/route';
-import { attempt, projectOf, refresh, today } from '../../state/store';
+import { attempt, colorOf, projectOf, refresh, today } from '../../state/store';
 import { showHud } from '../../state/ui';
 import { RowFocus, TomCount } from '../focus/parts';
 import { Icon } from '../Icons';
@@ -72,29 +72,30 @@ export function ItemRow({ item: raw, opts = {} }: { item: Item; opts?: RowOption
   if (openCard.value === item.id) return <OpenItem key={item.id} item={item} opts={opts} />;
   const done = item.status === 'done';
   const project = projectOf(item.project_id);
+  const checkColor = item.project_id ? colorOf(item.project_id) : 'var(--blue)';
   // Tomatoes earned sit next to the estimate: "1.5 小时 · 2/4"; once done, the time it took.
-  const sub: Array<JSX.Element | string> = [];
+  const sub: JSX.Element[] = [];
   if (opts.sub) {
     const spent = item.focus.minutes;
-    if (project) sub.push(project.name);
-    if (done && spent) sub.push(t('focus.took', { dur: span(spent) }));
-    else if (item.estimate_minutes) sub.push(dur(item.estimate_minutes));
-    if (item.focus.tomatoes) sub.push(<TomCount item={item} />);
-    else if (spent && !done) sub.push(t('focus.used', { dur: span(spent) }));
+    if (project) sub.push(<span><i class="pdot" style={{ '--c': colorOf(project.id) }} />{project.name}</span>);
+    if (done && spent) sub.push(<span>{t('focus.took', { dur: span(spent) })}</span>);
+    else if (item.estimate_minutes) sub.push(<span>{dur(item.estimate_minutes)}</span>);
+    if (item.focus.tomatoes) sub.push(<span><TomCount item={item} /></span>);
+    else if (spent && !done) sub.push(<span>{t('focus.used', { dur: span(spent) })}</span>);
   }
   const starred = opts.star && !done && item.planned_date !== null && item.planned_date <= today.value;
   const open = () => openItem(item.id);
   return (
     <div class={`todo ${done ? 'done' : ''}`}>
       <div class="tr" onClick={event => { if (!(event.target as Element).closest('button')) open(); }}>
-        <button class={`chk ${done ? 'on' : ''}`} role="checkbox" aria-checked={done} aria-label={t('item.complete', { title: item.title })} onClick={() => { void toggleDone(item); }} />
+        <button class={`chk ${done ? 'on' : ''}`} style={{ '--c': checkColor }} role="checkbox" aria-checked={done} aria-label={t('item.complete', { title: item.title })} onClick={() => { void toggleDone(item); }} />
         <div class="tm" role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); open(); } }}>
           <div class="tt">
             {item.important && !done && <b class="imp" title={t('item.important')}>!</b>}
             {starred && <Icon name="star" />}
             {item.title}
           </div>
-          {sub.length > 0 && <div class="ts">{sub.map((part, k) => <>{k > 0 && ' · '}{part}</>)}</div>}
+          {sub.length > 0 && <div class="ts">{sub.map((part, k) => <>{k > 0 && <span class="ts-sep"> · </span>}{part}</>)}</div>}
         </div>
         <RightSide item={item} opts={opts} />
       </div>
@@ -211,11 +212,12 @@ function OpenItem({ item, opts, isDraft = false }: { item: Item; opts: RowOption
     return () => document.removeEventListener('click', click, true);
   }, []);
 
+  const checkColor = item.project_id ? colorOf(item.project_id) : 'var(--blue)';
   return (
     <div ref={root} class={`todo open ${done ? 'done' : ''}`}>
       <div class="tr" onClick={event => { if (!(event.target as Element).closest('button, textarea')) close(); }}>
         <button
-          class={`chk ${done ? 'on' : ''}`} role="checkbox" aria-checked={done} disabled={!item.id}
+          class={`chk ${done ? 'on' : ''}`} style={{ '--c': checkColor }} role="checkbox" aria-checked={done} disabled={!item.id}
           aria-label={t('item.complete', { title: item.title })} onClick={() => { void toggleDone(item); }}
         />
         <div class="tm">

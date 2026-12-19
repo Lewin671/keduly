@@ -187,7 +187,7 @@ Something on the calendar. A time block for an item is an event with `item_id` s
 | `recurring`, `instance` | Listing events expands a series into instances. Each instance has the series `id`, `recurring: true` and `instance` set to that occurrence's original start |
 | `status` | `confirmed` is a normal event. `tentative` does not exist yet: it is what a pending suggestion would create. `leaving` is a real event that a pending suggestion would move or delete |
 | `suggestion_id` | Set when `status` is `tentative` or `leaving` |
-| `item_done` | For time blocks, whether the item is done; otherwise `null` |
+| `item_done` | For time blocks and habit projections, whether the item or habit occurrence is done; otherwise `null` |
 | `readonly` | True for instances of recurring events: they can be changed from a CalDAV client, not from the web app |
 
 ### Focus session
@@ -634,7 +634,7 @@ an account-zone date comparison that could turn past completions into future fai
 Today includes today's plan_date plus the prior evening's next-day occurrence on its physical
 day. Upcoming groups by plan_date; project details include today's matching habit rows. Display
 rows sort by plan date and actual scheduled instant, not the rule's old time. Calendar projections
-carry habit_id/habit_date and ID `habit:<id>:<date>`; they open the same occurrence controls.
+carry `habit_id`, `habit_date`, `item_done` (`true` when `status` is `done`, `false` otherwise; skipped occurrences are omitted) and ID `habit:<id>:<date>`; they open the same occurrence controls.
 They are not persisted events, cannot be changed through event endpoints, and are not exported
 through CalDAV. CLI event listings label them read-only and reject event edit/remove clearly.
 Duration-bearing projections affect free slots within working hours; skipped/timepoint records

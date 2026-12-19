@@ -7,6 +7,8 @@ struct SettingsView: View {
     @State private var error: String?
     @State private var saving = false
     @State private var confirmingSignOut = false
+    @State private var habitReminders = HabitNotifications.enabled
+    @State private var reminderNote = ""
     @FocusState private var editingName: Bool
 
     var body: some View {
@@ -52,6 +54,24 @@ struct SettingsView: View {
                     Text(L("focusSettings.footer"))
                 }
 
+                Section {
+                    Toggle(L("habit.reminders"), isOn: Binding(
+                        get: { habitReminders },
+                        set: { _ in
+                            Task {
+                                reminderNote = await HabitNotifications.enable()
+                                habitReminders = HabitNotifications.enabled
+                                await model.syncHabitNotifications()
+                            }
+                        }
+                    ))
+                    .accessibilityIdentifier("settings-habit-reminders")
+                } header: {
+                    Text(L("habit.heading"))
+                } footer: {
+                    Text(reminderNote.isEmpty ? L("habit.notificationLimit") : reminderNote)
+                }
+
                 // Updates come from the App Store or Xcode, so the app only says which version it is.
                 Section {
                     LabeledContent(L("update.version"), value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
@@ -68,6 +88,10 @@ struct SettingsView: View {
         .navigationTitle(L("settings.title"))
         .navigationBarTitleDisplayMode(.large)
         .onAppear { name = model.user?.name ?? "" }
+        .task {
+            reminderNote = await HabitNotifications.reconcilePermission()
+            habitReminders = HabitNotifications.enabled
+        }
         .onChange(of: editingName) { _, editing in
             if !editing { Task { await saveName() } }
         }

@@ -78,4 +78,5 @@ object KIcons {
     val Note = stroke("note", "M5 7h14M5 12h14M5 17h9")
     val Person = stroke("person", circle(12f, 8.5f, 3.7f), "M4.5 20a7.5 7.5 0 0 1 15 0")
     val Check = stroke("check", "M5 12.5l4.5 4.5L19 7", width = 2.2f)
+    val Repeat = stroke("repeat", "M17 2l4 4-4 4", "M3 11v-1a4 4 0 0 1 4-4h14", "M7 22l-4-4 4-4", "M21 13v1a4 4 0 0 1-4 4H3")
 }

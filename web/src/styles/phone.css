@@ -1,16 +1,23 @@
-/* ---------- iPhone: items, calendar and focus become three tabs ---------- */
+/* ---------- phone width: clean drill-down and three floating tabs ---------- */
 .tabbar { display: none; }
 @media (max-width: 860px) {
-  .app { display: block; }
-  .sidebar { position: static; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px 16px 0; }
-  .mode, body[data-mode="cal"] .sidebar { display: none; }
+  .app { display: flex; flex-direction: column; }
+  .sidebar { position: static; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px 16px 110px; }
+  .mode, body[data-mode="cal"] .sidebar, .sbar-in kbd { display: none; }
+  /* In items mode on phone widths, either the root list picker or the active list is shown. */
+  body[data-mode="tasks"][data-mnav="list"] .sidebar { display: none; }
+  body[data-mode="tasks"][data-mnav="root"] #list { display: none; }
+  body[data-mode="tasks"][data-mnav="root"] .main { order: -1; padding: 10px 16px 0; }
+  body[data-mode="tasks"][data-mnav="root"] .sidebar { order: 1; padding-top: 2px; }
+  .mback { display: inline-flex; align-items: center; gap: 2px; color: var(--blue); font-size: 16px; margin: -2px 0 8px -6px; padding: 4px 6px 4px 2px; }
+  .mback svg { width: 20px; height: 20px; stroke-width: 2.2; }
   .main { padding: 14px 16px 110px; }
   .bar { flex-wrap: wrap; gap: 10px; }
   .bar h1 { width: 100%; font-size: 30px; }
   .tools { margin-left: 0; width: 100%; }
   .tools .seg { margin-right: auto; }
-  body[data-mode="tasks"] .bar h1 { width: auto; flex: 1; }
-  body[data-mode="tasks"] .tools { width: auto; }
+  body[data-mode="tasks"] .bar h1, body[data-mode="focus"] .bar h1 { width: auto; flex: 1; }
+  body[data-mode="tasks"] .tools, body[data-mode="focus"] .tools { width: auto; }
   .seg button { padding: 0 11px; }
   .nav-cap { display: none; }
   .panel { left: 0; right: 0; width: auto; }
@@ -21,6 +28,19 @@
   .me { width: auto; } .me .mt, .me .mx, .more { display: none; }
   .yr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
   .list { margin-top: 0; }
+  .notes, .summary, .evs, .hnotice { margin-left: 0; }
+  .lh { flex-wrap: wrap; }
+  .lh h2 small { display: block; margin: 2px 0 0; font-size: 14px; }
+  .hhead { display: none; }
+  .hrow { grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 8px; padding: 12px 2px; }
+  .hinfo { grid-column: 1 / -1; padding-right: 0; }
+  .hcell { height: auto; grid-template-rows: 14px 28px; align-items: center; gap: 3px; }
+  .hcell::before { content: attr(data-wd); font-size: 10.5px; line-height: 14px; color: var(--label-2); }
+  .hcell.tdy::before { color: var(--red); font-weight: 600; }
+  .hcell > .pop, .hcell > .pop.right { position: fixed; left: 16px; right: 16px; top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); width: auto; transform-origin: center bottom; }
+  .hcard { margin: 8px 0 14px; }
+  .hgrid { grid-template-columns: minmax(0, 1fr); }
+  .todo.open { margin: 8px 0; padding: 8px 12px 14px; }
   .matrix { grid-template-columns: minmax(0, 1fr); }
   .quad { max-height: none; min-height: 0; }
   .cal-scroll { max-height: calc(100vh - 250px); }

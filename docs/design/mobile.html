@@ -84,9 +84,11 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .sec span { margin-left: auto; font-size: 13px; color: var(--label2); white-space: nowrap; }
 .sec.over b { color: var(--red); }
 .it { display: flex; gap: 12px; padding-left: 1px; }
-.chk { width: 22px; height: 22px; flex: none; margin-top: 11px; border-radius: 7px; border: 1.6px solid var(--label3); display: grid; place-items: center; }
-.chk.on { background: var(--tint); border-color: var(--tint); }
+.chk { --c: var(--tint); width: 22px; height: 22px; flex: none; margin-top: 11px; border-radius: 7px; border: 1.6px solid color-mix(in srgb, var(--c) 55%, var(--label3)); display: grid; place-items: center; }
+.chk.on { background: var(--c); border-color: var(--c); }
 .chk.on::after { content: ""; width: 10px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.chk.skip { border-style: dashed; border-color: var(--label3); background: transparent; }
+.chk.skip::after { content: ""; width: 9px; height: 0; border-bottom: 2px solid var(--label2); }
 .it-b { flex: 1; min-width: 0; padding: 10px 0 10px; border-bottom: .5px solid var(--sep); }
 .it-h { display: flex; gap: 10px; }
 .it:last-child .it-b { border-bottom: 0; }
@@ -105,6 +107,50 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .tent { border: 1px dashed var(--label3); border-radius: 6px; padding: 1px 6px; font-size: 12px; }
 .run { color: var(--tint); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 .it.done .it-t { color: var(--label2); text-decoration: line-through; }
+.it.skipped .it-t { color: var(--label2); }
+.rep { font-size: 13px; color: var(--label2); margin-right: 1px; }
+
+/* ---------- habits ---------- */
+.lt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 4px; }
+.lt-row .lt { margin: 0; }
+.wkcap { display: inline-flex; align-items: center; height: 30px; border-radius: 15px; background: var(--fill); font-size: 13px; font-weight: 500; flex: none; }
+.wkcap button { height: 30px; padding: 0 9px; display: grid; place-items: center; color: var(--label); }
+.wkcap button + button { border-left: .5px solid var(--sep); }
+.wkcap svg { width: 14px; height: 14px; stroke-width: 2.3; }
+.hitem { padding: 13px 14px 12px; border-bottom: .5px solid var(--sep); }
+.hitem:last-child { border-bottom: 0; }
+.hitem-h { display: flex; align-items: flex-start; gap: 8px; }
+.hitem-t { flex: 1; min-width: 0; font-size: 17px; line-height: 22px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.hitem-r { flex: none; display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--label2); padding-top: 1px; }
+.hitem-r .chev { width: 14px; height: 14px; stroke-width: 2.4; color: var(--label3); }
+.hitem-m { font-size: 13px; line-height: 18px; color: var(--label2); margin: 2px 0 11px 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.hday { display: grid; justify-items: center; gap: 5px; }
+.hday span { font-size: 11px; line-height: 13px; font-weight: 500; color: var(--label2); }
+.hday.tdy span { color: var(--red); font-weight: 700; }
+.hdot { --c: var(--purple); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.hdot.done { background: var(--c); }
+.hdot.done::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(.5px, -1px); }
+.hdot.skip { border: 1.5px dashed var(--label3); }
+.hdot.skip::after { content: ""; width: 8px; height: 0; border-bottom: 1.8px solid var(--label2); }
+.hdot.miss { border: 1.5px solid var(--sep); background: var(--fill); }
+.hdot.open { border: 1.8px solid var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
+.hdot.future { border: 1.3px solid var(--sep); opacity: .38; }
+.hdot.off { width: 28px; height: 28px; }
+.hdot.off::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--label3); opacity: .65; }
+.wdp { display: flex; justify-content: space-between; padding: 12px 14px; }
+.wdp span { width: 36px; height: 36px; border-radius: 50%; background: var(--fill); color: var(--label2); font-size: 14px; font-weight: 500; display: grid; place-items: center; }
+.wdp span.on { background: var(--c, var(--tint)); color: #fff; font-weight: 600; }
+.hfield { padding: 12px 16px; border-bottom: .5px solid var(--sep); font-size: 17px; line-height: 22px; }
+.hfield:last-child { border-bottom: 0; }
+.hfield.t { font-weight: 600; }
+.hfield.n { font-size: 15px; line-height: 20px; color: var(--label2); }
+.hfield.ph { color: var(--label3); font-weight: 400; }
+.hfoot { font-size: 12.5px; line-height: 17px; color: var(--label2); padding: 8px 14px 0; }
+.hmeta { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 19px; color: var(--label2); margin-top: 3px; }
+.hacts { display: flex; gap: 10px; margin-top: 14px; }
+.hacts .btn { height: 44px; border-radius: 22px; font-size: 16px; }
+.kmark { width: 44px; height: 44px; margin: 0 auto 14px; display: block; }
 .more { color: var(--tint); font-size: 15px; padding: 10px 0 2px 35px; display: block; }
 .blank { padding: 150px 26px 0; text-align: center; color: var(--label2); font-size: 15px; line-height: 21px; }
 .blank b { display: block; color: var(--label); font-size: 20px; line-height: 25px; font-weight: 600; margin-bottom: 6px; }
@@ -170,10 +216,13 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .ag:last-child .ag-b { border-bottom: 0; }
 .ag-b b { display: block; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ag-b span { display: block; font-size: 13px; line-height: 18px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag.done .ag-b b { color: var(--label2); text-decoration: line-through; }
 .strip { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin: 0 -8px; }
 .strip button { display: grid; justify-items: center; gap: 3px; text-align: center; font-size: 11px; line-height: 13px; font-weight: 600; color: var(--label3); padding-bottom: 6px; }
 .strip b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; font-weight: 400; color: var(--label); letter-spacing: -.4px; }
-.strip .sel b { background: var(--red); color: #fff; font-weight: 600; }
+.strip .today b { color: var(--red); font-weight: 600; }
+.strip .sel b { background: var(--label); color: var(--bg); font-weight: 600; }
+.strip .sel.today b { background: var(--red); color: #fff; }
 .allday { display: flex; gap: 6px; align-items: center; margin: 0 -20px; padding: 6px 20px 6px 12px; border-top: .5px solid var(--sep); font-size: 11px; color: var(--label2); }
 .allday span { width: 44px; text-align: right; flex: none; }
 .allday b { flex: 1; min-width: 0; height: 24px; line-height: 24px; padding: 0 9px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: color-mix(in srgb, var(--c) 20%, var(--bg)); color: color-mix(in srgb, var(--c) 62%, var(--mix)); }
@@ -197,6 +246,12 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .blk.tentative b { font-weight: 500; }
 .blk.task { padding-left: 30px; background: color-mix(in srgb, var(--c) 11%, var(--bg)); }
 .blk.task::before { left: 8px; top: 6px; bottom: auto; width: 15px; height: 15px; border-radius: 5px; background: none; border: 1.4px solid color-mix(in srgb, var(--c) 70%, var(--bg)); }
+.blk.task.short::before { top: 50%; transform: translateY(-50%); }
+.blk.task.done { opacity: .48; }
+.blk.task.done b { text-decoration: line-through; }
+.blk.task.done::before { background: var(--c); border-color: var(--c); }
+.blk.task.done::after { content: ""; position: absolute; left: 11.5px; top: 10px; width: 7px; height: 3.5px; border-left: 1.7px solid #fff; border-bottom: 1.7px solid #fff; transform: rotate(-45deg); }
+.blk.task.short.done::after { top: 50%; transform: translateY(-65%) rotate(-45deg); }
 .blk.plus { background: var(--fill); color: var(--label2); padding-left: 7px; }
 .blk.plus::before { display: none; }
 .now { position: absolute; left: 0; right: 0; height: 0; z-index: 3; }
@@ -331,6 +386,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3.5 3.5L17 10.5M20.5 7H9a4.5 4.5 0 00-4.5 4.5v1M7 20.5L3.5 17 7 13.5M3.5 17H15a4.5 4.5 0 004.5-4.5v-1"/></symbol>
   <symbol id="i-tom" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.6" fill="currentColor"/><path d="M12 7.8V4.2M12 7.6c-1.3-1.5-2.9-1.8-4.3-1.3M12 7.6c1.3-1.5 2.9-1.8 4.3-1.3" fill="none" stroke="#34c759" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-tom-o" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.2V4.2M12 7c-1.3-1.5-2.9-1.8-4.3-1.3M12 7c1.3-1.5 2.9-1.8 4.3-1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M6 19.5v-7M12 19.5v-14M18 19.5v-10" stroke-width="2.6"/></symbol>
@@ -346,7 +402,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 
 <main class="page">
   <header class="mast"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="#2867D6"/><path d="M9.500 8.500v15M22 8.500L12 16l10 7.500" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Keduly</strong><span>MOBILE</span></header>
-  <div class="intro"><h1>手机端设计稿</h1><p>十个关键页面 · 全部为虚构数据</p></div>
+  <div class="intro"><h1>手机端设计稿</h1><p>核心页面与习惯流程 · 全部为虚构数据</p></div>
   <div class="ctl" aria-label="设计稿控制，不属于产品界面">
     <div>数据<div class="dseg" id="set"><button data-set="normal">日常</button><button data-set="crowded">拥挤</button><button data-set="empty">空白</button></div></div>
     <div>外观<div class="dseg" id="theme"><button data-theme="light">浅色</button><button data-theme="dark">深色</button></div></div>
@@ -382,9 +438,24 @@ const ITEMS = [
 ];
 const EVENTS = [
   { t: '晨间散步', p: 'life', s: 480, e: 510 },
+  { t: '晨间复盘', p: 'dev', s: 540, e: 555, task: 1, habit: 1, done: 1 },
   { t: '产品讨论', p: 'dev', s: 600, e: 660 },
   { t: '完成移动端交互设计', p: 'dev', s: 840, e: 930, tent: 1 },
+  { t: '英语精读', p: 'read', s: 1120, e: 1150, task: 1, habit: 1 },
   { t: '阅读', p: 'read', s: 1200, e: 1245 },
+];
+const HABITS = [
+  { id: 'h1', t: '英语精读', p: 'read', rule: '每天', at: 1120, est: 30, rem: '提前 15 分钟', notes: '精读一篇外刊并摘录 3 个表达。', days: [1,1,1,1,1,1,1], strip: ['done','done','done','skip','done','done','open'], today: 'open' },
+  { id: 'h2', t: '晨间复盘', p: 'dev', rule: '周一至周五、周日', at: 540, est: 15, rem: '准时提醒', notes: '看一眼今天预算和最关键的三件事。', days: [1,1,1,1,1,0,1], strip: ['done','done','miss','done','done','off','done'], today: 'done' },
+  { id: 'h3', t: '深蹲与拉伸', p: 'life', rule: '周一、三、五、日', at: 1260, est: 20, rem: '提前 15 分钟', days: [1,0,1,0,1,0,1], strip: ['done','off','done','off','done','off','open'], today: 'open' },
+  { id: 'h4', t: '夜间写日记', p: 'life', rule: '每天', at: 0, est: 15, eve: 1, rem: '不提醒', days: [1,1,1,1,1,1,1], strip: ['done','done','done','done','miss','done','open'], today: 'open' },
+  { id: 'h5', t: '周末长跑', p: 'life', rule: '周六、日', at: 450, est: 45, paused: 1, days: [0,0,0,0,0,1,1], strip: ['off','off','off','off','off','off','off'] },
+];
+const MORE_HABITS = [
+  { id: 'h6', t: '为跨端设计稿做每日可用性走查与细节记录', p: 'dev', rule: '每天', at: 1050, est: 20, rem: '提前 10 分钟', days: [1,1,1,1,1,1,1], strip: ['done','miss','done','done','done','skip','open'], today: 'open' },
+  { id: 'h7', t: '核心与有氧训练', p: 'life', rule: '周二、四、六', at: 1170, est: 40, rem: '提前 30 分钟', days: [0,1,0,1,0,1,0], strip: ['off','done','off','done','off','miss','off'] },
+  { id: 'h8', t: '整理收件箱与待办归档', p: 'team', rule: '周三、日', est: 15, rem: '不提醒', days: [0,0,1,0,0,0,1], strip: ['off','off','done','off','off','off','skip'], today: 'skip' },
+  { id: 'h9', t: '午后冥想十分钟', p: 'life', rule: '工作日', at: 810, est: 10, paused: 1, days: [1,1,1,1,1,0,0], strip: ['off','off','off','off','off','off','off'] },
 ];
 const MORE_ITEMS = [
   { id: 8, t: '为安卓和 iOS 手机检查多时区、跨天日程以及夏令时切换后实际显示是否一致', p: 'dev', est: 120, imp: 1, due: -12, plan: 0, earned: 7, h: '开发' },
@@ -421,8 +492,9 @@ function load() {
   const projects = empty ? {} : JSON.parse(JSON.stringify(PROJECTS));
   if (crowded) projects.dev.name = 'Keduly 移动端开发与跨平台日历同步体验改进';
   const items = empty ? [] : crowded ? [...ITEMS, ...MORE_ITEMS] : ITEMS;
-  const events = (empty ? [] : crowded ? [...EVENTS.filter(e => e.t !== '完成移动端交互设计'), ...MORE_EVENTS, EVENTS[2]] : EVENTS).slice().sort((a, b) => (a.all ? -1 : a.s) - (b.all ? -1 : b.s));
-  D = { projects, items, events, empty, crowded, running: empty ? null : { item: 4, left: '18:42', frac: .75 } };
+  const habits = empty ? [] : crowded ? [...HABITS, ...MORE_HABITS] : HABITS;
+  const events = (empty ? [] : crowded ? [...EVENTS.filter(e => e.t !== '完成移动端交互设计'), ...MORE_EVENTS, EVENTS.find(e => e.t === '完成移动端交互设计')] : EVENTS).slice().sort((a, b) => (a.all ? -1 : a.s) - (b.all ? -1 : b.s));
+  D = { projects, items, habits, events, empty, crowded, running: empty ? null : { item: 4, left: '18:42', frac: .75 } };
 }
 
 /* ---------- shared pieces ---------- */
@@ -444,15 +516,22 @@ function tomText(t) {
 }
 // One title line, one line of facts, and on the right only "when".
 function row(t, o = {}) {
-  const p = P(t.p), run = o.run && D.running?.item === t.id;
+  const p = P(t.p), c = p ? p.c : 'var(--tint)', run = o.run && D.running?.item === t.id;
   const when = run ? `<span class="run">${ringm('var(--tint)', D.running.frac)}${D.running.left}</span>`
     : t.pending != null ? `<span class="tent">待定 ${hm(t.pending)}</span>`
     : t.at != null ? (t.plan ? day(t.plan) + ' ' : '') + hm(t.at)
     : t.plan && !o.noPlan ? day(t.plan) : '';
   const facts = [o.noProject ? '' : `<span class="pj">${p ? `<i class="dot" style="--c:${p.c}"></i>${esc(p.name)}` : '收件箱'}</span>`, t.est ? `<span>${dur(t.est)}</span>` : '', tomText(t), dueText(t)].join('');
-  return `<div class="it ${t.done ? 'done' : ''}"><span class="chk ${t.done ? 'on' : ''}"></span><div class="it-b"><div class="it-h"><div class="it-t">${t.imp ? '<span class="imp">!</span>' : ''}${esc(t.t)}</div>${when ? `<div class="it-r">${when}</div>` : ''}</div>${facts ? `<div class="it-s">${facts}</div>` : ''}</div></div>`;
+  return `<div class="it ${t.done ? 'done' : ''}"><span class="chk ${t.done ? 'on' : ''}" style="--c:${c}"></span><div class="it-b"><div class="it-h"><div class="it-t">${t.imp ? '<span class="imp">!</span>' : ''}${esc(t.t)}</div>${when ? `<div class="it-r">${when}</div>` : ''}</div>${facts ? `<div class="it-s">${facts}</div>` : ''}</div></div>`;
+}
+function habitRow(h, o = {}) {
+  const p = P(h.p), c = p ? p.c : 'var(--purple)', st = h.today || 'open';
+  const when = h.at != null ? (h.eve ? '次日 ' + hm(h.at) : hm(h.at)) : (h.eve ? '今晚' : '');
+  const facts = [`<span class="rep">↻</span>`, o.noProject || !p ? '' : `<span class="pj"><i class="dot" style="--c:${p.c}"></i>${esc(p.name)}</span>`, h.est ? `<span>${dur(h.est)}</span>` : '', st === 'skip' ? '<span>已跳过</span>' : ''].filter(Boolean).join('');
+  return `<div class="it ${st === 'done' ? 'done' : st === 'skip' ? 'skipped' : ''}"><span class="chk ${st === 'done' ? 'on' : st === 'skip' ? 'skip' : ''}" style="--c:${c}"></span><div class="it-b"><div class="it-h"><div class="it-t">${esc(h.t)}</div>${when ? `<div class="it-r">${when}</div>` : ''}</div><div class="it-s">${facts}</div></div></div>`;
 }
 const rows = (l, o) => `<div>${l.map(t => row(t, o)).join('')}</div>`;
+const habitRows = (l, o) => `<div>${l.map(h => habitRow(h, o)).join('')}</div>`;
 const sec = (title, right = '', cls = '', sub = '') => `<div class="sec ${cls}"><b>${title}</b>${sub ? `<em>${sub}</em>` : ''}${right !== '' ? `<span>${right}</span>` : ''}</div>`;
 function nav(o = {}) {
   const pend = D.events.filter(e => e.tent).length;
@@ -470,8 +549,8 @@ const blank = (t, s) => `<div class="blank"><b>${t}</b>${s}</div>`;
 
 /* ---------- screens ---------- */
 function lists() {
-  const open = D.items.filter(t => !t.done), today = open.filter(t => t.plan === 0 || t.due < 0).length;
-  const smart = [['grid', '四象限', '', 'var(--orange)'], ['star', '今天', today || '', '#f5b400'], ['cal', '计划', '', 'var(--red)'], ['layers', '全部', '', 'var(--teal)'], ['tray', '收件箱', open.filter(t => !t.p).length || '', 'var(--blue)'], ['book', '已完成', '', 'var(--green)']];
+  const open = D.items.filter(t => !t.done), habOpen = D.habits.filter(h => !h.paused && h.today === 'open').length, todayN = open.filter(t => t.plan === 0 || t.due < 0).length + habOpen;
+  const smart = [['grid', '四象限', '', 'var(--orange)'], ['star', '今天', todayN || '', '#f5b400'], ['cal', '计划', '', 'var(--red)'], ['layers', '全部', '', 'var(--teal)'], ['tray', '收件箱', open.filter(t => !t.p).length || '', 'var(--blue)'], ['repeat', '习惯', habOpen || '', 'var(--purple)'], ['book', '已完成', '', 'var(--green)']];
   const g = smart.map(([i, l, n, c]) => `<button class="gr" style="--c:${c}">${icon(i)}<span class="gr-b"><b>${l}</b><em>${n > 99 ? '99+' : n}</em>${icon('right', 'chev')}</span></button>`).join('');
   const areas = [...new Set(Object.values(D.projects).map(p => p.area))];
   const proj = areas.map(a => `<div class="grp-h">${a}</div><div class="grp">${Object.entries(D.projects).filter(([, p]) => p.area === a).map(([id, p]) => { const n = open.filter(t => t.p === id).length; return `<button class="gr">${ring(p.c, id === 'dev' ? .4 : id === 'read' ? .25 : .6)}<span class="gr-b"><b>${esc(p.name)}</b><em>${n || ''}</em>${icon('right', 'chev')}</span></button>`; }).join('')}</div>`).join('');
@@ -494,23 +573,74 @@ function budget() {
 function evLine(e) { const p = P(e.p); return `<div class="ev ${e.tent ? 'tentative' : ''}" style="--c:${p.c}"><time>${e.all ? '全天' : hm(e.s)}</time><i></i><span>${esc(e.t)}</span>${e.tent ? '<em>待定</em>' : ''}</div>`; }
 function today(o = {}) {
   const list = D.items.filter(t => !t.done && (t.plan === 0 || t.due < 0)), over = list.filter(t => t.due < 0), eve = list.filter(t => t.eve && t.due >= 0 || t.eve && t.due == null), rest = list.filter(t => !over.includes(t) && !eve.includes(t)).sort((a, b) => (b.imp || 0) - (a.imp || 0));
-  const evs = D.events, body = D.empty ? blank('今天没有安排', '点右下角的加号记下一件事，<br>或者去日历里添加日程。')
+  const habs = D.habits.filter(h => !h.paused && h.today);
+  const evs = D.events.filter(e => !e.habit), body = D.empty ? blank('今天没有安排', '点右下角的加号记下一件事，<br>或者去日历里添加日程。')
     : `<p class="summary">${budget()}</p><div class="evs">${evs.slice(0, 5).map(evLine).join('')}</div>${evs.length > 5 ? `<button class="link" style="padding:6px 0 0 55px">还有 ${evs.length - 5} 个日程，在日历里查看</button>` : ''}`
     + (over.length ? sec('逾期', over.length, 'over') + rows(over, { noPlan: 1 }) : '')
     + sec('事项', rest.length) + rows(rest, { noPlan: 1, run: 1 })
-    + (eve.length ? sec(icon('moon') + '今晚', eve.length) + rows(eve, { noPlan: 1 }) : '');
+    + (eve.length ? sec(icon('moon') + '今晚', eve.length) + rows(eve, { noPlan: 1 }) : '')
+    + (habs.length ? sec('习惯', `${habs.filter(h => h.today === 'done').length}/${habs.length}`) + habitRows(habs) : '');
   return { nav: nav({ back: '事项', right: ['bell'] }), tab: 'items', acc: !D.empty, body: `<h2 class="lt">今天<small>10月11日 星期日</small></h2>${body}`, over: o.over };
 }
 function project() {
   if (D.empty) return { nav: nav({ back: '事项', right: ['more'] }), tab: 'items', body: `<h2 class="lt">${ring('var(--blue)', 0)}<span>新项目</span></h2>${blank('这个项目还没有事项', '点右下角的加号，新事项会直接归到这里。').replace('150px', '120px')}` };
-  const p = P('dev'), l = D.items.filter(t => t.p === 'dev' && !t.done), heads = [...new Set(l.map(t => t.h))];
-  return { nav: nav({ back: '事项', right: ['more'] }), tab: 'items', body: `<h2 class="lt" style="align-items:flex-start">${ring(p.c, .4, 'margin-top:8px')}<span class="pt">${esc(p.name)}</span></h2><p class="pnote">${p.notes}</p><p class="summary" style="margin-bottom:6px">${l.length} 件未完成，${l.filter(t => t.at == null).length} 件没排进日历 · 本周已专注 5 小时</p><div class="evs" style="margin-top:10px">${D.events.filter(e => e.p === 'dev' && !e.all).slice(0, 2).map(evLine).join('')}</div>${heads.map(h => { const hl = l.filter(t => t.h === h); return sec(h, hl.length) + rows(hl, { noProject: 1 }); }).join('')}<button class="more">显示 12 件已完成</button>` };
+  const p = P('dev'), l = D.items.filter(t => t.p === 'dev' && !t.done), heads = [...new Set(l.map(t => t.h))], phabs = D.habits.filter(h => !h.paused && h.p === 'dev' && h.today);
+  return { nav: nav({ back: '事项', right: ['more'] }), tab: 'items', body: `<h2 class="lt" style="align-items:flex-start">${ring(p.c, .4, 'margin-top:8px')}<span class="pt">${esc(p.name)}</span></h2><p class="pnote">${p.notes}</p><p class="summary" style="margin-bottom:6px">${l.length} 件未完成，${l.filter(t => t.at == null).length} 件没排进日历 · 本周已专注 5 小时</p><div class="evs" style="margin-top:10px">${D.events.filter(e => e.p === 'dev' && !e.all && !e.habit).slice(0, 2).map(evLine).join('')}</div>${heads.map(h => { const hl = l.filter(t => t.h === h); return sec(h, hl.length) + rows(hl, { noProject: 1 }); }).join('')}${phabs.length ? sec('习惯', phabs.length) + habitRows(phabs, { noProject: 1 }) : ''}<button class="more">显示 12 件已完成</button>` };
+}
+function habitsView(o = {}) {
+  const active = D.habits.filter(h => !h.paused), paused = D.habits.filter(h => h.paused);
+  const doneN = active.reduce((n, h) => n + h.strip.filter(s => s === 'done').length, 0);
+  const totalN = active.reduce((n, h) => n + h.strip.filter(s => s !== 'off' && s !== 'future').length, 0);
+  const wds = '一二三四五六日'.split('');
+  const card = h => {
+    const p = P(h.p), c = p ? p.c : 'var(--purple)';
+    const d = h.strip.filter(s => s === 'done').length, tot = h.strip.filter(s => s !== 'off' && s !== 'future').length;
+    const meta = [h.rule, h.at != null ? (h.eve ? '次日 ' + hm(h.at) : hm(h.at)) : '', h.est ? dur(h.est) : '', h.eve ? '归入今晚' : ''].filter(Boolean).join(' · ');
+    return `<div class="hitem"><div class="hitem-h"><div class="hitem-t"><i class="dot" style="--c:${c}"></i>${esc(h.t)}</div><div class="hitem-r">${d}/${tot}${icon('right', 'chev')}</div></div><div class="hitem-m">${meta}</div><div class="hstrip">${h.strip.map((s, idx) => `<div class="hday ${idx === 6 ? 'tdy' : ''}"><span>${wds[idx]}</span><i class="hdot ${s}" style="--c:${c}"></i></div>`).join('')}</div></div>`;
+  };
+  const body = D.empty
+    ? blank('还没有习惯', '点右下角的加号建立第一个习惯，<br>支持按星期重复、单次改期与跳过。')
+    : `<p class="summary">10月5日–11日 · 近 7 天完成 <b>${doneN}/${totalN}</b></p><div class="grp">${active.map(card).join('')}</div>${paused.length ? `<div class="grp" style="margin-top:18px"><button class="gr"><span class="gr-b"><b style="color:var(--label2)">已暂停 (${paused.length})</b>${icon('right', 'chev')}</span></button></div>` : ''}`;
+  return { cls: 'grouped', nav: nav({ back: '事项', right: ['bell'] }), tab: 'items', body: `<div class="lt-row"><h2 class="lt">习惯</h2>${D.empty ? '' : `<div class="wkcap"><button aria-label="上一周">${icon('left')}</button><button>本周</button><button aria-label="下一周">${icon('right')}</button></div>`}</div>${body}`, over: o.over };
+}
+function habitRuleSheet() {
+  const isNew = D.empty, h = isNew ? null : D.habits[0], p = h && P(h.p), c = p ? p.c : 'var(--purple)';
+  const wds = '一二三四五六日'.split(''), onDays = h ? h.days : [1,1,1,1,1,0,0];
+  return `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="sh"><button>取消</button><b>${isNew ? '新习惯' : '习惯规则'}</b><button class="b" style="${isNew ? 'opacity:.4' : ''}">保存</button></div>
+    <div class="grp" style="margin-top:6px"><div class="hfield t ${isNew ? 'ph' : ''}">${isNew ? '要养成什么习惯？' : esc(h.t)}</div><div class="hfield n ${isNew ? 'ph' : ''}">${isNew ? '备注（可选）' : esc(h.notes || '')}</div></div>
+    <div class="grp"><div class="wdp" style="--c:${c}">${wds.map((w, i) => `<span class="${onDays[i] ? 'on' : ''}">${w}</span>`).join('')}</div></div>
+    <div class="grp">
+      <div class="gr">${icon('clock')}<span class="gr-b"><b>设定时间</b><span class="sw ${isNew ? '' : 'on'}"></span></span></div>
+      ${isNew ? '' : `<button class="gr"><i style="width:21px;flex:none"></i><span class="gr-b"><b>时间</b><em>${hm(h.at)}</em>${icon('right', 'chev')}</span></button>`}
+      <button class="gr"><i style="width:21px;flex:none"></i><span class="gr-b"><b>预计时长</b><em>${isNew ? '不限' : dur(h.est)}</em>${icon('right', 'chev')}</span></button>
+      <div class="gr">${icon('moon')}<span class="gr-b"><b>归入今晚（次日凌晨）</b><span class="sw"></span></span></div>
+      <button class="gr">${icon('bell')}<span class="gr-b"><b>提醒</b><em>${isNew ? '不提醒' : h.rem}</em>${icon('right', 'chev')}</span></button>
+      <button class="gr">${icon('folder')}<span class="gr-b"><b>项目</b><em>${p ? `<i class="dot" style="--c:${p.c}"></i>${esc(p.name)}` : '无'}</em>${icon('right', 'chev')}</span></button>
+    </div>
+    <p class="hfoot">规则修改仅影响今天及之后的计划，不影响历史记录。</p>
+    ${isNew ? '' : `<div class="grp" style="margin-top:12px"><button class="gr"><span class="gr-b"><b style="color:var(--orange)">暂停习惯</b></span></button></div>`}
+  </div>`;
+}
+function habitOccSheet() {
+  const h = D.empty ? { t: '英语精读', p: null, at: 1120, est: 30, today: 'done' } : D.habits[0];
+  const p = h.p && P(h.p), c = p ? p.c : 'var(--purple)', done = h.today === 'done';
+  return `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="sh"><span></span><button class="b">完成</button></div>
+    <div class="st"><span class="chk ${done ? 'on' : ''}" style="--c:${c}"></span><div><h3>${esc(h.t)}</h3><div class="hmeta">${p ? `<i class="dot" style="--c:${p.c}"></i>${esc(p.name)} · ` : ''}今天 ${hm(h.at)} · ${dur(h.est)} · ${done ? '已完成' : '待完成'}</div></div></div>
+    <div class="hacts"><button class="btn">${done ? '撤销完成' : '跳过本次'}</button><button class="btn go">${done ? '已记为完成' : '记为完成'}</button></div>
+    <div class="grp">
+      <button class="gr">${icon('cal')}<span class="gr-b"><b>仅这次改期</b><em>10月11日 ${hm(h.at)}</em>${icon('right', 'chev')}</span></button>
+      <button class="gr">${icon('clock')}<span class="gr-b"><b>实际完成时间</b><em>${done ? '18:45' : '当前时间'}</em>${icon('right', 'chev')}</span></button>
+    </div>
+    <div class="grp">
+      <button class="gr act" style="--c:var(--tint)">${icon('repeat')}<span class="gr-b"><b>修改习惯规则</b>${icon('right', 'chev')}</span></button>
+    </div>
+  </div>`;
 }
 function detailSheet() {
   if (D.empty) return `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="sh"><button>取消</button><b>新事项</b><button class="b" style="opacity:.4">添加</button></div><div class="inp">要做什么？</div><div class="chips"><span class="chip set">${icon('star')}今天</span><span class="chip">${icon('flag')}截止</span><span class="chip">${icon('clock')}预计</span><span class="chip">${icon('tray')}收件箱</span><span class="chip">${icon('bang')}重要</span></div><div class="kb">键盘</div></div>`;
   const t = D.items[0], p = P(t.p);
   return `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="sh"><span></span><button class="b">完成</button></div>
-    <div class="st"><span class="chk"></span><div><h3>${esc(t.t)}</h3><p>${t.notes}</p></div></div>
+    <div class="st"><span class="chk" style="--c:${p.c}"></span><div><h3>${esc(t.t)}</h3><p>${t.notes}</p></div></div>
     <div class="sug"><b>建议排到今天 14:00–15:30</b><p>上午有产品讨论，下午是今天最长的一段空档。</p><p>Claude · 今天 08:12</p><div><button>拒绝</button><button class="go">接受</button></div></div>
     <div class="grp">
       <button class="gr">${icon('cal')}<span class="gr-b"><b>时间</b><em>待定 14:00</em>${icon('right', 'chev')}</span></button>
@@ -521,8 +651,8 @@ function detailSheet() {
     </div>
     <div class="sa"><button class="btn go">${icon('play')}开始专注</button><button class="btn o" aria-label="更多">${icon('more')}</button></div></div>`;
 }
-function agenda(e) { const p = P(e.p); return `<div class="ag ${e.tent ? 'tentative' : ''}" style="--c:${p.c}"><time>${e.all ? '全天' : hm(e.s) + `<span>${hm(e.e)}</span>`}</time><i></i><div class="ag-b"><b>${esc(e.t)}</b><span>${esc(p.name)}${e.note ? ' · ' + e.note : ''}${e.tent ? ' · 待定' : ''}${e.e > 1440 ? ' · 到次日 ' + hm(e.e) : ''}</span></div></div>`; }
-const segm = on => `<div class="seg">${['日', '周', '月', '年'].map(v => `<button class="${v === on ? 'on' : ''}">${v}</button>`).join('')}</div>`;
+function agenda(e) { const p = P(e.p); return `<div class="ag ${e.tent ? 'tentative' : ''} ${e.done ? 'done' : ''}" style="--c:${p.c}"><time>${e.all ? '全天' : hm(e.s) + `<span>${hm(e.e)}</span>`}</time><i></i><div class="ag-b"><b>${e.habit ? '↻ ' : ''}${esc(e.t)}</b><span>${esc(p.name)}${e.habit ? (e.done ? ' · 已完成' : ' · 习惯') : ''}${e.note ? ' · ' + e.note : ''}${e.tent ? ' · 待定' : ''}${e.e > 1440 ? ' · 到次日 ' + hm(e.e) : ''}</span></div></div>`; }
+const segm = on => `<div class="seg">${['日', '月'].map(v => `<button class="${v === on ? 'on' : ''}">${v}</button>`).join('')}</div>`;
 function month() {
   let cells = '<span></span>'.repeat(3);
   for (let d = 1; d <= 31; d++) {
@@ -553,10 +683,10 @@ function dayView() {
     const top = b.s2 / 60 * H + 1, h = (b.e2 - b.s2) / 60 * H - 2, w = 100 / b.n, pos = `top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;left:calc(${(b.col * w).toFixed(2)}% + 1px);width:calc(${w.toFixed(2)}% - 2px)`;
     if (b.plus) return `<button class="blk plus" style="${pos}"><b>+${b.plus} 项</b><span>${hm(b.s2)}–${hm(b.e2)}</span></button>`;
     const short = h < 36, time = `${hm(b.s)}–${b.e > 1440 ? '次日 ' : ''}${hm(b.e)}`;
-    return `<button class="blk ${short ? 'short' : h > 56 ? 'tall' : ''} ${b.tent ? 'tentative' : ''} ${b.task ? 'task' : ''}" style="--c:${P(b.p).c};${pos}"><b>${esc(b.t)}</b><span>${b.n > 2 && !short ? hm(b.s) : time}${b.tent ? ' · 待定' : ''}</span></button>`;
+    return `<button class="blk ${short ? 'short' : h > 56 ? 'tall' : ''} ${b.tent ? 'tentative' : ''} ${b.task ? 'task' : ''} ${b.done ? 'done' : ''}" style="--c:${P(b.p).c};${pos}"><b>${b.habit ? '↻ ' : ''}${esc(b.t)}</b><span>${b.n > 2 && !short ? hm(b.s) : time}${b.tent ? ' · 待定' : ''}</span></button>`;
   }).join('');
   const hours = Array.from({ length: 24 }, (_, h) => `<div class="hr">${h ? `<span>${String(h).padStart(2, '0')}:00</span>` : ''}</div>`).join('');
-  const strip = `<div class="strip">${'一二三四五六日'.split('').map((d, i) => `<button class="${5 + i === DAY ? 'sel' : ''}">${d}<b>${5 + i}</b></button>`).join('')}</div>`;
+  const strip = `<div class="strip">${'一二三四五六日'.split('').map((d, i) => `<button class="${5 + i === DAY ? 'today sel' : ''}">${d}<b>${5 + i}</b></button>`).join('')}</div>`;
   return { cls: 'fillb', nav: nav({ right: ['today', 'bell'] }), tab: 'cal', acc: !D.empty, scroll: 7.300 * H, body: `<h2 class="lt">10月<small>2026年</small></h2>${segm('日')}${strip}${all.map(e => `<div class="allday" style="--c:${P(e.p).c}"><span>全天</span><b>${esc(e.t)}</b></div>`).join('')}<div class="tlw"><div class="tl">${hours}<div class="col">${blocks}</div><div class="now" style="top:${(NOW / 60 * H).toFixed(1)}px"><span>9:41</span></div></div></div>` };
 }
 const dial = (c, frac, big, small) => `<div class="dial" style="--c:${c}"><svg viewBox="0 0 272 272"><circle class="r0" cx="136" cy="136" r="130"/><circle class="r1" cx="136" cy="136" r="130" stroke-dasharray="${(frac * 816.800).toFixed(1)} 816.800"/></svg><div>${big}<span>${small}</span></div></div>`;
@@ -579,13 +709,13 @@ function stats() {
 }
 
 function authorization() {
-  return { cls: 'grouped', nav: nav({ left: '<button class="back">取消</button>' }), body: `<div style="padding:36px 24px;text-align:center"><h2>在已登录的浏览器中授权</h2><p style="margin:16px 0;color:var(--label2)">打开授权链接，输入下面的确认码。授权后此设备会自动登录。</p><div style="font-size:36px;letter-spacing:12px;padding:24px 0">4826</div><p style="color:var(--label2);font-size:14px">等待授权 · 两分钟内有效</p><button style="display:block;margin:28px auto 16px;color:var(--tint)">在浏览器中授权</button><button style="color:var(--tint)">分享授权链接</button><p style="margin-top:20px;font-size:12px;color:var(--label2);overflow-wrap:anywhere">https://keduly.example.com/#approve=example</p><p style="margin-top:32px;color:var(--red)">授权已过期或取消</p><button style="margin-top:12px;color:var(--tint)">重新请求授权</button></div>` };
+  return { cls: 'grouped', nav: nav({ left: '<button class="back">取消</button>' }), body: `<div style="padding:28px 24px;text-align:center"><svg class="kmark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2867D6"/><path d="M9.5 8.5v15M22 8.5L12 16l10 7.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>在已登录的浏览器中授权</h2><p style="margin:14px 0;color:var(--label2)">打开授权链接，输入下面的确认码。授权后此设备会自动登录。</p><div style="font-size:36px;letter-spacing:12px;padding:22px 0">4826</div><p style="color:var(--label2);font-size:14px">等待授权 · 两分钟内有效</p><button style="display:block;margin:26px auto 16px;color:var(--tint)">在浏览器中授权</button><button style="color:var(--tint)">分享授权链接</button><p style="margin-top:20px;font-size:12px;color:var(--label2);overflow-wrap:anywhere">https://keduly.example.com/#approve=example</p><p style="margin-top:28px;color:var(--red)">授权已过期或取消</p><button style="margin-top:12px;color:var(--tint)">重新请求授权</button></div>` };
 }
 
 function settingsUpdate() {
   const row = (i, c, l, v, vc) => `<button class="gr" style="--c:${c}">${icon(i)}<span class="gr-b"><b>${l}</b><em style="${vc ? `color:${vc}` : ''}">${v}</em>${icon('right', 'chev')}</span></button>`;
   const note = t => `<p style="font-size:13px;line-height:18px;color:var(--label2);padding:7px 16px 0">${t}</p>`;
-  return { cls: 'grouped', nav: nav({ back: '事项' }), body: `<h2 class="lt">设置</h2><div class="grp-h">应用</div><div class="grp">${row('layers', 'var(--indigo)', '版本', '0.2.1')}${row('down', 'var(--blue)', '检查更新', '<i class="dot" style="--c:var(--red)"></i> 新版本 0.3.0', 'var(--tint)')}</div>${note('更新来自 GitHub 上的发布，下载后校验，再由系统安装。')}<div class="grp-h">服务器</div><div class="grp">${row('layers', 'var(--teal)', 'keduly.example.com', '')}</div><div class="grp" style="margin-top:22px"><button class="gr"><span class="gr-b"><b style="color:var(--red)">退出登录</b></span></button></div>` };
+  return { cls: 'grouped', nav: nav({ back: '事项' }), body: `<h2 class="lt">设置</h2><div class="grp-h">习惯</div><div class="grp"><div class="gr" style="--c:var(--purple)">${icon('repeat')}<span class="gr-b"><b>习惯提醒</b><span class="sw on"></span></span></div></div>${note('按习惯规则在本地发送通知，仅在当前设备生效。')}<div class="grp-h">应用</div><div class="grp">${row('layers', 'var(--indigo)', '版本', '0.2.1')}${row('down', 'var(--blue)', '检查更新', '<i class="dot" style="--c:var(--red)"></i> 新版本 0.3.0', 'var(--tint)')}</div>${note('更新来自 GitHub 上的发布，下载后校验，再由系统安装。')}<div class="grp-h">服务器</div><div class="grp">${row('layers', 'var(--teal)', 'keduly.example.com', '')}</div><div class="grp" style="margin-top:22px"><button class="gr"><span class="gr-b"><b style="color:var(--red)">退出登录</b></span></button></div>` };
 }
 
 function approvePaste() {
@@ -601,11 +731,14 @@ const SCREENS = [
   ['Approve another device: ask', 'The same approval as the web app: which device, which account, the 4 digits from the other screen, the warning, 允许登录 and 拒绝.', approveAsk],
   ['Items root', 'The top of the items tab: the lists, then projects grouped by area. The gear is only here.', lists],
   ['Matrix, the page the app opens on', 'The four quadrants stacked. A row is a title, one line of facts, and only the time on the right.', matrix],
-  ['Today', 'One sentence on whether the day fits; events are a few quiet lines so the items stay on the first screen.', today],
-  ['Project', 'Progress ring, notes, next events, then items under headings. Rows do not repeat the project name.', project],
+  ['Today', 'One sentence on whether the day fits; quiet events, then 逾期 → 事项 → 今晚 → 习惯 using the same row grammar.', today],
+  ['Project', 'Progress ring, notes, next events, items under headings, then due project habits.', project],
   ['Item sheet (new item in the empty data set)', 'Tapping a row raises it. A suggestion gives its reason in place, with accept and reject.', () => today({ over: detailSheet() })],
-  ['Calendar, month', 'Today is red, dots take the project colour, a hollow dot is tentative. The selected day is listed below.', month],
-  ['Calendar, day (a timer is running)', 'Overlaps share up to three lanes. The strip above the tab bar leads back to the timer.', dayView],
+  ['Habits, weekly', '7-day circle strip per habit with week navigation, 7-day completion ratio, and collapsed paused fold. FAB creates a new habit.', habitsView],
+  ['Habit rule sheet (new habit in empty set)', 'Frameless title/notes, 7 circular horizontal weekday pills, time/duration/evening/reminder/project grouped rows, and quiet rule-change footnote.', () => habitsView({ over: habitRuleSheet() })],
+  ['Habit occurrence sheet', 'Tapping a habit row or day circle raises one-off complete/skip, single-occurrence reschedule, actual completion time, and link to rule editor.', () => today({ over: habitOccSheet() })],
+  ['Calendar, month', 'Two segments (日/月). Today is red, dots take the project colour, hollow dot is tentative. Agenda below includes ↻ habit projections.', month],
+  ['Calendar, day (a timer is running)', 'Overlaps share up to three lanes; habit projections render as checkable ↻ blocks. The strip above the tab bar leads back to the timer.', dayView],
   ['Focus, idle', 'The main button sits above the tab bar. Tapping the item picks another; statistics are at the top right.', focusIdle],
   ['Focus, working', 'Full screen, tinted with the project colour, no tab bar. 收起 returns to the page it came from.', focusRun],
   ['Settings, app version and update (Android)', 'Android only: the release build looks for a newer GitHub release on coming to the foreground (at most every six hours) and on tap. A find is mentioned once in a snackbar; the row then offers it (下载并安装 dialog with size and notes), shows the download percentage, and hands the verified APK to the system installer, asking for 安装未知应用 first if needed. Debug builds and iOS show only 版本.', settingsUpdate],
@@ -629,5 +762,5 @@ document.addEventListener('click', e => {
 });
 render();
 </script>
-<a href="habits.html" style="position:fixed;bottom:8px;right:10px;font:12px -apple-system;color:#007aff;z-index:9999">习惯设计</a></body>
+</body>
 </html>

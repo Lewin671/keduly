@@ -1,12 +1,13 @@
 // The signed-in app: sidebar, toolbar, and the calendar, the item lists or the focus timer.
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { stepDate, weekTitle, type CalView } from '../lib/calendar';
 import { atMinutes, hhmm, minutesOfDay } from '../lib/dates';
 import { cap, weekdayLong } from '../lib/format';
 import { calPop } from '../state/calendar';
 import { focus, focusColor, zen } from '../state/focus';
+import { mobileNav, searchQuery } from '../state/items';
 import { navigate, route } from '../state/route';
 import * as api from '../api/client';
 import { counts, keepZone, now, today, user, write, zoneQuestion } from '../state/store';
@@ -94,10 +95,26 @@ export function Shell(): JSX.Element {
   const focusing = mode === 'focus';
   const pending = counts.value.pending;
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (route.value.mode !== 'items') setMode('items');
+        mobileNav.value = 'root';
+        requestAnimationFrame(() => document.getElementById('search-input')?.focus());
+      } else if (event.key === 'Escape' && searchQuery.value) {
+        searchQuery.value = '';
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   // The mockup's stylesheet switches between the modes on this attribute.
   // Set during render, not in an effect: children measure and scroll in their own layout effects,
   // which run before a parent's, and the stylesheet hides the inactive mode by this attribute.
   document.body.dataset.mode = cal ? 'cal' : focusing ? 'focus' : 'tasks';
+  document.body.dataset.mnav = mobileNav.value;
   // While a timer is active its page takes the whole window, tinted with the timer's colour.
   document.body.toggleAttribute('data-zen', zen.value);
   document.body.style.setProperty('--zc', focus.value && focus.value.state !== 'idle' ? focusColor(focus.value) : 'transparent');
@@ -135,11 +152,18 @@ export function Shell(): JSX.Element {
               {cal && <CalPopover day={null} place="top:44px;right:0;transform-origin:calc(100% - 60px) 0" />}
             </div>
           </div>
-          {cal ? <Calendar /> : focusing ? <FocusMain /> : <ItemsMain />}
+          {cal ? <Calendar /> : focusing ? <FocusMain /> : <ItemsMain onOpenSettings={() => setPanel('settings')} />}
         </main>
         {mode === 'items' && <NewItemButton />}
         <nav class="tabbar glass" aria-label={t('mode.label')}>
-          <button class={mode === 'items' ? 'on' : ''} aria-pressed={mode === 'items'} onClick={() => setMode('items')}><Icon name="checklist" />{t('mode.items')}</button>
+          <button
+            class={mode === 'items' ? 'on' : ''}
+            aria-pressed={mode === 'items'}
+            onClick={() => {
+              if (mode === 'items') mobileNav.value = 'root';
+              else setMode('items');
+            }}
+          ><Icon name="checklist" />{t('mode.items')}</button>
           <button class={cal ? 'on' : ''} aria-pressed={cal} onClick={() => setMode('cal')}><Icon name="cal" />{t('mode.cal')}</button>
           <button class={focusing ? 'on' : ''} aria-pressed={focusing} onClick={() => setMode('focus')}><Icon name="timer" />{t('mode.focus')}</button>
         </nav>

@@ -72,7 +72,7 @@ fun ListsScreen() {
                 GroupRow(stringResource(R.string.nav_upcoming), leading = { RowIcon(KIcons.Calendar, K.red) }) { nav.go("upcoming") }
                 GroupRow(stringResource(R.string.nav_all), leading = { RowIcon(KIcons.Layers, K.teal) }) { nav.go("all") }
                 GroupRow(stringResource(R.string.nav_inbox), if (b.counts.inbox > 0) f.count(b.counts.inbox) else "", leading = { RowIcon(KIcons.Tray, K.blue) }) { nav.go("inbox") }
-                GroupRow(stringResource(R.string.habit_heading), leading = { RowIcon(KIcons.Calendar, K.teal) }) { nav.go("habits") }
+                GroupRow(stringResource(R.string.habit_heading), leading = { RowIcon(KIcons.Repeat, K.purple) }) { nav.go("habits") }
                 GroupRow(stringResource(R.string.nav_done), last = true, leading = { RowIcon(KIcons.Book, K.green) }) { nav.go("done") }
             }
             val projects = b.projects.filter { !it.archived }.sortedBy { it.position }
@@ -204,7 +204,6 @@ fun TodayScreen() {
             }
             Scroll {
                 TodaySummary(view)
-                HabitOccurrenceRows(view.habits)
                 view.events.take(5).forEach { event -> EventLine(event) { nav.calendarDay(null) } }
                 if (view.events.size > 5) MoreLink(stringResource(R.string.list_more_events, view.events.size - 5), onClick = { nav.calendarDay(null) })
                 val day = view.items.filter { !it.evening }
@@ -213,7 +212,7 @@ fun TodayScreen() {
                     Sec(stringResource(R.string.today_overdue), view.overdue.size.toString(), red = true)
                     ItemRows(view.overdue, showPlan = false)
                 }
-                if (day.isNotEmpty() || (view.overdue.isEmpty() && evening.isEmpty())) {
+                if (day.isNotEmpty() || (view.overdue.isEmpty() && evening.isEmpty() && view.habits.isEmpty())) {
                     Sec(stringResource(R.string.mode_items), day.size.toString())
                     if (day.isEmpty()) NoneLine(stringResource(R.string.matrix_none))
                     ItemRows(day, showPlan = false)
@@ -221,6 +220,10 @@ fun TodayScreen() {
                 if (evening.isNotEmpty()) {
                     Sec(stringResource(R.string.when_tonight), evening.size.toString(), icon = KIcons.Moon)
                     ItemRows(evening, showPlan = false)
+                }
+                if (view.habits.isNotEmpty()) {
+                    Sec(stringResource(R.string.habit_heading), "${view.habits.count { it.status == "done" }}/${view.habits.size}")
+                    HabitOccurrenceRows(view.habits)
                 }
             }
         }
@@ -311,7 +314,6 @@ fun InboxScreen() {
                 return@PageBody
             }
             Scroll {
-                Text(stringResource(R.string.inbox_summary), fontSize = 15.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
                 ItemRows(list.items, showProject = false)
                 val rest = list.total - list.items.size
                 if (rest > 0) MoreLink(stringResource(R.string.list_more, minOf(60, rest), rest)) { count += 60 }
@@ -441,11 +443,10 @@ fun ProjectScreen(id: String) {
                     )
                 }
                 // The next events show whether or not the project has items yet.
-                HabitOccurrenceRows(data.detail.habits)
                 data.detail.upcomingEvents.take(2).forEach { event ->
                     EventLine(event) { nav.calendarDay(event.startDate?.let(Times::date) ?: event.start?.let(f::day)) }
                 }
-                if (all == 0) {
+                if (all == 0 && data.detail.habits.isEmpty()) {
                     Blank(stringResource(R.string.project_empty), stringResource(R.string.project_empty_tip), top = if (data.detail.upcomingEvents.isEmpty()) 100.dp else 56.dp)
                     return@Scroll
                 }
@@ -467,7 +468,11 @@ fun ProjectScreen(id: String) {
                 // A long project loads in batches; the rest is one tap away.
                 val more = data.openTotal - data.open.size
                 if (more > 0) MoreLink(stringResource(R.string.list_more, minOf(200, more), more)) { openLimit += 200 }
-                if (first && project.openCount == 0) NoneLine(stringResource(R.string.project_all_done))
+                if (first && project.openCount == 0 && data.detail.habits.isEmpty()) NoneLine(stringResource(R.string.project_all_done))
+                if (data.detail.habits.isNotEmpty()) {
+                    Sec(stringResource(R.string.habit_heading), "${data.detail.habits.count { it.status == "done" }}/${data.detail.habits.size}")
+                    HabitOccurrenceRows(data.detail.habits, showProject = false)
+                }
                 if (data.done.isNotEmpty()) {
                     Sec(stringResource(R.string.nav_done), project.doneCount.toString())
                     ItemRows(data.done, showProject = false)

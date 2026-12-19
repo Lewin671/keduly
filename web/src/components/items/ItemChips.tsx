@@ -87,10 +87,10 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
           </button>
           {chip === 'project' && <ProjectPop item={item} patch={patch} onClose={close} />}
         </span>
-        <span class="anch">
-          <button class="ck" aria-expanded={chip === 'delete'} aria-label={t('common.delete')} onClick={() => toggle('delete')}><Icon name="trash" /></button>
+        <span class="anch trash-anch">
+          <button class="ck trash" aria-expanded={chip === 'delete'} aria-label={t('common.delete')} onClick={() => toggle('delete')}><Icon name="trash" /></button>
           {chip === 'delete' && (
-            <Popover onClose={close} class="narrow" label={t('common.delete')}>
+            <Popover onClose={close} class="narrow right" label={t('common.delete')}>
               <div class="pt">{t('item.deleteAsk')}</div>
               <div class="pa">
                 <button class="pbtn" onClick={close}>{t('common.cancel')}</button>

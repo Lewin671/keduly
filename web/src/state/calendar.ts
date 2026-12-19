@@ -1,6 +1,7 @@
 // Calendar state that is not in the URL: the open popover, and writes made from the grid.
 import { signal } from '@preact/signals';
 import * as api from '../api/client';
+import { recordHabit } from '../api/habits';
 import type { CalEvent } from '../api/types';
 import { eventKey, patchEvents } from './events';
 import { onSessionEnd, refresh, reportError } from './store';
@@ -60,4 +61,10 @@ export function moveEvent(event: CalEvent, start: string, end: string): Promise<
 export function toggleBlockDone(event: CalEvent): Promise<void> {
   const done = !event.item_done;
   return changeEvent(event, { item_done: done }, () => api.updateItem(event.item_id!, { status: done ? 'done' : 'open' }));
+}
+
+export function toggleHabitBlockDone(event: CalEvent): Promise<void> {
+  const done = !event.item_done;
+  return changeEvent(event, { item_done: done }, () =>
+    recordHabit(event.habit_id!, event.habit_date!, { status: done ? 'done' : 'open' }));
 }

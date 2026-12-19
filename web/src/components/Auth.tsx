@@ -7,6 +7,7 @@ import { keepComposing } from '../lib/keys';
 import { t } from '../i18n';
 import { approveUrl } from '../state/link';
 import { config, enter, errorText } from '../state/store';
+import { KMark } from './Icons';
 import { Qr } from './Qr';
 
 const POLL_MS = 2000;
@@ -59,6 +60,7 @@ function QrLogin({ onBack }: { onBack: () => void }): JSX.Element {
 
   return (
     <div class="auth-card qr-card">
+      <KMark />
       <h1>Keduly</h1>
       <p>{t('qr.lead')}</p>
       {state === 'waiting' && started ? (
@@ -117,6 +119,7 @@ export function Auth({ approving = false }: { approving?: boolean }): JSX.Elemen
   return (
     <div class="auth">
       <form class="auth-card" onKeyDown={keepComposing} onSubmit={event => { event.preventDefault(); void submit(); }}>
+        <KMark />
         <h1>Keduly</h1>
         <p>{approving ? t('auth.approveLead') : registering ? t('auth.registerLead') : t('auth.loginLead')}</p>
         {registering && (

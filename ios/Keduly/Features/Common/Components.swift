@@ -163,9 +163,11 @@ struct Blank: View {
     }
 }
 
-/// The rounded square that ticks an item. 22 pt drawn, 44 pt to touch.
+/// The rounded square that ticks an item or habit occurrence. 22 pt drawn, 44 pt to touch.
 struct Checkbox: View {
     let on: Bool
+    var skipped = false
+    var disabled = false
     var color: Color = Palette.tint
     var size: CGFloat = 22
     let label: String
@@ -174,7 +176,7 @@ struct Checkbox: View {
 
     var body: some View {
         Button {
-            guard !busy else { return }
+            guard !busy && !disabled else { return }
             busy = true
             Task {
                 await action()
@@ -184,18 +186,27 @@ struct Checkbox: View {
             ZStack {
                 RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
                     .fill(on ? color : .clear)
-                RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-                    .strokeBorder(on ? color : Palette.label3, lineWidth: 1.6)
+                if skipped && !on {
+                    RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+                        .strokeBorder(Palette.label3, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2.5]))
+                    Rectangle()
+                        .fill(Palette.label2)
+                        .frame(width: size * 0.42, height: 1.8)
+                } else {
+                    RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+                        .strokeBorder(on ? color : color.opacity(0.55), lineWidth: 1.6)
+                }
                 if on {
                     Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(.white)
                 }
             }
+            .opacity(disabled ? 0.38 : 1)
             .frame(width: size, height: size)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(busy)
+        .disabled(busy || disabled)
         .accessibilityLabel(label)
         .accessibilityAddTraits(on ? .isSelected : [])
     }

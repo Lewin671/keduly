@@ -261,10 +261,12 @@ fun Tomato(on: Boolean = true, size: Dp = 13.dp, modifier: Modifier = Modifier) 
     }
 }
 
-/** The rounded square that fills and ticks when done. */
+/** The rounded square that fills and ticks when done, or dashes when skipped. */
 @Composable
-fun CheckMark(done: Boolean, color: Color = K.tint, size: Dp = 22.dp, modifier: Modifier = Modifier) {
-    val border = K.label3
+fun CheckMark(done: Boolean, color: Color = K.tint, size: Dp = 22.dp, modifier: Modifier = Modifier, skipped: Boolean = false) {
+    val border = androidx.compose.ui.graphics.lerp(K.label3, color, 0.5f)
+    val skipBorder = K.label3
+    val skipDash = K.label2
     Canvas(modifier.size(size)) {
         val r = CornerRadius(this.size.width * 7f / 22f)
         if (done) {
@@ -273,6 +275,14 @@ fun CheckMark(done: Boolean, color: Color = K.tint, size: Dp = 22.dp, modifier: 
             val w = 2f * u
             drawLine(Color.White, Offset(6f * u, 11.3f * u), Offset(9.6f * u, 14.8f * u), w, StrokeCap.Round)
             drawLine(Color.White, Offset(9.6f * u, 14.8f * u), Offset(16f * u, 7.6f * u), w, StrokeCap.Round)
+        } else if (skipped) {
+            val w = 1.5.dp.toPx()
+            drawRoundRect(
+                skipBorder, Offset(w / 2, w / 2), Size(this.size.width - w, this.size.height - w), r,
+                style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 2.5.dp.toPx()))),
+            )
+            val u = this.size.width / 22f
+            drawLine(skipDash, Offset(6.5f * u, 11f * u), Offset(15.5f * u, 11f * u), 1.8f * u, StrokeCap.Round)
         } else {
             val w = 1.6.dp.toPx()
             drawRoundRect(border, Offset(w / 2, w / 2), Size(this.size.width - w, this.size.height - w), r, style = Stroke(w))

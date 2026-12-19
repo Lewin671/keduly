@@ -100,8 +100,9 @@ struct ItemSheet: View {
 
     @ViewBuilder private func content(_ item: Item) -> some View {
         let project = model.project(item.projectId)
+        let checkColor = project.map { Palette.project($0.color) } ?? Palette.tint
         HStack(alignment: .top, spacing: 1) {
-            Checkbox(on: item.isDone, label: L("item.complete", item.title)) {
+            Checkbox(on: item.isDone, color: checkColor, label: L("item.complete", item.title)) {
                 await update(ItemPatch(status: .set(item.isDone ? .open : .done)))
             }
             .padding(.leading, -11)

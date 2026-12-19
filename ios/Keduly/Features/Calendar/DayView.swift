@@ -178,10 +178,12 @@ private struct EventBlock: View {
     let lanes: Int
 
     var body: some View {
-        let color = Palette.projectUI(model.project(event.projectId)?.color)
+        let isHabit = event.habitId != nil
+        let color = isHabit && event.projectId == nil ? Palette.purpleUI : Palette.projectUI(model.project(event.projectId)?.color)
         let tentative = event.status == .tentative, leaving = event.status == .leaving
-        let task = event.itemId != nil && !tentative
+        let task = (event.itemId != nil || isHabit) && !tentative
         let short = height < 36
+        let done = event.itemDone == true
         Button { router.open(event) } label: {
             Group {
                 if short {
@@ -214,16 +216,22 @@ private struct EventBlock: View {
                         .strokeBorder(Palette.wash(color, 0.62), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 }
             }
-            .opacity(leaving ? 0.45 : 1)
+            .opacity(leaving || (isHabit && done) ? 0.48 : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("block-\(event.title)")
         .overlay(alignment: short ? .leading : .topLeading) {
             if task, let item = event.itemId {
-                let done = event.itemDone == true
                 Checkbox(on: done, color: Color(uiColor: color), size: 15, label: L("item.complete", event.title)) {
                     _ = await model.write { try await $0.updateItem(item, ItemPatch(status: .set(done ? .open : .done))) }
+                }
+                .frame(width: 30, height: min(height, 30))
+            } else if task, let habitId = event.habitId, let habitDate = event.habitDate {
+                let future = habitDate > model.today.description
+                Checkbox(on: done, disabled: future, color: Color(uiColor: color), size: 15, label: L("item.complete", event.title)) {
+                    let stub = HabitOccurrence(planDate: habitDate, habitId: habitId, date: habitDate, title: event.title, notes: event.notes, projectId: event.projectId, timezone: model.zone.timeZone.identifier, time: "", dayOffset: 0, durationMinutes: 0, scheduledAt: event.start, endAt: event.end, remindAt: nil, status: done ? "done" : "open", completedAt: nil, skipReason: "")
+                    _ = await model.write { try await $0.recordHabit(stub, HabitRecordWrite(status: done ? "open" : "done")) }
                 }
                 .frame(width: 30, height: min(height, 30))
             }
@@ -231,7 +239,7 @@ private struct EventBlock: View {
     }
 
     private var titleText: some View {
-        Text(event.title)
+        Text(event.habitId != nil ? "↻ \(event.title)" : event.title)
             .font(.app(13, event.status == .tentative ? .medium : .semibold))
             .strikethrough(event.status == .leaving || event.itemDone == true)
             .multilineTextAlignment(.leading)

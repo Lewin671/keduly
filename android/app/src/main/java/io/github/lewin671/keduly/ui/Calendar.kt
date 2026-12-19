@@ -39,8 +39,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lewin671.keduly.R
 import io.github.lewin671.keduly.api.Event
 import io.github.lewin671.keduly.api.EventPatch
+import io.github.lewin671.keduly.api.ItemPatch
 import io.github.lewin671.keduly.api.eventTimes
 import io.github.lewin671.keduly.api.Opt
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import io.github.lewin671.keduly.core.DaySpan
 import io.github.lewin671.keduly.core.EventSpan
 import io.github.lewin671.keduly.core.Placed
@@ -73,6 +76,7 @@ fun entriesOn(events: List<Event>, day: LocalDate, zone: ZoneId): List<DayEntry>
 
 private fun open(app: AppModel, event: Event, day: LocalDate) {
     app.sheet.value = when {
+        event.habitId != null && event.habitDate != null -> Sheet.HabitOcc(event.habitId, event.habitDate)
         event.tentative || event.leaving -> Sheet.EventInfo(event)
         event.itemId != null -> Sheet.ItemDetail(event.itemId)
         event.readonly -> Sheet.EventInfo(event)
@@ -170,7 +174,7 @@ private fun MonthView(selected: LocalDate, grid: List<LocalDate>, events: List<E
                             DayNumber(day, day == selected, dim = day.month != selected.month)
                             Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 for (entry in dots) {
-                                    val color = colors[entry.event.projectId] ?: none
+                                    val color = colors[entry.event.projectId] ?: if (entry.event.habitId != null) K.purple else none
                                     Box(Modifier.size(6.dp).then(if (entry.event.tentative) Modifier.border(1.3.dp, color, CircleShape) else Modifier.background(color, CircleShape)))
                                 }
                             }
@@ -198,10 +202,12 @@ fun AgendaRow(entry: DayEntry, day: LocalDate, last: Boolean) {
     val f = LocalFmt.current
     val event = entry.event
     val project = projectOf(event.projectId)
-    val color = K.project(project?.color)
+    val isHabit = event.habitId != null
+    val isDone = event.itemDone == true
+    val color = if (project != null) K.project(project.color) else if (isHabit) K.purple else K.project(null)
     val gap = K.bg
     val span = entry.span
-    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).height(IntrinsicSize.Min).clickable { open(app, event, day) }.alpha(if (event.leaving) 0.45f else 1f)) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).height(IntrinsicSize.Min).clickable { open(app, event, day) }.alpha(if (event.leaving || (isHabit && isDone)) 0.48f else 1f)) {
         Column(Modifier.width(43.dp).padding(top = 7.dp)) {
             if (span == null) {
                 Text(stringResource(R.string.cal_all_day), fontSize = 13.sp, lineHeight = 18.sp, color = K.label)
@@ -222,9 +228,14 @@ fun AgendaRow(entry: DayEntry, day: LocalDate, last: Boolean) {
         })
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f).fillMaxHeight().then(if (last) Modifier else Modifier.hairline(K.sep)).padding(top = 6.dp, bottom = 7.dp)) {
-            Text(event.title, fontSize = 17.sp, lineHeight = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textDecoration = if (event.leaving) TextDecoration.LineThrough else null)
+            Text(
+                if (isHabit) "↻ ${event.title}" else event.title,
+                fontSize = 17.sp, lineHeight = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textDecoration = if (event.leaving || isDone) TextDecoration.LineThrough else null,
+            )
             val facts = listOfNotNull(
                 project?.name,
+                if (isHabit) stringResource(if (isDone) R.string.habit_done else R.string.habit_heading) else null,
                 if (event.allDay && event.startDate != null && event.endDate != null && event.endDate != event.startDate) "${f.md(Times.date(event.startDate))}–${f.md(Times.date(event.endDate))}" else null,
                 if (event.tentative) stringResource(R.string.cal_pending) else null,
                 if (span?.continues == true && event.end != null) stringResource(R.string.cal_until_next_day, f.hhmm(event.end)) else null,
@@ -324,17 +335,21 @@ private fun Block(placed: Placed<DayEntry>, height: Dp, day: LocalDate) {
     }
     val event = entry.event
     val span = entry.span!!
-    val color = projectColor(event.projectId)
-    val task = event.itemId != null && !event.tentative
+    val busy by app.busy.collectAsStateWithLifecycle()
+    val isHabit = event.habitId != null && event.habitDate != null
+    val done = event.itemDone == true
+    val color = if (event.projectId != null) projectColor(event.projectId) else if (isHabit) K.purple else projectColor(null)
+    val task = (event.itemId != null || isHabit) && !event.tentative
     val short = height < 36.dp
     val ink = K.ink(color)
     val edge = K.wash(color, 0.62f)
     val start = if (span.startsEarlier) "00:00" else f.hhmm(event.start!!)
     val end = (if (span.continues) stringResource(R.string.cal_next_day) + " " else "") + f.hhmm(event.end ?: event.start!!)
     val time = (if (placed.lanes > 2 && !short) start else "$start–$end") + if (event.tentative) " · " + stringResource(R.string.cal_pending) else ""
+    val displayTitle = if (isHabit) "↻ ${event.title}" else event.title
     val title = TextStyle(
         fontSize = 13.sp, lineHeight = 17.sp, color = ink, fontWeight = if (event.tentative) FontWeight.Medium else FontWeight.SemiBold,
-        textDecoration = if (event.leaving || event.itemDone == true) TextDecoration.LineThrough else null,
+        textDecoration = if (event.leaving || done) TextDecoration.LineThrough else null,
     )
     val background = when {
         event.tentative -> Modifier.background(K.wash(color, 0.05f)).dashed(edge, 7.dp)
@@ -343,17 +358,38 @@ private fun Block(placed: Placed<DayEntry>, height: Dp, day: LocalDate) {
             drawRoundRect(color, Offset(3.dp.toPx(), 3.dp.toPx()), Size(3.dp.toPx(), size.height - 6.dp.toPx()), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
         }
     }
-    Box(Modifier.fillMaxSize().alpha(if (event.leaving) 0.45f else 1f).clip(shape).then(background).clickable { open(app, event, day) }) {
-        if (task) CheckMark(event.itemDone == true, color, 15.dp, Modifier.padding(start = 8.dp, top = if (short) 4.dp else 6.dp))
+    Box(Modifier.fillMaxSize().alpha(if (event.leaving || (isHabit && done)) 0.48f else 1f).clip(shape).then(background).clickable { open(app, event, day) }) {
+        if (task) {
+            val futureHabit = isHabit && event.habitDate!! > f.today.toString()
+            Box(
+                Modifier.align(if (short) Alignment.CenterStart else Alignment.TopStart)
+                    .size(30.dp, minOf(height, 30.dp))
+                    .clickable(enabled = !busy && !futureHabit, role = Role.Checkbox) {
+                        if (isHabit) {
+                            app.act { api ->
+                                api.recordHabit(event.habitId!!, event.habitDate!!, buildJsonObject { put("status", if (done) "open" else "done") })
+                            }
+                        } else if (event.itemId != null) {
+                            app.act { api ->
+                                api.updateItem(event.itemId, ItemPatch(status = Opt.Put(if (done) "open" else "done")))
+                            }
+                        }
+                    }
+                    .alpha(if (futureHabit) 0.4f else 1f),
+                contentAlignment = Alignment.Center,
+            ) {
+                CheckMark(done, color, 15.dp)
+            }
+        }
         val pad = Modifier.padding(start = if (task) 30.dp else 10.dp, end = 6.dp)
         if (short) {
             Row(pad.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-                Text(event.title, style = title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(displayTitle, style = title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Text(time, fontSize = 11.5.sp, lineHeight = 15.sp, color = ink.copy(alpha = 0.8f), maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 6.dp))
             }
         } else {
             Column(pad.padding(top = 4.dp)) {
-                Text(event.title, style = title, maxLines = if (height > 56.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
+                Text(displayTitle, style = title, maxLines = if (height > 56.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
                 Text(time, fontSize = 11.5.sp, lineHeight = 15.sp, color = ink.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -517,11 +553,6 @@ fun EventInfoSheet(event: Event, close: () -> Unit) {
     val f = LocalFmt.current
     val busy by app.busy.collectAsStateWithLifecycle()
     val project = projectOf(event.projectId)
-    if(event.habitId!=null && event.habitDate!=null){
-        val occurrence=usePage("habit-calendar",event.id){api->api.habitOccurrences(event.habitDate,event.habitDate).firstOrNull{it.habitId==event.habitId}}
-        occurrence.data?.let{HabitOccurrenceRows(listOf(it))}
-        return
-    }
     val pending = event.suggestionId != null
     val suggestions = usePage("suggestions", event.suggestionId) { api -> if (pending) api.suggestions() else emptyList() }
     val suggestion = suggestions.data?.firstOrNull { it.id == event.suggestionId }

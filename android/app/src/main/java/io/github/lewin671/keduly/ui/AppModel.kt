@@ -51,7 +51,8 @@ sealed interface Sheet {
     data class Filing(val session: FocusSession) : Sheet
     data class ProjectForm(val project: Project?) : Sheet
     data object FocusPick : Sheet
-    data object NewHabit : Sheet
+    data class HabitRule(val habit: io.github.lewin671.keduly.api.Habit? = null) : Sheet
+    data class HabitOcc(val habitId: String, val date: String, val initial: io.github.lewin671.keduly.api.HabitOccurrence? = null) : Sheet
 }
 
 /** How a write ended. Only a rejected form ([Refused]) is left for the caller to show. */

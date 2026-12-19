@@ -162,13 +162,18 @@ export function ProjectPage({ id }: { id: string }): JSX.Element {
           {detail.data && detail.data.focus_week_minutes > 0 ? t('project.focusWeek', { dur: span(detail.data.focus_week_minutes) }) : ''}
         </p>
       )}
-      <HabitRows occurrences={detail.data?.habits ?? []}/>
       <EventsStrip events={detail.data?.upcoming_events ?? []} label={event => `${dayLabel(event.all_day ? event.start_date! : ymd(wall(event.start!)), day)} ${eventTime(event)}`} />
       {d && !d.context.heading_id && <DraftRow />}
       {empty && !d ? <Blank title={t('project.empty')} tip={t('project.emptyTip')} /> : <Rows items={loose} opts={{ star: true }} />}
       {heads.map(h => <HeadingSection key={h.id} heading={h} items={open.items!.filter(i => i.heading_id === h.id)} />)}
       <MoreButton rest={open.rest} step={OPEN_BATCH} loading={open.loading} onMore={open.more} />
       <NewHeading projectId={id} />
+      {(detail.data?.habits.length ?? 0) > 0 && (
+        <>
+          <div class="sec" style={{ '--c': 'var(--purple)' }}><Icon name="repeat" /><span>{t('habit.heading')}</span><em>{detail.data!.habits.length}</em></div>
+          <HabitRows occurrences={detail.data!.habits} hideProject />
+        </>
+      )}
       {loggedCount > 0 && (
         <button class="logged" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>
           {t(showDone ? 'project.hideDone' : 'project.showDone', { n: loggedCount })}

@@ -70,6 +70,7 @@ fun DeviceAuthorization(server: String, close: () -> Unit) {
     Dialog(onDismissRequest = close) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = K.cell) {
             Column(Modifier.padding(24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Logo(44.dp)
                 Text(stringResource(R.string.auth_authorization_lead), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = K.label)
                 Text(stringResource(R.string.auth_authorization_help), color = K.label2)
                 val current = request

@@ -138,6 +138,7 @@ button.g-row, label.g-row { width: 100%; text-align: left; }
 /* ---------- sign-in ---------- */
 .auth { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--group); }
 .auth-card { width: min(360px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 32px 28px 22px; border-radius: 18px; background: var(--sheet); box-shadow: var(--shadow); }
+.kmark { width: 42px; height: 42px; justify-self: center; margin-bottom: 2px; }
 .auth-card h1 { font-size: 30px; font-weight: 700; letter-spacing: -.6px; text-align: center; }
 .auth-card > p { text-align: center; color: var(--label-2); font-size: 14px; }
 .auth-card > p:first-of-type { margin-bottom: 8px; }

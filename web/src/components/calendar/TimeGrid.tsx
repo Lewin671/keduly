@@ -7,7 +7,7 @@ import { allDayOn, eventSpan, standsAlone } from '../../lib/calendar';
 import { addDays, atMinutes, hhmm, minutesOfDay, mondayIndex, snap, spanOnDay, toUtc, ymd, type HourSpan, wall } from '../../lib/dates';
 import { weekdayShort } from '../../lib/format';
 import { layoutLanes, type Lane } from '../../lib/lanes';
-import { calPop, closeCalPop, justClosed, moveEvent, toggleBlockDone } from '../../state/calendar';
+import { calPop, closeCalPop, justClosed, moveEvent, toggleBlockDone, toggleHabitBlockDone } from '../../state/calendar';
 import { eventKey } from '../../state/events';
 import { serverNow, serverTime, sessionTitle } from '../../state/focus';
 import { navigate } from '../../state/route';
@@ -32,9 +32,9 @@ interface Drag {
   end: Date;
 }
 
-/** Whether a tentative entry stands for an item rather than an event. */
+/** Whether an entry stands for a checkable item or habit rather than an event. */
 function isTask(event: CalEvent): boolean {
-  if (event.item_id) return true;
+  if (event.item_id || event.habit_id) return true;
   const kind = suggestions.value.find(s => s.id === event.suggestion_id)?.kind;
   return kind === 'schedule_item' || kind === 'create_item';
 }
@@ -62,8 +62,9 @@ function Block({ event, span, lane, hour, week, day, onGrab, dragged }: BlockPro
   const len = span.e - span.s;
   const pending = event.status !== 'confirmed';
   const task = isTask(event);
+  const isHabit = Boolean(event.habit_id);
   const movable = canDrag(event);
-  const cls = ['blk', task ? 'task' : 'event', len <= 0.5 ? 'short' : len >= 1 ? 'tall' : ''];
+  const cls = ['blk', task ? 'task' : 'event', isHabit ? 'habit' : '', len <= 0.5 ? 'short' : len >= 1 ? 'tall' : ''];
   if (pending) cls.push(event.status === 'tentative' ? 'tent' : 'leaving');
   if (event.item_done) cls.push('done');
   if (week && lane.of >= 3) cls.push('narrow');
@@ -72,11 +73,13 @@ function Block({ event, span, lane, hour, week, day, onGrab, dragged }: BlockPro
     if (dragged()) return;
     calPop.value = { kind: 'event', event, day };
   };
+  const blockColor = isHabit && !event.project_id ? 'var(--purple)' : colorOf(event.project_id);
+  const habitFuture = isHabit && (event.habit_date ?? '') > today.value;
   return (
     <div
-      class={cls.join(' ')} title={event.title} role="button" tabIndex={0}
+      class={cls.filter(Boolean).join(' ')} title={event.title} role="button" tabIndex={0}
       style={{
-        '--c': colorOf(event.project_id),
+        '--c': blockColor,
         top: `${span.s * hour + 1}px`,
         // Very short events keep a readable minimum height.
         height: `${Math.max(len * hour - 2, 17)}px`,
@@ -87,15 +90,20 @@ function Block({ event, span, lane, hour, week, day, onGrab, dragged }: BlockPro
       onKeyDown={e => { if (e.key === 'Enter' && e.target === e.currentTarget) open(); }}
       onPointerDown={e => { if (movable && !(e.target as Element).closest('.chk')) onGrab(e, event, 'move'); }}
     >
-      {event.item_id && !pending && (
+      {(event.item_id || isHabit) && !pending && (
         <button
           class={`chk ${event.item_done ? 'on' : ''}`} role="checkbox" aria-checked={!!event.item_done}
+          disabled={habitFuture}
           aria-label={t('item.complete', { title: event.title })}
-          onClick={e => { e.stopPropagation(); void toggleBlockDone(event); }}
+          onClick={e => {
+            e.stopPropagation();
+            if (isHabit) void toggleHabitBlockDone(event);
+            else void toggleBlockDone(event);
+          }}
         />
       )}
       <span class="bx">
-        <span class="bt">{event.title}</span>
+        <span class="bt">{isHabit ? `↻ ${event.title}` : event.title}</span>
         <span class="bm">{timeRange(event.start!, event.end!)}{pending ? t('cal.pendingMark') : ''}</span>
       </span>
       {movable && <span class="rz" onPointerDown={e => { e.stopPropagation(); onGrab(e, event, 'resize'); }} />}

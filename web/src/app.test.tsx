@@ -558,7 +558,7 @@ describe('items', () => {
     await open('#/items/today');
     expect(document.body.dataset.mode).toBe('tasks');
     expect(document.querySelector('.summary')!.textContent).toBe('18:00 前还有 3.5 小时空闲，2 件事项未安排（30 分钟）');
-    expect([...document.querySelectorAll('.sec')].map(s => s.textContent)).toEqual(['逾期1', '今天3', '今晚']);
+    expect([...document.querySelectorAll('.sec')].map(s => s.textContent)).toEqual(['逾期1', '事项3', '今晚1']);
     // Important items lead the day.
     expect([...document.querySelectorAll('.todo .tt')].map(e => e.textContent)).toEqual(['提交个税专项附加扣除', '!实现 CalDAV 同步', '回复 PR 评论', '写周报', '预约体检']);
     expect(text()).toContain('逾期 4 天');
@@ -695,7 +695,7 @@ describe('items', () => {
     table['GET /items'] = { items: [finished, { ...finished, id: 'i8', title: '写周报', completed_at: at('18:00', '2026-09-30') }], next_cursor: null, total: 2 };
     await open('#/items/done');
     expect(callsTo('GET', '/items')[0]!.query.get('status')).toBe('done');
-    expect(document.querySelector('.summary')!.textContent).toBe('共 2 件，按完成时间从近到远');
+    expect(document.querySelector('.summary')!.textContent).toBe('共 2 件');
     expect([...document.querySelectorAll('.sec')].map(s => s.textContent)).toEqual(['本月1', '9月1']);
     expect(document.querySelector('.end')!.textContent).toBe('已经到最早的一件了');
   });
@@ -1197,27 +1197,64 @@ describe('time zone', () => {
 });
 
 describe('habit integration', () => {
-  const habit = { id: 'habit1', title: 'Daily walk', notes: '', project_id: null, weekdays: [1,2,3,4,5,6,7], time: '18:40', duration_minutes: 20, day_offset: 0, reminder_minutes: null, paused: false, timezone: 'America/New_York', effective_date: DAY, version: 1 };
+  const habit = { id: 'habit1', title: 'Daily walk', notes: '', project_id: null, weekdays: [1, 2, 3, 4, 5, 6, 7], time: '18:40', duration_minutes: 30, day_offset: 0, reminder_minutes: null, paused: false, timezone: 'America/New_York', effective_date: DAY, version: 1 };
   it('queries history by plan date and disables future completion', async () => {
     table['GET /habits'] = { habits: [habit] };
-    table['GET /habit-occurrences'] = { occurrences: [{ habit_id: habit.id, date: DAY, plan_date: '2026-10-14', title: habit.title, notes: '', project_id: null, timezone: habit.timezone, time: habit.time, day_offset: 0, duration_minutes: 20, scheduled_at: at('18:40','2026-10-14'), end_at: at('19:00','2026-10-14'), remind_at: null, status: 'future', completed_at: null, skip_reason: '', actor: {kind:'user',name:'Me'} }] };
+    table['GET /habit-occurrences'] = { occurrences: [{ habit_id: habit.id, date: DAY, plan_date: DAY, title: habit.title, notes: '', project_id: null, timezone: habit.timezone, time: habit.time, day_offset: 0, duration_minutes: 30, scheduled_at: at('18:40', DAY), end_at: at('19:10', DAY), remind_at: null, status: 'future', completed_at: null, skip_reason: '', actor: { kind: 'user', name: 'Me' } }] };
     await open('#/items/habits');
-    expect(callsTo('GET','/habit-occurrences').at(-1)?.query.get('basis')).toBe('plan');
-    expect(document.querySelector<HTMLButtonElement>('.habit-check')?.disabled).toBe(true);
-    expect(text()).toContain('已完成 0/0');
+    expect(callsTo('GET', '/habit-occurrences').at(-1)?.query.get('basis')).toBe('plan');
+    expect(document.querySelector<HTMLButtonElement>('.hdot')?.disabled).toBe(true);
+    expect(text()).toContain('近 7 天完成 0/0');
   });
   it('the global add button opens a fresh form while an existing rule is being edited', async () => {
-    table['GET /habits'] = {habits:[habit]};
-    table['GET /habit-occurrences'] = {occurrences:[]};
-    table['POST /habits'] = {habit:{...habit,id:'habit2',title:'New habit'}};
+    table['GET /habits'] = { habits: [habit] };
+    table['GET /habit-occurrences'] = { occurrences: [] };
+    table['POST /habits'] = { habit: { ...habit, id: 'habit2', title: 'New habit' } };
     await open('#/items/habits');
-    find('.habit-title','Daily walk').click();await settle();
-    expect(document.querySelector<HTMLInputElement>('form.habit-detail input')?.value).toBe('Daily walk');
-    find('.fab','新建习惯').click();await settle();
-    const name=document.querySelector<HTMLInputElement>('form.habit-detail input')!;
-    expect(name.value).toBe('');await type(name,'New habit');
-    document.querySelector<HTMLFormElement>('form.habit-detail')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await settle();
-    expect(callsTo('POST','/habits').at(-1)?.body).toMatchObject({title:'New habit'});
-    expect(callsTo('PATCH','/habits/habit1')).toHaveLength(0);
+    find('.hinfo', 'Daily walk').click();
+    await settle();
+    expect(document.querySelector<HTMLInputElement>('form.hcard input.htitle')?.value).toBe('Daily walk');
+    find('.fab', '新建习惯').click();
+    await settle();
+    const name = document.querySelector<HTMLInputElement>('form.hcard input.htitle')!;
+    expect(name.value).toBe('');
+    await type(name, 'New habit');
+    document.querySelector<HTMLFormElement>('form.hcard')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle();
+    expect(callsTo('POST', '/habits').at(-1)?.body).toMatchObject({ title: 'New habit' });
+    expect(callsTo('PATCH', '/habits/habit1')).toHaveLength(0);
+  });
+  it('supports sidebar search across open and done items', async () => {
+    table['GET /items'] = { items: [finished], next_cursor: null, total: 1 };
+    await open('#/items/matrix');
+    const input = document.getElementById('search-input') as HTMLInputElement;
+    await type(input, '写');
+    await new Promise(r => setTimeout(r, 220));
+    await settle();
+    const req = callsTo('GET', '/items').at(-1);
+    expect(req?.query.get('status')).toBe('any');
+    expect(req?.query.get('q')).toBe('写');
+    expect(text()).toContain('找到 1 件');
+  });
+  it('renders calendar habit block with checkbox and HabitPop', async () => {
+    const habitEv = {
+      id: 'habit:habit1:2026-10-13', habit_id: 'habit1', habit_date: DAY, project_id: null, item_id: null,
+      title: 'Daily walk', notes: '', location: '', all_day: false, start: at('18:40', DAY), end: at('19:10', DAY),
+      start_date: null, end_date: null, rrule: null, recurring: false, instance: null,
+      status: 'confirmed', suggestion_id: null, item_done: false, readonly: true,
+      created_by: { kind: 'system', name: '' }, updated_at: at('08:00', DAY),
+    };
+    table['GET /events'] = { events: [habitEv] };
+    table['GET /habit-occurrences'] = { occurrences: [{ habit_id: 'habit1', date: DAY, plan_date: DAY, title: 'Daily walk', notes: '', project_id: null, timezone: 'Asia/Shanghai', time: '18:40', day_offset: 0, duration_minutes: 30, scheduled_at: at('18:40', DAY), end_at: at('19:10', DAY), remind_at: null, status: 'open', completed_at: null, skip_reason: '', actor: { kind: 'user', name: 'Me' } }] };
+    table['PATCH /habits/habit1/occurrences/2026-10-13'] = { occurrence: { habit_id: 'habit1', date: DAY, plan_date: DAY, title: 'Daily walk', notes: '', project_id: null, timezone: 'Asia/Shanghai', time: '18:40', day_offset: 0, duration_minutes: 30, scheduled_at: at('18:40', DAY), end_at: at('19:10', DAY), remind_at: null, status: 'done', completed_at: at('18:50', DAY), skip_reason: '', actor: { kind: 'user', name: 'Me' } } };
+    await open(`#/cal/day/${DAY}`);
+    const blk = document.querySelector<HTMLElement>('.blk.habit')!;
+    expect(blk.textContent).toContain('↻ Daily walk');
+    blk.querySelector<HTMLButtonElement>('.chk')!.click();
+    await settle();
+    expect(callsTo('PATCH', '/habits/habit1/occurrences/2026-10-13').at(-1)?.body).toMatchObject({ status: 'done' });
+    blk.click();
+    await settle();
+    expect(document.querySelector('.pop')?.textContent).toContain('修改习惯规则');
   });
 });

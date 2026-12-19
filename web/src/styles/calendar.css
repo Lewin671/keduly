@@ -1,6 +1,7 @@
 /* ---------- calendar ---------- */
-.main { min-width: 0; padding: 16px 32px 48px 26px; }
-.bar { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 18px; }
+.main { min-width: 0; padding: 14px 32px 48px 26px; }
+.bar { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-bottom: 16px; }
+body:not([data-mode="cal"]) .bar { min-height: 36px; margin-bottom: 6px; }
 .bar h1 { font: 400 28px/1.15 -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif; letter-spacing: -.5px; color: var(--label-2); white-space: nowrap; }
 .bar h1 b { font-weight: 700; color: var(--label); margin-right: 4px; }
 .tools { margin-left: auto; display: flex; align-items: center; gap: 10px; position: relative; }

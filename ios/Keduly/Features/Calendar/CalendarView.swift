@@ -212,7 +212,9 @@ struct AgendaRow: View {
 
     var body: some View {
         let project = model.project(event.projectId)
-        let color = Palette.project(project?.color)
+        let isHabit = event.habitId != nil
+        let done = event.itemDone == true
+        let color = isHabit && project == nil ? Palette.purple : Palette.project(project?.color)
         Button { router.open(event) } label: {
             HStack(alignment: .top, spacing: 11) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -234,7 +236,11 @@ struct AgendaRow: View {
                 .frame(width: 4)
                 .padding(.vertical, 7)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(event.title).font(.app(17)).foregroundStyle(Palette.label).lineLimit(1).strikethrough(event.status == .leaving)
+                    Text(isHabit ? "↻ \(event.title)" : event.title)
+                        .font(.app(17))
+                        .foregroundStyle(done ? Palette.label2 : Palette.label)
+                        .lineLimit(1)
+                        .strikethrough(event.status == .leaving || done)
                     Text(detail(project)).font(.app(13)).foregroundStyle(Palette.label2).lineLimit(1)
                 }
                 .padding(.top, 6)
@@ -252,6 +258,9 @@ struct AgendaRow: View {
 
     private func detail(_ project: Project?) -> String {
         var parts = [project?.name ?? L("project.none")]
+        if event.habitId != nil {
+            parts.append(event.itemDone == true ? L("habit.done") : L("habit.heading"))
+        }
         if event.allDay, let first = event.startDate, let last = event.endDate, first != last {
             parts.append("\(L("date.md", first.month, first.day))–\(first.month == last.month ? L("date.d", last.day) : L("date.md", last.month, last.day))")
         }
