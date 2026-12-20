@@ -248,6 +248,7 @@ On Android both scans use the in-app camera scanner; iOS does not have them yet.
 |---|---|
 | An approval code scanned on the sign-in screen | It says the code belongs on a signed-in device and where to find the sign-in code |
 | Anything else scanned on the sign-in screen | "这不是 Keduly 的登录二维码" |
+| Camera access refused | The app asks for the camera itself before scanning; a refusal says where to allow it in the system settings |
 | The sign-in code is expired or used | "二维码已失效" and "请在已登录的设备上重新生成后再扫" |
 | The pasted text holds no approval link | "这不是授权链接" under the field |
 | The link is for another server | "这个链接来自另一台服务器（host）", nothing is sent |

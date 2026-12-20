@@ -71,7 +71,7 @@ fun SignIn() {
     // The scanned code names its server, so the address need not be typed first.
     var offered by remember { mutableStateOf<SignInLink.Code?>(null) }
     offered?.let { link -> CodeSignIn(link) { offered = null } }
-    val scan = rememberQrScanner(stringResource(R.string.signin_scan_prompt)) { text ->
+    val scan = rememberQrScanner(stringResource(R.string.signin_scan_prompt), onDenied = { error = app.text(R.string.scan_camera_denied) }) { text ->
         when (val link = parseSignInLink(text)) {
             // The address field is left alone: it takes the scanned server only once signed in.
             is SignInLink.Code -> { error = null; offered = link }
@@ -134,7 +134,7 @@ fun SignIn() {
             }, enabled = !busy) {
                 Text(stringResource(R.string.auth_authorize), color = K.tint, fontSize = 15.sp)
             }
-            TextButton(onClick = scan, enabled = !busy, modifier = Modifier.testTag("signin-scan")) {
+            TextButton(onClick = { error = null; scan() }, enabled = !busy, modifier = Modifier.testTag("signin-scan")) {
                 Text(stringResource(R.string.signin_scan), color = K.tint, fontSize = 15.sp)
             }
         }

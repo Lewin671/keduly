@@ -318,6 +318,12 @@
     <string name="signin_scan_prompt">扫描已登录设备上「在其他设备登录」的二维码</string>
     <string name="signin_scan_approval">这是授权二维码，要用已登录的设备来扫。请在网页版的设置里点「在其他设备登录…」，再扫那里的二维码。</string>
     <string name="signin_scan_not_code">这不是 Keduly 的登录二维码</string>
+    <string name="scan_camera_denied">扫码需要使用相机。请在系统设置的「应用 → Keduly → 权限」里允许相机，再点一次扫码。</string>
+    <!-- The scanner library's own words, for the rare camera failure it reports itself. -->
+    <string name="zxing_app_name">扫码</string>
+    <string name="zxing_button_ok">好</string>
+    <string name="zxing_msg_camera_framework_bug">无法打开相机。请确认已允许 Keduly 使用相机，并且没有别的应用正在用它，然后再试一次。</string>
+    <string name="zxing_msg_default_status">把二维码放进取景框里</string>
     <string name="signin_title">登录这台设备？</string>
     <string name="signin_lead">将在 %1$s 上登录 %2$s 的账号 %3$s。如果二维码不是你自己的设备上显示的，请取消。</string>
     <string name="signin_checking">正在向 %1$s 确认账号…</string>

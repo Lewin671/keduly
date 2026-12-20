@@ -1,7 +1,11 @@
 // QR codes both ways: the camera scanner, and drawing a code for another device to scan.
 package io.github.lewin671.keduly.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -14,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,21 +30,27 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 
 /**
- * Returns a function that opens the camera scanner; [onText] gets what a QR code held. Cancelling,
- * or refusing the camera, calls nothing: the screen that asked stays as it was.
+ * Returns a function that opens the camera scanner; [onText] gets what a QR code held. The camera
+ * permission is asked here first, so a refusal reaches [onDenied] in the app's own words instead of
+ * the scanner's message about a broken camera. Cancelling the scanner calls nothing.
  */
 @Composable
-fun rememberQrScanner(prompt: String, onText: (String) -> Unit): () -> Unit {
-    val latest = rememberUpdatedState(onText)
-    val launcher = rememberLauncherForActivityResult(ScanContract()) { result -> result.contents?.let { latest.value(it) } }
+fun rememberQrScanner(prompt: String, onDenied: () -> Unit, onText: (String) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val latestText = rememberUpdatedState(onText)
+    val latestDenied = rememberUpdatedState(onDenied)
+    val options = ScanOptions()
+        .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+        .setPrompt(prompt)
+        .setBeepEnabled(false)
+        .setOrientationLocked(false)
+    val scanner = rememberLauncherForActivityResult(ScanContract()) { result -> result.contents?.let { latestText.value(it) } }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) scanner.launch(options) else latestDenied.value()
+    }
     return {
-        launcher.launch(
-            ScanOptions()
-                .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                .setPrompt(prompt)
-                .setBeepEnabled(false)
-                .setOrientationLocked(false),
-        )
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) scanner.launch(options)
+        else permission.launch(Manifest.permission.CAMERA)
     }
 }
 

@@ -72,7 +72,7 @@ fun ApproveScreen() {
         }
     }
 
-    val scan = rememberQrScanner(stringResource(R.string.approve_scan_prompt), ::read)
+    val scan = rememberQrScanner(stringResource(R.string.approve_scan_prompt), onDenied = { error = app.text(R.string.scan_camera_denied) }, onText = ::read)
 
     Screen(stringResource(R.string.approve_title), grouped = true) {
         Scroll {
@@ -90,7 +90,7 @@ fun ApproveScreen() {
                         },
                     )
                     FormError(error)
-                    PillButton(stringResource(R.string.approve_scan), Modifier.fillMaxWidth().padding(top = 16.dp).testTag("approve-scan"), primary = true, enabled = s == Approval.Paste, onClick = scan)
+                    PillButton(stringResource(R.string.approve_scan), Modifier.fillMaxWidth().padding(top = 16.dp).testTag("approve-scan"), primary = true, enabled = s == Approval.Paste, onClick = { error = null; scan() })
                     if (s == Approval.Loading) CircularProgressIndicator(Modifier.padding(top = 24.dp).align(Alignment.CenterHorizontally), color = K.tint)
                 }
                 is Approval.Asking -> Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
