@@ -319,7 +319,7 @@
     <string name="signin_scan_approval">这是授权二维码，要用已登录的设备来扫。请在网页版的设置里点「在其他设备登录…」，再扫那里的二维码。</string>
     <string name="signin_scan_not_code">这不是 Keduly 的登录二维码</string>
     <string name="signin_title">登录这台设备？</string>
-    <string name="signin_lead">将登录 %1$s 的账号 %2$s</string>
+    <string name="signin_lead">将在 %1$s 上登录 %2$s 的账号 %3$s。如果二维码不是你自己的设备上显示的，请取消。</string>
     <string name="signin_checking">正在向 %1$s 确认账号…</string>
     <string name="signin_gone">二维码已失效</string>
     <string name="signin_gone_lead">它已经过期或被用过。请在已登录的设备上重新生成后再扫。</string>

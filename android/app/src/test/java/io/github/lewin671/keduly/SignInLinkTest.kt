@@ -10,6 +10,7 @@ class SignInLinkTest {
         assertEquals(SignInLink.Code("https://keduly.example.com", "Ab3_x-9"), parseSignInLink("https://keduly.example.com/#signin=Ab3_x-9"))
         assertEquals(SignInLink.Code("http://192.0.2.1:8080", "abc"), parseSignInLink(" http://192.0.2.1:8080#signin=abc\n"))
         assertEquals(SignInLink.Code("https://keduly.example.com", "abc"), parseSignInLink("https://Keduly.Example.com/#signin=abc"))
+        assertEquals(SignInLink.Code("https://keduly.example.com", "abc"), parseSignInLink("https://keduly.example.com:443/#signin=abc"))
     }
 
     @Test fun tellsAnApprovalLinkApart() {

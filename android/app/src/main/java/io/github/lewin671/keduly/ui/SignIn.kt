@@ -73,7 +73,8 @@ fun SignIn() {
     offered?.let { link -> CodeSignIn(link) { offered = null } }
     val scan = rememberQrScanner(stringResource(R.string.signin_scan_prompt)) { text ->
         when (val link = parseSignInLink(text)) {
-            is SignInLink.Code -> { server = link.server; error = null; offered = link }
+            // The address field is left alone: it takes the scanned server only once signed in.
+            is SignInLink.Code -> { error = null; offered = link }
             SignInLink.Approval -> error = app.text(R.string.signin_scan_approval)
             SignInLink.NotALink -> error = app.text(R.string.signin_scan_not_code)
         }

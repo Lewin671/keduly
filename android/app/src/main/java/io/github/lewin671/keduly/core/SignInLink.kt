@@ -1,5 +1,6 @@
 package io.github.lewin671.keduly.core
 
+import io.github.lewin671.keduly.api.normalizeServer
 import java.net.URI
 
 /** What a scanned QR code holds, as far as signing this phone in goes. */
@@ -25,5 +26,6 @@ fun parseSignInLink(text: String): SignInLink {
     val match = CODE.matchEntire(trimmed) ?: return SignInLink.NotALink
     val origin = runCatching { URI(match.groupValues[1]) }.getOrNull() ?: return SignInLink.NotALink
     if (origin.host.isNullOrEmpty() || origin.userInfo != null) return SignInLink.NotALink
-    return SignInLink.Code(match.groupValues[1].lowercase(), match.groupValues[2])
+    val server = normalizeServer(match.groupValues[1]) ?: return SignInLink.NotALink
+    return SignInLink.Code(server, match.groupValues[2])
 }

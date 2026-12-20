@@ -19,16 +19,21 @@ import io.github.lewin671.keduly.api.ApiException
 import io.github.lewin671.keduly.api.CodeAccount
 import io.github.lewin671.keduly.core.SignInLink
 import kotlinx.coroutines.CancellationException
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
 @Composable
 fun CodeSignIn(link: SignInLink.Code, close: () -> Unit) {
     val app = LocalApp.current
-    val scope = rememberCoroutineScope()
+    val host = link.server.substringAfter("://")
     var account by remember { mutableStateOf<CodeAccount?>(null) }
     var gone by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    // The scanned server is only borrowed for the check: leaving without signing in puts back the
+    // one the sign-in screen had, so a code from someone else cannot keep this phone pointed at theirs.
+    val previous = remember { app.store.server }
+    val dismiss = { if (!busy) { app.store.server = previous; close() } }
 
     LaunchedEffect(link) {
         try {
@@ -42,7 +47,7 @@ fun CodeSignIn(link: SignInLink.Code, close: () -> Unit) {
         }
     }
 
-    Dialog(onDismissRequest = { if (!busy) close() }) {
+    Dialog(onDismissRequest = dismiss) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = K.cell) {
             Column(Modifier.padding(24.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Logo(44.dp)
@@ -50,13 +55,18 @@ fun CodeSignIn(link: SignInLink.Code, close: () -> Unit) {
                 if (gone) {
                     Text(stringResource(R.string.signin_gone), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = K.label)
                     Text(stringResource(R.string.signin_gone_lead), fontSize = 15.sp, lineHeight = 21.sp, color = K.label2, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 12.dp))
-                    PillButton(stringResource(R.string.ok), Modifier.fillMaxWidth(), primary = true, onClick = close)
+                    PillButton(stringResource(R.string.ok), Modifier.fillMaxWidth(), primary = true, onClick = dismiss)
                     return@Column
                 }
                 Text(stringResource(R.string.signin_title), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = K.label)
                 val found = account
+                // The server is named in every state: the code chose it, not the person.
                 Text(
-                    if (found != null) stringResource(R.string.signin_lead, found.name, found.email) else stringResource(R.string.signin_checking, link.server.substringAfter("://")),
+                    when {
+                        found != null -> stringResource(R.string.signin_lead, host, found.name, found.email)
+                        error != null -> host
+                        else -> stringResource(R.string.signin_checking, host)
+                    },
                     fontSize = 15.sp, lineHeight = 21.sp, color = K.label2, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 12.dp).testTag("signin-lead"),
                 )
                 if (found == null && error == null) CircularProgressIndicator(Modifier.padding(bottom = 12.dp), color = K.tint)
@@ -64,7 +74,9 @@ fun CodeSignIn(link: SignInLink.Code, close: () -> Unit) {
                 PillButton(stringResource(R.string.auth_login), Modifier.fillMaxWidth().padding(top = 8.dp).testTag("signin-confirm"), primary = true, enabled = found != null && !busy) {
                     busy = true
                     error = null
-                    scope.launch {
+                    // The code works once: the redeem outlives this dialog (a rotation, say), so a
+                    // session the server already handed out is never dropped on the way.
+                    app.viewModelScope.launch {
                         try {
                             app.api.redeemLoginCode(link.code)
                             app.finishDeviceSignIn()
@@ -76,7 +88,7 @@ fun CodeSignIn(link: SignInLink.Code, close: () -> Unit) {
                         }
                     }
                 }
-                TextButton(enabled = !busy, onClick = close, modifier = Modifier.padding(top = 4.dp)) {
+                TextButton(enabled = !busy, onClick = dismiss, modifier = Modifier.padding(top = 4.dp)) {
                     Text(stringResource(R.string.auth_authorization_cancel), color = K.tint, fontSize = 15.sp)
                 }
             }

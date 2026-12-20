@@ -239,7 +239,9 @@ the request id is all that is taken from it.
 A phone that is not signed in can be let in both ways too. "授权登录" on the sign-in screen shows
 the request's QR code above its 4 digits, besides the link to open or share. "扫码登录" opens the
 camera on the code of 设置 → "在其他设备登录…" in the web app: the server comes from the code, so
-the address need not be typed, and the phone shows whose account it is and signs in only on "登录".
+the address need not be typed. The phone names that server with the account and signs in only on
+"登录"; cancelling leaves the address the sign-in screen had, so a code from someone else cannot
+keep the phone pointed at their server.
 On Android both scans use the in-app camera scanner; iOS does not have them yet.
 
 | Case on the phone | Handling |

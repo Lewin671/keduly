@@ -4,7 +4,6 @@ package io.github.lewin671.keduly.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -44,13 +43,13 @@ fun rememberQrScanner(prompt: String, onText: (String) -> Unit): () -> Unit {
     }
 }
 
-/** A QR code of [text]: always dark on white with a quiet zone, in both themes, so any camera reads it. */
+/** A QR code of [text]: always dark on white with the standard 4-module quiet zone, in both themes, so any camera reads it. */
 @Composable
-fun QrCode(text: String, modifier: Modifier = Modifier, size: Dp = 200.dp) {
+fun QrCode(text: String, modifier: Modifier = Modifier, size: Dp = 220.dp) {
     val matrix = remember(text) {
-        QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 0, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M))
+        QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 4, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M))
     }
-    Canvas(modifier.clip(RoundedCornerShape(12.dp)).background(Color.White).padding(14.dp).size(size).testTag("qr-code")) {
+    Canvas(modifier.clip(RoundedCornerShape(12.dp)).background(Color.White).size(size).testTag("qr-code")) {
         val cell = this.size.width / matrix.width
         for (y in 0 until matrix.height) for (x in 0 until matrix.width) {
             // Cells overlap by a hair so no seams show between them.
