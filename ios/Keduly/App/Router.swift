@@ -7,7 +7,7 @@ enum AppTab: Hashable {
 
 /// A pushed page. The first page of each tab is not a route.
 enum Route: Hashable {
-    case matrix, today, upcoming, all, inbox, done, habits
+    case matrix, today, upcoming, inbox, done, habits
     case project(String)
     case stats
     case activity
@@ -82,6 +82,13 @@ final class Router {
     /// The day the calendar shows; nil follows today.
     var calendarDay: Day?
     var focusPick: FocusPick = .automatic
+
+    var canAdd: Bool {
+        switch (tab == .items ? itemsPath : calendarPath).last {
+        case .activity, .settings, .approve: return false
+        default: return tab != .focus
+        }
+    }
 
     /// Tapping the current tab returns to its first page.
     func select(_ tab: AppTab) {

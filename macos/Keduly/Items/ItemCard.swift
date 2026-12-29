@@ -153,13 +153,16 @@ struct ItemCard: View {
                 EstimateChip(minutes: item.estimateMinutes, spent: item.focus.minutes) { minutes in Task { await update(ItemPatch(estimateMinutes: Patch(minutes))) } }
                 ProjectChip(projectId: item.projectId) { id in Task { await update(ItemPatch(projectId: Patch(id), headingId: .clear)) } }
                 ImportantChip(on: item.important) { Task { await update(ItemPatch(important: .set(!item.important))) } }
-                if !item.isDone {
-                    let running = model.focus?.session?.itemId == item.id && model.focus?.state != .idle
-                    Button { Task { await model.startFocus(on: item, nav); close?() } } label: {
-                        ChipLabel(symbol: "play.fill", text: running ? L("focus.back") : L("focus.start"), color: Palette.tint, set: true)
-                    }
-                    .buttonStyle(.plain)
+            }
+            // What the item is stands on the left, what can be done with it on the right.
+            Spacer(minLength: 0)
+            if !item.isDone {
+                let running = model.focus?.session?.itemId == item.id && model.focus?.state != .idle
+                Button { Task { await model.startFocus(on: item, nav); close?() } } label: {
+                    Text(running ? L("focus.back") : L("focus.start")).font(.app(12, .medium)).foregroundStyle(Palette.tint)
+                        .lineLimit(1).fixedSize().frame(height: 24).contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
             Button {
                 nav.deleting = [item]
@@ -175,11 +178,14 @@ struct ChipLabel: View {
     let text: String
     var color: Color = Palette.label
     var set = false
+    /// For an icon that alone carries a colour, as the orange "!" does.
+    var symbolColor: Color?
     @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: symbol).font(.app(10.5, .medium))
+                .foregroundStyle(set ? symbolColor ?? color : Palette.label2)
             Text(text).lineLimit(1).frame(maxWidth: 220).fixedSize()
         }
         .font(.app(12)).foregroundStyle(set ? color : Palette.label2)
@@ -201,16 +207,15 @@ private struct WhenChip: View {
     @State private var open = false
 
     var body: some View {
-        Button { open = true } label: { ChipLabel(symbol: "calendar", text: text ?? L("when.title"), set: text != nil) }
+        Button { open = true } label: { ChipLabel(symbol: "calendar", text: text ?? L("when.none"), set: text != nil) }
             .buttonStyle(.plain)
             .popover(isPresented: $open, arrowEdge: .bottom) { WhenPopover(item: item).accountEnvironment(model) }
     }
 
     private var text: String? {
-        if let suggestion = item.suggestion { return L("item.pending", Format.whenLabel(suggestion.start, zone: model.zone, today: model.today)) }
         if let block = item.block { return Format.rangeLabel(start: block.start, end: block.end, zone: model.zone, today: model.today) }
         guard let planned = item.plannedDate else { return nil }
-        return item.evening && planned == model.today ? L("when.tonight") : Format.dayLabel(planned, today: model.today)
+        return item.evening && planned == model.today ? L("when.tonight") : Format.dayLabel(max(planned, model.today), today: model.today)
     }
 }
 
@@ -223,14 +228,19 @@ struct WhenPopover: View {
     @State private var minutes: Int
     @State private var duration: Int
     @State private var slots: [FreeSlot] = []
+    /// Until a time is chosen, the first free slot of the day is proposed.
+    @State private var timeChosen: Bool
 
     init(item: Item) {
         self.item = item
         let model = Services.shared.model
-        if let block = item.block {
-            _day = State(initialValue: model.zone.day(of: block.start))
-            _minutes = State(initialValue: model.zone.minutes(of: block.start))
-            _duration = State(initialValue: max(5, Int(block.end.timeIntervalSince(block.start) / 60)))
+        // A time on a day that has passed is no use any more: the item is planned anew.
+        let slot = item.slot.flatMap { model.zone.day(of: $0.0) >= model.today ? $0 : nil }
+        _timeChosen = State(initialValue: slot != nil)
+        if let (start, end) = slot {
+            _day = State(initialValue: model.zone.day(of: start))
+            _minutes = State(initialValue: model.zone.minutes(of: start))
+            _duration = State(initialValue: max(5, Int(end.timeIntervalSince(start) / 60)))
         } else {
             _day = State(initialValue: max(item.plannedDate ?? model.today, model.today))
             // The next half hour, for a block that starts today.
@@ -249,7 +259,10 @@ struct WhenPopover: View {
             DatePicker("", selection: Binding(get: { model.zone.date(on: day, minutes: 720) }, set: { day = model.zone.day(of: $0) }), displayedComponents: .date)
                 .datePickerStyle(.graphical).labelsHidden().frame(maxWidth: .infinity)
             HStack {
-                DatePicker("", selection: Binding(get: { model.zone.date(on: day, minutes: minutes) }, set: { minutes = model.zone.minutes(of: $0) }), displayedComponents: .hourAndMinute)
+                DatePicker("", selection: Binding(get: { model.zone.date(on: day, minutes: minutes) }, set: {
+                    let chosen = model.zone.minutes(of: $0)
+                    if chosen != minutes { (minutes, timeChosen) = (chosen, true) }
+                }), displayedComponents: .hourAndMinute)
                     .labelsHidden()
                 Picker("", selection: $duration) {
                     ForEach(Set(Estimates.presets + [duration]).sorted(), id: \.self) { Text(Format.dur($0)).tag($0) }
@@ -260,7 +273,7 @@ struct WhenPopover: View {
                 Text(L("when.free")).font(.app(11)).foregroundStyle(Palette.label2)
                 FlowLayout(spacing: 5) {
                     ForEach(slots.prefix(4), id: \.self) { slot in
-                        Button { minutes = model.zone.minutes(of: slot.start) } label: {
+                        Button { (minutes, timeChosen) = (model.zone.minutes(of: slot.start), true) } label: {
                             ChipLabel(symbol: "clock", text: "\(model.zone.hhmm(slot.start))–\(model.zone.hhmm(slot.end))")
                         }
                         .buttonStyle(.plain)
@@ -279,7 +292,10 @@ struct WhenPopover: View {
         }
         .padding(14)
         .frame(width: 290)
-        .task(id: "\(day)\(duration)") { slots = (try? await model.api.freeSlots(on: day, minutes: duration)) ?? [] }
+        .task(id: "\(day)\(duration)") {
+            slots = (try? await model.api.freeSlots(on: day, minutes: duration)) ?? []
+            if !timeChosen, !Task.isCancelled, let first = slots.first { minutes = model.zone.minutes(of: first.start) }
+        }
     }
 
     private func quick(_ title: String, _ day: Day, evening: Bool = false) -> some View {
@@ -402,7 +418,7 @@ struct ProjectChip: View {
         let project = model.project(projectId)
         Menu { ProjectChoices(selected: projectId, pick: pick) } label: {
             ChipLabel(symbol: project == nil ? "tray" : "circle.fill", text: project?.name ?? L("nav.inbox"),
-                      color: project.map { Palette.project($0.color) } ?? Palette.label2, set: project != nil)
+                      set: project != nil, symbolColor: project.map { Palette.project($0.color) })
         }
         .chipMenu()
     }
@@ -413,7 +429,7 @@ struct ImportantChip: View {
     let toggle: () -> Void
 
     var body: some View {
-        Button(action: toggle) { ChipLabel(symbol: "exclamationmark", text: L("item.important"), color: Palette.orange, set: on) }
+        Button(action: toggle) { ChipLabel(symbol: "exclamationmark", text: L("item.important"), set: on, symbolColor: Palette.orange) }
             .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -435,7 +451,7 @@ struct SuggestionCard: View {
             HStack {
                 AsyncButton(L("suggest.reject")) { if case .success = await model.write({ try await $0.rejectSuggestion(id) }) { onDecided() } }
                 AsyncButton(L("suggest.accept")) { if case .success = await model.write({ try await $0.acceptSuggestion(id) }) { onDecided() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).tint(Palette.tintFill)
             }
             .controlSize(.small).padding(.top, 5)
         }

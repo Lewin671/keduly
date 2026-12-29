@@ -56,7 +56,6 @@ func (s *Server) routes() {
 
 	s.handle("GET /today", member, s.today)
 	s.handle("GET /upcoming", member, s.upcoming)
-	s.handle("GET /overview", member, s.overview)
 	s.handle("GET /matrix", member, s.matrix)
 
 	s.handle("GET /events", member, s.listEvents)
@@ -389,14 +388,6 @@ func (s *Server) upcoming(c *call) error {
 		return err
 	}
 	return c.ok(obj{"days": days})
-}
-
-func (s *Server) overview(c *call) error {
-	projects, err := s.read(c).Overview()
-	if err != nil {
-		return err
-	}
-	return c.ok(obj{"projects": projects})
 }
 
 func (s *Server) matrix(c *call) error {

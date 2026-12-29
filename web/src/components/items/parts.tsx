@@ -3,10 +3,11 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { CalEvent, Item, Project } from '../../api/types';
 import { t } from '../../i18n';
-import { hhmm, wall } from '../../lib/dates';
+import { hhmm, wall, ymd } from '../../lib/dates';
 import { keepInPlace } from '../../lib/sticky';
 import { draft, held, isRemoved } from '../../state/items';
-import { activeProjects, areas, colorOf } from '../../state/store';
+import { navigate } from '../../state/route';
+import { activeProjects, areas, colorOf, today } from '../../state/store';
 import { ItemRow, type RowOptions } from './ItemRow';
 
 /** The options of a project picker: projects outside an area first, then area by area. */
@@ -25,10 +26,11 @@ export function ProjectOptions({ also }: { also?: Project | undefined }): JSX.El
   );
 }
 
-export function ListHead({ icon, name, color, children }: { icon: JSX.Element; name: ComponentChildren; color: string; children?: ComponentChildren }): JSX.Element {
+/** The title of a list. Only a project has something to show before its name: its progress. */
+export function ListHead({ lead, name, children }: { lead?: JSX.Element; name: ComponentChildren; children?: ComponentChildren }): JSX.Element {
   return (
-    <div class="lh" style={{ '--c': color }}>
-      {icon}
+    <div class="lh">
+      {lead}
       <h2>{name}</h2>
       {children}
     </div>
@@ -93,24 +95,35 @@ interface EventsProps {
   events: readonly CalEvent[];
   /** Above this many, the list is cut and the rest is left to the calendar. */
   max?: number;
-  label?: (event: CalEvent) => string;
+  label?: (event: CalEvent, day?: string) => string;
+  /** The day the rest opens in the calendar. */
+  day?: string;
 }
 
-export const eventTime = (event: CalEvent) => (event.all_day || !event.start ? t('cal.allDay') : hhmm(wall(event.start)));
+/** When an event is on, as its day's list says it: one that began the day before shows when it ends. */
+export const eventTime = (event: CalEvent, day?: string): string => {
+  if (event.all_day || !event.start) return t('cal.allDay');
+  const start = wall(event.start);
+  if (!day || ymd(start) >= day) return hhmm(start);
+  const end = wall(event.end!);
+  return ymd(end) > day ? t('cal.allDay') : t('cal.until', { time: hhmm(end) });
+};
 
 /** A day's calendar events in small grey type, each with its project's colour bar. */
-export function EventsStrip({ events, max = 6, label = eventTime }: EventsProps): JSX.Element | null {
+export function EventsStrip({ events, max = 6, label = eventTime, day = today.value }: EventsProps): JSX.Element | null {
   if (!events.length) return null;
   const shown = events.length > max ? events.slice(0, max - 1) : events;
   return (
     <div class="evs">
       {shown.map(event => (
         <div class="ev" style={{ '--c': colorOf(event.project_id) }}>
-          <time>{label(event)}</time>
+          <time>{label(event, day)}</time>
           <span title={event.title}>{event.title}</span>
         </div>
       ))}
-      {events.length > shown.length && <div class="ev rest"><span>{t('list.moreEvents', { n: events.length - shown.length })}</span></div>}
+      {events.length > shown.length && (
+        <button class="ev rest" onClick={() => navigate({ mode: 'cal', view: 'day', date: day })}>{t('list.moreEvents', { n: events.length - shown.length })}</button>
+      )}
     </div>
   );
 }

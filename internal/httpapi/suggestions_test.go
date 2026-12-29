@@ -131,12 +131,16 @@ func TestSuggestionOverlaysAndAccept(t *testing.T) {
 		ActivityIDs []string `json:"activity_ids"`
 	}
 	me.Call("POST", "/suggestions/accept-all", nil, http.StatusOK, &all)
-	if all.Accepted != 3 || len(all.ActivityIDs) != 3 {
+	if all.Accepted != 2 || len(all.ActivityIDs) != 2 {
 		t.Fatalf("accept-all %+v", all)
 	}
-	if len(pending(t, me)) != 0 {
-		t.Fatal("suggestions still pending")
+	// The deletion is not swept up; it takes a yes of its own.
+	left := pending(t, me)
+	if len(left) != 1 || left[0].Kind != "delete_event" {
+		t.Fatalf("left after accept-all %+v", left)
 	}
+	me.Call("POST", "/suggestions/"+left[0].ID+"/accept", nil, http.StatusOK, &got)
+	all.ActivityIDs = append(all.ActivityIDs, got.Activity.ID)
 	wantCode(t, me, "GET", "/events/"+oneOnOne.ID, nil, 404, "not_found")
 	var ev struct {
 		Event api.Event `json:"event"`
@@ -156,7 +160,7 @@ func TestSuggestionOverlaysAndAccept(t *testing.T) {
 		}
 	}
 
-	// Undoing everything accept-all did, in one call.
+	// Undoing everything that was accepted, in one call.
 	var undone struct {
 		Activities []api.Activity `json:"activities"`
 	}

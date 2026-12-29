@@ -98,20 +98,19 @@ struct ListsRootView: View {
 
     private var smartLists: some View {
         GroupCard {
-            smart(.matrix, "square.grid.2x2", L("nav.matrix"), Palette.orange, nil)
-            smart(.today, "star.fill", L("nav.today"), Palette.star, model.counts.today)
-            smart(.upcoming, "calendar", L("nav.upcoming"), Palette.red, nil)
-            smart(.all, "square.stack.3d.up", L("nav.all"), Palette.teal, nil)
-            smart(.inbox, "tray", L("nav.inbox"), Palette.blue, model.counts.inbox)
-            smart(.habits, "repeat", L("habit.heading"), Palette.purple, nil)
-            smart(.done, "checkmark.square", L("nav.done"), Palette.green, nil, last: true)
+            smart(.matrix, "square.grid.2x2", L("nav.matrix"), nil)
+            smart(.today, "star", L("nav.today"), model.counts.today)
+            smart(.upcoming, "calendar", L("nav.upcoming"), nil)
+            smart(.inbox, "tray", L("nav.inbox"), model.counts.inbox)
+            smart(.habits, "repeat", L("habit.heading"), nil)
+            smart(.done, "checkmark.square", L("nav.done"), nil, last: true)
         }
     }
 
-    private func smart(_ route: Route, _ symbol: String, _ title: String, _ color: Color, _ count: Int?, last: Bool = false) -> some View {
+    private func smart(_ route: Route, _ symbol: String, _ title: String, _ count: Int?, last: Bool = false) -> some View {
         Button { router.push(route) } label: {
             GroupRow(title: title, value: count.flatMap { $0 > 0 ? Format.cap($0) : nil }, last: last) {
-                Image(systemName: symbol).font(.app(19, .medium)).foregroundStyle(color)
+                Image(systemName: symbol).font(.app(19, .medium)).foregroundStyle(Palette.label2)
             }
         }
         .buttonStyle(.plain)

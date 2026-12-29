@@ -49,6 +49,7 @@ import io.github.lewin671.keduly.api.Project
 import io.github.lewin671.keduly.core.FocusMath
 import io.github.lewin671.keduly.core.Times
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 val LocalApp = staticCompositionLocalOf<AppModel> { error("no app model") }
@@ -298,21 +299,28 @@ fun DashedTag(text: String, fontSize: Int = 12) {
 /* ---------- headings and lines ---------- */
 
 @Composable
-fun Sec(title: String, right: String = "", sub: String = "", red: Boolean = false, icon: ImageVector? = null, first: Boolean = false, onClick: (() -> Unit)? = null) {
+fun Sec(
+    title: String,
+    right: String = "",
+    sub: String = "",
+    first: Boolean = false,
+    action: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .hairline(K.sep).padding(top = if (first) 10.dp else 22.dp, bottom = 7.dp),
-        verticalAlignment = Alignment.Bottom,
+            .hairline(K.sep).padding(top = if (first) 10.dp else 22.dp, bottom = if (action != null) 0.dp else 7.dp),
+        verticalAlignment = if (action != null) Alignment.CenterVertically else Alignment.Bottom,
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-            if (icon != null) Icon(icon, null, tint = K.indigo, modifier = Modifier.padding(end = 5.dp, bottom = 4.dp).size(17.dp))
             Text(
-                title, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, color = if (red) K.red else K.label,
+                title, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, color = K.label,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
             )
             if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.padding(start = 8.dp).alignByBaseline())
         }
-        if (right.isNotEmpty()) Text(right, fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.padding(start = 8.dp).alignByBaseline())
+        if (action != null) action()
+        else if (right.isNotEmpty()) Text(right, fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.padding(start = 8.dp).alignByBaseline())
     }
 }
 
@@ -330,7 +338,7 @@ fun NoneLine(text: String) {
 
 /** An event as one quiet line: the time, the project's colour, the title. */
 @Composable
-fun EventLine(event: Event, onClick: (() -> Unit)? = null) {
+fun EventLine(event: Event, day: LocalDate? = null, onClick: (() -> Unit)? = null) {
     val f = LocalFmt.current
     val color = projectColor(event.projectId)
     val dash = K.bg
@@ -338,7 +346,7 @@ fun EventLine(event: Event, onClick: (() -> Unit)? = null) {
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 2.5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(if (event.allDay) stringResource(R.string.cal_all_day) else event.start?.let(f::hhmm).orEmpty(), fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.width(43.dp))
+        Text(f.eventTime(event, day), fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.widthIn(min = if (day == null) 43.dp else 58.dp))
         Spacer(Modifier.width(9.dp))
         Box(Modifier.size(3.dp, 16.dp).clip(RoundedCornerShape(2.dp)).background(color).drawBehind {
             if (event.tentative) for (k in 1..2) drawRect(dash, Offset(0f, size.height * k / 3f - 1.dp.toPx()), Size(size.width, 2.dp.toPx()))
@@ -364,12 +372,29 @@ fun TomatoCount(item: Item) {
     }
 }
 
+/** Whether an item's time block shows on the right of its row: only while it is still to come, today included. */
+fun showRowBlock(item: Item, today: LocalDate, zone: ZoneId): Boolean =
+    item.block != null && !item.done && !Times.wall(item.block.start, zone).toLocalDate().isBefore(today)
+
+/** Effective planned day of an open item: a past planned day or past time block counts as today. */
+fun effectivePlannedDay(item: Item, today: LocalDate, zone: ZoneId): LocalDate? {
+    if (item.done) return null
+    val blockDay = item.block?.let { Times.wall(it.start, zone).toLocalDate() }
+    val raw = when {
+        blockDay != null && blockDay.isBefore(today) -> today
+        blockDay != null -> return null
+        item.plannedDate != null -> Times.date(item.plannedDate)
+        else -> null
+    } ?: return null
+    return if (raw.isBefore(today)) today else raw
+}
+
 /**
  * One title line, one line of facts, and on the right only "when". The whole row opens the item;
  * the checkbox has its own 48 dp target.
  */
 @Composable
-fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, last: Boolean = false) {
+fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, showToday: Boolean = false, inQuadrant: Boolean = false, last: Boolean = false) {
     val app = LocalApp.current
     val f = LocalFmt.current
     // An item ticked on this page shows as done in place until the page is left.
@@ -388,7 +413,7 @@ fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, 
             Row {
                 Text(
                     buildAnnotatedString {
-                        if (item.important) withStyle(SpanStyle(color = K.orange, fontWeight = FontWeight.ExtraBold)) { append("! ") }
+                        if (item.important && !item.done && !inQuadrant) withStyle(SpanStyle(color = K.orange, fontWeight = FontWeight.ExtraBold)) { append("! ") }
                         append(item.title)
                     },
                     fontSize = 17.sp, lineHeight = 22.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -397,8 +422,7 @@ fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, 
                 )
                 Box(Modifier.padding(start = 10.dp, top = 2.dp)) {
                     when {
-                        item.done -> Unit
-                        running != null -> {
+                        !item.done && running != null -> {
                             val now = serverNow()
                             val end = Times.instant(running.end).toEpochMilli()
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -406,29 +430,30 @@ fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, 
                                 Text(" " + FocusMath.mmss(FocusMath.secondsLeft(end, now)), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = K.tint)
                             }
                         }
-                        item.suggestion != null -> DashedTag(stringResource(R.string.item_pending, f.whenLabel(item.suggestion.start)))
-                        item.block != null -> Text(f.whenLabel(item.block.start), fontSize = 13.sp, color = K.label2, maxLines = 1)
-                        showPlan && item.plannedDate != null && item.plannedDate != f.today.toString() ->
-                            Text(f.dayLabel(Times.date(item.plannedDate)), fontSize = 13.sp, color = K.label2, maxLines = 1)
+                        !item.done && item.suggestion != null -> DashedTag(stringResource(R.string.item_pending, f.whenLabel(item.suggestion.start)))
+                        showRowBlock(item, f.today, f.zone) -> Text(f.whenLabel(item.block!!.start), fontSize = 13.sp, color = K.label2, maxLines = 1)
+                        !item.done && showPlan -> {
+                            val planned = effectivePlannedDay(item, f.today, f.zone)
+                            if (planned != null && planned.toString() != item.dueDate && (showToday || planned != f.today)) {
+                                Text(f.dayLabel(planned), fontSize = 13.sp, color = K.label2, maxLines = 1)
+                            }
+                        }
                     }
                 }
             }
             val due = f.dueText(item)
             val facts = ArrayList<@Composable RowScope.() -> Unit>()
             if (showProject) facts += {
-                Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                    if (project != null) {
-                        Dot(K.project(project.color))
-                        Spacer(Modifier.width(5.dp))
-                    }
-                    Text(project?.name ?: stringResource(R.string.nav_inbox), fontSize = 13.sp, color = K.label2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                Text(
+                    project?.name ?: stringResource(R.string.nav_inbox), fontSize = 13.sp, color = K.label2,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                )
             }
             if (item.done && item.focus.minutes > 0) facts += { Text(stringResource(R.string.focus_took, f.span(item.focus.minutes)), fontSize = 13.sp, color = K.label2, maxLines = 1) }
             else if (item.estimateMinutes != null) facts += { Text(f.dur(item.estimateMinutes), fontSize = 13.sp, color = K.label2, maxLines = 1) }
             if (item.focus.tomatoes > 0) facts += { TomatoCount(item) }
             else if (item.focus.minutes > 0 && !item.done) facts += { Text(stringResource(R.string.focus_used, f.span(item.focus.minutes)), fontSize = 13.sp, color = K.label2, maxLines = 1) }
-            if (due != null && !item.done) facts += { Text(due, fontSize = 13.sp, color = if (f.urgent(item)) K.red else K.label2, maxLines = 1) }
+            if (due != null && !item.done) facts += { Text(due, fontSize = 13.sp, color = if (f.dueHot(item)) K.red else K.label2, maxLines = 1) }
             if (facts.isNotEmpty()) {
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     facts.forEachIndexed { k, fact ->
@@ -446,7 +471,7 @@ fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, 
  * them, so the tick can be undone; they are folded away on the next visit.
  */
 @Composable
-fun ItemRows(items: List<Item>, showProject: Boolean = true, showPlan: Boolean = true) {
+fun ItemRows(items: List<Item>, showProject: Boolean = true, showPlan: Boolean = true, showToday: Boolean = false, inQuadrant: Boolean = false) {
     val app = LocalApp.current
     val shown = remember { arrayOf(emptyList<Item>()) }
     val list = ArrayList(items)
@@ -460,7 +485,7 @@ fun ItemRows(items: List<Item>, showProject: Boolean = true, showPlan: Boolean =
     shown[0] = list
     // The rows bleed to the screen edge so the whole width is one touch target.
     Column(Modifier.layoutBleed(PagePad)) {
-        list.forEachIndexed { k, item -> key(item.id) { ItemRow(item, showProject, showPlan, last = k == list.lastIndex) } }
+        list.forEachIndexed { k, item -> key(item.id) { ItemRow(item, showProject, showPlan, showToday, inQuadrant, last = k == list.lastIndex) } }
     }
 }
 
@@ -538,8 +563,8 @@ fun RowIcon(icon: ImageVector, tint: Color = K.tint, size: Dp = 23.dp) {
 /** The capsule button of the mockup: grey, or the tint for the main action. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true, height: Dp = 50.dp, icon: ImageVector? = null, onClick: () -> Unit) {
-    val bg = if (primary) K.tint else K.fill
-    val fg = if (primary) K.onTint else K.label
+    val bg = if (primary) K.tintFill else K.fill
+    val fg = if (primary) Color.White else K.label
     Row(
         modifier.heightIn(min = maxOf(height, 48.dp)).clip(RoundedCornerShape(50)).background(if (enabled) bg else bg.copy(alpha = bg.alpha * 0.45f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),

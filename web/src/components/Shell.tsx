@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { stepDate, weekTitle, type CalView } from '../lib/calendar';
 import { atMinutes, hhmm, minutesOfDay } from '../lib/dates';
-import { cap, weekdayLong } from '../lib/format';
+import { cap, monthDay, weekdayLong } from '../lib/format';
 import { calPop } from '../state/calendar';
 import { focus, focusColor, zen } from '../state/focus';
 import { mobileNav, searchQuery } from '../state/items';
@@ -19,7 +19,7 @@ import { FocusMain } from './focus/FocusMain';
 import { FocusCapsule } from './focus/parts';
 import { Icon } from './Icons';
 import { Dialog } from './Popover';
-import { ItemsMain, NewItemButton } from './items/ItemsMain';
+import { ItemsMain, newItem } from './items/ItemsMain';
 import { Settings } from './Settings';
 import { setMode, Sidebar } from './Sidebar';
 
@@ -29,10 +29,9 @@ const VIEWS: ReadonlyArray<[CalView, 'view.day' | 'view.week' | 'view.month' | '
 
 /** The calendar title: the bold part names the period, the light part adds to it. */
 function Title({ view, date }: { view: CalView; date: string }): JSX.Element {
-  const [y, m, d] = date.split('-').map(Number);
+  const [y, m] = date.split('-').map(Number);
   if (view === 'day') {
-    const sameYear = date.slice(0, 4) === today.value.slice(0, 4);
-    return <><b>{sameYear ? t('date.md', { m: m!, d: d! }) : t('date.ymd', { y: y!, m: m!, d: d! })}</b>{weekdayLong(date)}</>;
+    return <><b>{monthDay(date, today.value)}</b>{weekdayLong(date)}</>;
   }
   if (view === 'week') {
     const w = weekTitle(date);
@@ -89,11 +88,12 @@ function ZoneQuestion(): JSX.Element | null {
 }
 
 export function Shell(): JSX.Element {
-  const { mode, view, date } = route.value;
+  const { mode, view, date, list } = route.value;
   const [panel, setPanel] = useState<'activity' | 'settings' | null>(null);
   const cal = mode === 'cal';
   const focusing = mode === 'focus';
   const pending = counts.value.pending;
+  const create = t(cal ? 'event.new' : list === 'habits' ? 'habit.new' : 'item.new');
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -114,7 +114,8 @@ export function Shell(): JSX.Element {
   // Set during render, not in an effect: children measure and scroll in their own layout effects,
   // which run before a parent's, and the stylesheet hides the inactive mode by this attribute.
   document.body.dataset.mode = cal ? 'cal' : focusing ? 'focus' : 'tasks';
-  document.body.dataset.mnav = mobileNav.value;
+  // On a phone the results take the place of the lists, under the search field.
+  document.body.dataset.mnav = searchQuery.value.trim() ? 'search' : mobileNav.value;
   // While a timer is active its page takes the whole window, tinted with the timer's colour.
   document.body.toggleAttribute('data-zen', zen.value);
   document.body.style.setProperty('--zc', focus.value && focus.value.state !== 'idle' ? focusColor(focus.value) : 'transparent');
@@ -139,10 +140,10 @@ export function Shell(): JSX.Element {
                     <button class="red" onClick={() => navigate({ date: today.value })}>{t('day.today')}</button>
                     <button aria-label={t('cal.forward')} onClick={() => navigate({ date: stepDate(view, date, 1) })}><Icon name="right" /></button>
                   </div>
-                  <button class="rbtn only-cal" aria-label={t('event.new')} onClick={newEvent}><Icon name="plus" /></button>
                 </>
               )}
               <FocusCapsule />
+              {!focusing && <button class="rbtn go" data-new aria-label={create} title={create} onClick={cal ? newEvent : newItem}><Icon name="plus" /></button>}
               <button class={`rbtn ${panel === 'activity' ? 'on' : ''}`} data-panel-toggle aria-label={t('activity.title')} aria-expanded={panel === 'activity'} onClick={() => setPanel(panel === 'activity' ? null : 'activity')}>
                 <Icon name="bell" />
                 {pending > 0 && <span class="badge">{cap(pending)}</span>}
@@ -154,12 +155,12 @@ export function Shell(): JSX.Element {
           </div>
           {cal ? <Calendar /> : focusing ? <FocusMain /> : <ItemsMain onOpenSettings={() => setPanel('settings')} />}
         </main>
-        {mode === 'items' && <NewItemButton />}
         <nav class="tabbar glass" aria-label={t('mode.label')}>
           <button
             class={mode === 'items' ? 'on' : ''}
             aria-pressed={mode === 'items'}
             onClick={() => {
+              searchQuery.value = '';
               if (mode === 'items') mobileNav.value = 'root';
               else setMode('items');
             }}

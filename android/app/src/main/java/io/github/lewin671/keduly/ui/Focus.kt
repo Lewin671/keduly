@@ -68,7 +68,7 @@ private fun Dial(color: Color, fraction: Float, size: Dp, content: @Composable C
     val track = K.fill
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val w = 9.dp.toPx()
+            val w = 6.dp.toPx()
             val box = Size(this.size.width - w, this.size.height - w)
             drawArc(track, 0f, 360f, false, Offset(w / 2, w / 2), box, style = Stroke(w))
             if (fraction > 0f) drawArc(color, -90f, 360f * fraction.coerceIn(0f, 1f), false, Offset(w / 2, w / 2), box, style = Stroke(w, cap = StrokeCap.Round))
@@ -78,33 +78,26 @@ private fun Dial(color: Color, fraction: Float, size: Dp, content: @Composable C
 }
 
 @Composable
-private fun DialTime(text: String, small: String) {
+private fun DialTime(text: String, small: String? = null) {
     Text(text, fontSize = 68.sp, lineHeight = 72.sp, fontWeight = FontWeight.ExtraLight, letterSpacing = (-2).sp, color = K.label, maxLines = 1)
-    Text(small, fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 4.dp))
+    if (small != null) Text(small, fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 4.dp))
 }
 
 @Composable
 private fun dialSize(): Dp = if (LocalConfiguration.current.screenHeightDp >= 740) 272.dp else 224.dp
 
-/** The marks of the current round, and how far the long rest is. */
+/** The marks of the current round. */
 @Composable
 private fun Round(f: Focus) {
-    Row(Modifier.padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+    val gap = if (f.roundSize <= 6) 7.dp else 3.dp
+    Row(Modifier.padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
         // The round's length is the account's setting; many marks are drawn smaller to fit.
         val size = if (f.roundSize <= 6) 22.dp else 16.dp
-        repeat(f.roundSize) { k -> Tomato(k < f.roundDone, size, Modifier.padding(end = if (f.roundSize <= 6) 7.dp else 3.dp)) }
-        Text(
-            when (f.roundDone) {
-                f.roundSize -> stringResource(R.string.focus_round_done)
-                0 -> stringResource(R.string.focus_round_size, f.roundSize)
-                else -> stringResource(R.string.focus_round_left, f.roundSize - f.roundDone)
-            },
-            fontSize = 13.sp, color = K.label2, modifier = Modifier.padding(start = 5.dp),
-        )
+        repeat(f.roundSize) { k -> Tomato(k < f.roundDone, size) }
     }
 }
 
-/** "● project · 已得 2/4" for an item; what free focus is filed under otherwise. */
+/** "● project · 1.5 小时 · 已得 2/4" for an item; what free focus is filed under otherwise. */
 @Composable
 private fun SubjectFacts(item: Item?, projectId: String?, free: FocusSession? = null) {
     val app = LocalApp.current
@@ -115,15 +108,16 @@ private fun SubjectFacts(item: Item?, projectId: String?, free: FocusSession? = 
             Dot(K.project(project.color))
             Spacer(Modifier.width(5.dp))
         }
-        val need = FocusMath.tomatoesNeeded(item?.estimateMinutes, f.focusMinutes)
         Text(
             project?.name ?: stringResource(if (item != null) R.string.nav_inbox else R.string.focus_free_note),
             fontSize = 15.sp, lineHeight = 20.sp, color = K.label2, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
         )
-        // The project name gives way first; the count always shows in full.
-        if (item != null && (item.focus.tomatoes > 0 || need > 0)) {
+        // The project name gives way first; the estimate and the count always show in full.
+        if (item != null && (item.focus.tomatoes > 0 || item.estimateMinutes != null)) {
+            val need = FocusMath.tomatoesNeeded(item.estimateMinutes, f.focusMinutes)
+            val earned = if (item.focus.tomatoes > 0) stringResource(R.string.focus_earned_count, item.focus.tomatoes.toString() + if (need > 0) "/$need" else "") else null
             Text(
-                " · " + stringResource(R.string.focus_earned_count, item.focus.tomatoes.toString() + if (need > 0) "/$need" else ""),
+                listOfNotNull("", item.estimateMinutes?.let(f::dur), earned).joinToString(" · "),
                 fontSize = 15.sp, lineHeight = 20.sp, color = K.label2, maxLines = 1, softWrap = false,
             )
         }
@@ -162,10 +156,8 @@ fun FocusScreen() {
         Column(Modifier.fillMaxSize().padding(horizontal = PagePad), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 if (session == null) {
-                    Text(stringResource(R.string.focus_nth, state.tomatoesToday + 1), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = K.label2)
-                    Spacer(Modifier.height(16.dp))
-                    Dial(item?.projectId?.let { projectColor(it) } ?: K.tint, 1f, dialSize()) {
-                        DialTime(FocusMath.mmss(user.focusMinutes * 60L), stringResource(R.string.dur_minutes, user.focusMinutes))
+                    Dial(K.fill, 0f, dialSize()) {
+                        DialTime(FocusMath.mmss(user.focusMinutes * 60L))
                     }
                     Column(
                         Modifier.padding(top = 14.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.sheet.value = Sheet.FocusPick }.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -186,12 +178,13 @@ fun FocusScreen() {
                 }
                 Round(state)
             }
-            Text(
-                if (state.minutesToday > 0) stringResource(R.string.focus_today_total, state.tomatoesToday, f.span(state.minutesToday)) else stringResource(R.string.focus_today_none),
-                fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(bottom = 10.dp),
-            )
-            // The main button shares its row with the add button, which sits at the end.
-            Box(Modifier.fillMaxWidth().padding(end = 76.dp, bottom = 19.dp)) {
+            if (state.minutesToday > 0) {
+                Text(
+                    stringResource(R.string.focus_today_total, state.tomatoesToday, f.span(state.minutesToday)),
+                    fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(bottom = 10.dp),
+                )
+            }
+            Box(Modifier.fillMaxWidth().padding(bottom = 19.dp)) {
                 if (session == null) {
                     PillButton(stringResource(R.string.focus_start), Modifier.fillMaxWidth(), primary = true, enabled = !busy) { app.startFocus(item) }
                 } else {
@@ -202,10 +195,10 @@ fun FocusScreen() {
     }
 }
 
-private fun focusLabel(f: Focus): Pair<Int, Int> = when (f.state) {
+private fun focusLabel(f: Focus): Pair<Int, Int>? = when (f.state) {
     "over" -> R.string.focus_earned to f.tomatoesToday
     "rest" -> (if (f.roundDone == f.roundSize) R.string.focus_long_rest else R.string.focus_rest) to 0
-    else -> R.string.focus_nth to f.tomatoesToday + 1
+    else -> null
 }
 
 @Composable
@@ -218,10 +211,11 @@ private fun focusColor(f: Focus, session: FocusSession): Color = when (f.state) 
 @Composable
 private fun RunningDial(f: Focus, session: FocusSession) {
     val fmt = LocalFmt.current
-    val (label, n) = focusLabel(f)
     val color = focusColor(f, session)
-    Text(stringResource(label, n), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = K.label2)
-    Spacer(Modifier.height(16.dp))
+    focusLabel(f)?.let { (label, n) ->
+        Text(stringResource(label, n), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = K.label2)
+        Spacer(Modifier.height(16.dp))
+    }
     if (f.state == "over") {
         // A finished tomato closes the ring in tomato red.
         Dial(color, 1f, dialSize()) { Tomato(size = 92.dp) }
@@ -231,7 +225,7 @@ private fun RunningDial(f: Focus, session: FocusSession) {
         Dial(color, FocusMath.fractionLeft(end, session.plannedMinutes, now), dialSize()) {
             DialTime(
                 FocusMath.mmss(FocusMath.secondsLeft(end, now)),
-                if (f.state == "work") stringResource(R.string.focus_until, fmt.hhmm(session.end)) else stringResource(R.string.focus_resting),
+                if (f.state == "work") stringResource(R.string.focus_until, fmt.hhmm(session.end)) else null,
             )
         }
     }

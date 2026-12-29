@@ -14,8 +14,8 @@ import io.github.lewin671.keduly.api.FocusStats
 import io.github.lewin671.keduly.api.FreeSlot
 import io.github.lewin671.keduly.api.Heading
 import io.github.lewin671.keduly.api.Item
+import io.github.lewin671.keduly.api.ItemBlock
 import io.github.lewin671.keduly.api.ItemPage
-import io.github.lewin671.keduly.api.OverviewProject
 import io.github.lewin671.keduly.api.Project
 import io.github.lewin671.keduly.api.ProjectDetail
 import io.github.lewin671.keduly.api.Quadrants
@@ -24,6 +24,12 @@ import io.github.lewin671.keduly.api.TodayView
 import io.github.lewin671.keduly.api.Token
 import io.github.lewin671.keduly.api.UpcomingDay
 import io.github.lewin671.keduly.api.User
+import io.github.lewin671.keduly.ui.defaultScheduleDate
+import io.github.lewin671.keduly.ui.effectivePlannedDay
+import io.github.lewin671.keduly.ui.showRowBlock
+import io.github.lewin671.keduly.ui.splitTodayItems
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -152,7 +158,6 @@ class ModelsTest {
         assertEquals(320 to 95, today.freeMinutes to today.unplannedMinutes)
         assertEquals(1 to 1, today.items.size to today.overdue.size)
         assertEquals("2026-10-14", field<List<UpcomingDay>>("upcoming", "days").single().date)
-        assertEquals(7, field<List<OverviewProject>>("overview", "projects").single().total)
         val quadrants: Quadrants = field("matrix", "quadrants")
         assertEquals(1, quadrants.now.total)
         assertEquals(0, quadrants.plan.items.size)
@@ -167,5 +172,35 @@ class ModelsTest {
         assertEquals(1, stats.streak)
         assertNull(stats.projects[1].projectId)
         assertTrue(stats.days[1].projects.isEmpty())
+    }
+
+    @Test fun overduePlannedForTodayGoesToOverdueBucket() {
+        val base: Item = field("item_bare", "item")
+        val today = LocalDate.of(2026, 10, 13)
+        val lateToday = base.copy(id = "a", plannedDate = "2026-10-13", dueDate = "2026-10-12")
+        val normal = base.copy(id = "b", plannedDate = "2026-10-13", dueDate = "2026-10-13")
+        val doneLate = base.copy(id = "c", plannedDate = "2026-10-13", dueDate = "2026-10-11", status = "done")
+        val view = TodayView(date = "2026-10-13", items = listOf(lateToday, normal, doneLate), overdue = emptyList(), events = emptyList(), freeMinutes = 60, unplannedMinutes = 0)
+        val buckets = splitTodayItems(view, today)
+        assertEquals(listOf("a"), buckets.overdue.map { it.id })
+        assertEquals(listOf("b", "c"), buckets.day.map { it.id })
+    }
+
+    @Test fun pastPlansAndBlocksRollToTodayForOpenItems() {
+        val base: Item = field("item_bare", "item")
+        val today = LocalDate.of(2026, 10, 13)
+        val zone = ZoneId.of("Asia/Shanghai")
+        val pastPlan = base.copy(plannedDate = "2026-10-11")
+        val pastBlock = base.copy(block = ItemBlock("ev", "2026-10-12T06:00:00Z", "2026-10-12T07:00:00Z"))
+        val donePastBlock = pastBlock.copy(status = "done")
+        val futureBlock = base.copy(block = ItemBlock("ev2", "2026-10-14T06:00:00Z", "2026-10-14T07:00:00Z"))
+        assertEquals(today, effectivePlannedDay(pastPlan, today, zone))
+        assertFalse(showRowBlock(pastBlock, today, zone))
+        assertEquals(today, effectivePlannedDay(pastBlock, today, zone))
+        assertFalse(showRowBlock(donePastBlock, today, zone))
+        assertTrue(showRowBlock(futureBlock, today, zone))
+        assertEquals(today, defaultScheduleDate(pastPlan, today, zone))
+        assertEquals(today, defaultScheduleDate(pastBlock, today, zone))
+        assertEquals(LocalDate.of(2026, 10, 14), defaultScheduleDate(futureBlock, today, zone))
     }
 }

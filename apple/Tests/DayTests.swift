@@ -144,10 +144,10 @@ final class DayTests: XCTestCase {
     }
 
     func testProjectSummary() {
-        XCTAssertEqual(ProjectSummary.text(open: 7, unplanned: 4, focusWeekMinutes: 300), "7 件未完成，4 件没排进日历 · 本周已专注 5 小时")
-        XCTAssertEqual(ProjectSummary.text(open: 2, unplanned: 0, focusWeekMinutes: 0), "2 件未完成，都已排进日历")
-        XCTAssertEqual(ProjectSummary.text(open: 0, unplanned: 0, focusWeekMinutes: 50), "本周已专注 50 分钟")
-        XCTAssertNil(ProjectSummary.text(open: 0, unplanned: 0, focusWeekMinutes: 0))
+        XCTAssertEqual(ProjectSummary.text(open: 7, focusWeekMinutes: 300), "7 件未完成 · 本周已专注 5 小时")
+        XCTAssertEqual(ProjectSummary.text(open: 2, focusWeekMinutes: 0), "2 件未完成")
+        XCTAssertEqual(ProjectSummary.text(open: 0, focusWeekMinutes: 50), "本周已专注 50 分钟")
+        XCTAssertNil(ProjectSummary.text(open: 0, focusWeekMinutes: 0))
     }
 
 #if os(iOS)
@@ -165,8 +165,12 @@ final class DayTests: XCTestCase {
         XCTAssertEqual(Format.dayLabel(Day("2026-10-10")!, today: today), "昨天")
         XCTAssertEqual(Format.dayLabel(Day("2026-10-07")!, today: today), "周三")
         XCTAssertEqual(Format.dayLabel(Day("2026-10-21")!, today: today), "10月21日")
-        XCTAssertEqual(Format.dayLabel(Day("2027-01-02")!, today: today), "2027年1月2日")
+        // The year stays unsaid for half a year ahead.
+        XCTAssertEqual(Format.dayLabel(Day("2027-01-02")!, today: today), "1月2日")
+        XCTAssertEqual(Format.dayLabel(Day("2027-10-02")!, today: today), "2027年10月2日")
         XCTAssertEqual(Format.slotLabel(instant("2026-10-11T06:00:00Z"), zone: shanghai, today: today), "今天 14:00")
+        // A proposed time in the past says its day in words.
+        XCTAssertEqual(Format.whenLabel(instant("2026-10-10T06:00:00Z"), zone: shanghai, today: today), "昨天 14:00")
         XCTAssertEqual(Format.rangeLabel(start: instant("2026-10-11T06:00:00Z"), end: instant("2026-10-11T07:30:00Z"), zone: shanghai, today: today), "今天 14:00–15:30")
         XCTAssertEqual(Format.dur(45), "45 分钟")
         XCTAssertEqual(Format.dur(120), "2 小时")
@@ -175,18 +179,13 @@ final class DayTests: XCTestCase {
         XCTAssertEqual(Format.cap(120), "99+")
     }
 
-    func testTodaySummaryUsesThePhoneWordingAndTheWebAppsCases() {
-        func text(_ free: Int, _ minutes: Int, _ count: Int, _ important: Int) -> String {
-            TodayBudget(freeMinutes: free, unplannedMinutes: minutes, unplanned: count, important: important, workEnd: "18:00").text
+    func testTodaySummaryUsesTheWebAppsWording() {
+        func text(_ free: Int, _ minutes: Int, _ count: Int) -> String {
+            TodayBudget(freeMinutes: free, unplannedMinutes: minutes, unplanned: count, workEnd: "18:00").text
         }
-        XCTAssertEqual(text(120, 0, 0, 0), "18:00 前还有 2 小时空闲，事项都已安排。")
-        XCTAssertEqual(text(120, 90, 2, 1), "18:00 前还有 2 小时空闲，2 件事项没排进日历，约需 1.5 小时。")
-        XCTAssertEqual(text(60, 90, 3, 1), "18:00 前还有 1 小时空闲，3 件事项要 1.5 小时，排不下。先保住 1 件重要的，其余 2 件可以改天。")
-        XCTAssertEqual(text(60, 90, 2, 2), "18:00 前还有 1 小时空闲，2 件事项要 1.5 小时，排不下。需要取舍。")
-        XCTAssertEqual(text(60, 90, 2, 0), "18:00 前还有 1 小时空闲，2 件事项要 1.5 小时，排不下。需要取舍。")
-        XCTAssertEqual(text(0, 30, 1, 0), "18:00 前已经排满，1 件事项要 30 分钟，排不下。需要取舍。")
-        XCTAssertEqual(text(0, 0, 0, 0), "18:00 前已经排满，事项都已安排。")
-        let budget = TodayBudget(freeMinutes: 60, unplannedMinutes: 90, unplanned: 3, important: 1, workEnd: "18:00")
-        XCTAssertTrue(budget.parts.contains(.warning("排不下")))
+        XCTAssertEqual(text(210, 0, 0), "18:00 前还有 3.5 小时空闲，事项都已安排")
+        XCTAssertEqual(text(120, 90, 2), "18:00 前还有 2 小时空闲，还有 2 件未安排，约 1.5 小时")
+        XCTAssertEqual(text(120, 0, 5), "18:00 前还有 2 小时空闲，还有 5 件未安排")
+        XCTAssertEqual(text(0, 30, 1), "18:00 前已经排满，还有 1 件未安排，约 30 分钟，排不下")
     }
 }

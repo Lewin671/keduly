@@ -1,4 +1,4 @@
-// The pages of the items tab: the list of lists, the matrix, Today, Upcoming, All, Inbox, Done,
+// The pages of the items tab: the list of lists, the matrix, Today, Upcoming, Inbox, Done,
 // search and the project page.
 package io.github.lewin671.keduly.ui
 
@@ -18,12 +18,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -33,7 +30,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.lewin671.keduly.R
 import io.github.lewin671.keduly.api.Item
 import io.github.lewin671.keduly.api.ItemPage
-import io.github.lewin671.keduly.api.OverviewProject
 import io.github.lewin671.keduly.api.ProjectDetail
 import io.github.lewin671.keduly.api.Quadrant
 import io.github.lewin671.keduly.api.Quadrants
@@ -67,13 +63,12 @@ fun ListsScreen() {
                 Text(stringResource(R.string.search), fontSize = 17.sp, color = K.label2, modifier = Modifier.padding(start = 6.dp, top = 7.dp, bottom = 7.dp))
             }
             Group {
-                GroupRow(stringResource(R.string.nav_matrix), leading = { RowIcon(KIcons.Grid, K.orange) }) { nav.go("matrix") }
-                GroupRow(stringResource(R.string.nav_today), if (b.counts.today > 0) f.count(b.counts.today) else "", leading = { RowIcon(KIcons.Star, K.yellow) }) { nav.go("today") }
-                GroupRow(stringResource(R.string.nav_upcoming), leading = { RowIcon(KIcons.Calendar, K.red) }) { nav.go("upcoming") }
-                GroupRow(stringResource(R.string.nav_all), leading = { RowIcon(KIcons.Layers, K.teal) }) { nav.go("all") }
-                GroupRow(stringResource(R.string.nav_inbox), if (b.counts.inbox > 0) f.count(b.counts.inbox) else "", leading = { RowIcon(KIcons.Tray, K.blue) }) { nav.go("inbox") }
-                GroupRow(stringResource(R.string.habit_heading), leading = { RowIcon(KIcons.Repeat, K.purple) }) { nav.go("habits") }
-                GroupRow(stringResource(R.string.nav_done), last = true, leading = { RowIcon(KIcons.Book, K.green) }) { nav.go("done") }
+                GroupRow(stringResource(R.string.nav_matrix), leading = { RowIcon(KIcons.Grid, K.label2) }) { nav.go("matrix") }
+                GroupRow(stringResource(R.string.nav_today), if (b.counts.today > 0) f.count(b.counts.today) else "", leading = { RowIcon(KIcons.Star, K.label2) }) { nav.go("today") }
+                GroupRow(stringResource(R.string.nav_upcoming), leading = { RowIcon(KIcons.Calendar, K.label2) }) { nav.go("upcoming") }
+                GroupRow(stringResource(R.string.nav_inbox), if (b.counts.inbox > 0) f.count(b.counts.inbox) else "", leading = { RowIcon(KIcons.Tray, K.label2) }) { nav.go("inbox") }
+                GroupRow(stringResource(R.string.habit_heading), leading = { RowIcon(KIcons.Repeat, K.label2) }) { nav.go("habits") }
+                GroupRow(stringResource(R.string.nav_done), last = true, leading = { RowIcon(KIcons.Book, K.label2) }) { nav.go("done") }
             }
             val projects = b.projects.filter { !it.archived }.sortedBy { it.position }
             val areas = b.areas.sortedBy { it.position }
@@ -126,10 +121,10 @@ fun MatrixScreen() {
             }
             Scroll {
                 boxes.forEachIndexed { k, (key, quadrant, names) ->
-                    val right = if (key == "plan" && quadrant.unplanned > 0) stringResource(R.string.matrix_unplanned, quadrant.unplanned) else quadrant.total.toString()
+                    val right = if (quadrant.total > 0) quadrant.total.toString() else ""
                     Sec(stringResource(names.first), right, stringResource(names.second), first = k == 0)
                     if (quadrant.items.isEmpty()) NoneLine(stringResource(R.string.matrix_none))
-                    ItemRows(quadrant.items)
+                    ItemRows(quadrant.items, inQuadrant = true)
                     val rest = quadrant.total - quadrant.items.size
                     if (rest > 0) MoreLink(stringResource(R.string.list_rest, rest)) { expanded = "$expanded,$key" }
                 }
@@ -142,46 +137,39 @@ fun MatrixScreen() {
 
 private const val TODAY_RELOAD_MILLIS = 60_000L
 
+class TodayBuckets(val overdue: List<Item>, val day: List<Item>, val evening: List<Item>)
+
+/** Every open overdue item belongs in 逾期, also when it is planned for today. */
+fun splitTodayItems(view: TodayView, today: LocalDate, stickyIds: Set<String> = emptySet()): TodayBuckets {
+    val todayStr = today.toString()
+    fun isLate(item: Item) = item.dueDate != null && item.dueDate < todayStr && (!item.done || item.id in stickyIds)
+    val overdueIds = view.overdue.mapTo(HashSet()) { it.id }
+    val overdue = view.overdue + view.items.filter { isLate(it) && it.id !in overdueIds }
+    val rest = view.items.filter { !isLate(it) }
+    return TodayBuckets(overdue, rest.filter { !it.evening }, rest.filter { it.evening })
+}
+
 @Composable
 private fun TodaySummary(view: TodayView) {
     val f = LocalFmt.current
     val boot by LocalApp.current.boot.collectAsStateWithLifecycle()
     val end = boot?.user?.workEnd ?: return
     // Overdue items are part of the day's work too, as in the server's unplanned_minutes.
-    val gaps = (view.overdue + view.items).filter { !it.done && !it.evening && it.block == null && it.suggestion == null }
-    val important = gaps.count { it.important }
-    val freeDur = f.dur(view.freeMinutes)
-    val overflow = stringResource(R.string.today_overflow_word)
-    val text = buildString {
-        append(if (view.freeMinutes <= 0) stringResource(R.string.today_full, end) else stringResource(R.string.today_free, end, freeDur))
-        when {
-            gaps.isEmpty() -> append(stringResource(R.string.today_all_planned))
-            view.unplannedMinutes <= view.freeMinutes -> append(stringResource(R.string.today_unplanned, gaps.size, f.dur(view.unplannedMinutes)))
-            else -> {
-                append(stringResource(R.string.today_too_much, gaps.size, f.dur(view.unplannedMinutes), overflow))
-                append(
-                    if (important > 0 && important < gaps.size) stringResource(R.string.today_triage, important, gaps.size - important)
-                    else stringResource(R.string.today_choose),
-                )
-            }
-        }
+    val gaps = (view.overdue + view.items).distinctBy { it.id }.filter { !it.done && !it.evening && it.block == null && it.suggestion == null }
+    val free = if (view.freeMinutes <= 0) stringResource(R.string.today_full, end) else stringResource(R.string.today_free, end, f.dur(view.freeMinutes))
+    val text = if (gaps.isEmpty()) {
+        free + stringResource(R.string.today_all_planned)
+    } else {
+        val work = if (view.unplannedMinutes > 0) stringResource(R.string.today_work, f.dur(view.unplannedMinutes)) else ""
+        val overflow = if (view.unplannedMinutes > view.freeMinutes) stringResource(R.string.today_overflow) else ""
+        free + stringResource(R.string.today_unplanned, gaps.size) + work + overflow
     }
-    val warn = SpanStyle(color = K.red, fontWeight = FontWeight.SemiBold)
-    val strong = SpanStyle(color = K.label, fontWeight = FontWeight.SemiBold)
-    Text(
-        buildAnnotatedString {
-            append(text)
-            val at = text.indexOf(overflow)
-            if (at >= 0 && view.unplannedMinutes > view.freeMinutes && gaps.isNotEmpty()) addStyle(warn, at, at + overflow.length)
-            val free = text.indexOf(freeDur)
-            if (free >= 0 && view.freeMinutes > 0) addStyle(strong, free, free + freeDur.length)
-        },
-        fontSize = 15.sp, lineHeight = 21.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
-    )
+    Text(text, fontSize = 15.sp, lineHeight = 21.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))
 }
 
 @Composable
 fun TodayScreen() {
+    val app = LocalApp.current
     val f = LocalFmt.current
     val nav = LocalNav.current
     val page = usePage("today") { it.today() }
@@ -198,28 +186,36 @@ fun TodayScreen() {
     }
     Screen(stringResource(R.string.nav_today), small = "${f.md(f.today)} ${f.weekdayLong(f.today)}", bell = true) {
         PageBody(page) { view ->
-            if (view.habits.isEmpty() && view.items.isEmpty() && view.overdue.isEmpty() && view.events.isEmpty()) {
+            // The page is asked for once a minute, but an event that ends may change nothing else in it.
+            val now by produceState(app.serverNow(), view) {
+                while (true) {
+                    value = app.serverNow()
+                    delay(TODAY_RELOAD_MILLIS)
+                }
+            }
+            // What is over no longer needs attention; the calendar keeps it.
+            val ahead = view.events.filter { it.allDay || (it.end != null && Times.instant(it.end).toEpochMilli() > now) }
+            if (view.habits.isEmpty() && view.items.isEmpty() && view.overdue.isEmpty() && ahead.isEmpty()) {
                 Blank(stringResource(R.string.today_empty), stringResource(R.string.today_empty_tip))
                 return@PageBody
             }
+            val buckets = splitTodayItems(view, f.today, app.sticky.keys)
             Scroll {
                 TodaySummary(view)
-                view.events.take(5).forEach { event -> EventLine(event) { nav.calendarDay(null) } }
-                if (view.events.size > 5) MoreLink(stringResource(R.string.list_more_events, view.events.size - 5), onClick = { nav.calendarDay(null) })
-                val day = view.items.filter { !it.evening }
-                val evening = view.items.filter { it.evening }
-                if (view.overdue.isNotEmpty()) {
-                    Sec(stringResource(R.string.today_overdue), view.overdue.size.toString(), red = true)
-                    ItemRows(view.overdue, showPlan = false)
+                ahead.take(5).forEach { event -> EventLine(event, day = f.today) { nav.calendarDay(null) } }
+                if (ahead.size > 5) MoreLink(stringResource(R.string.list_more_events, ahead.size - 5), onClick = { nav.calendarDay(null) })
+                if (buckets.overdue.isNotEmpty()) {
+                    Sec(stringResource(R.string.today_overdue), buckets.overdue.count { !it.done }.toString())
+                    ItemRows(buckets.overdue, showPlan = false)
                 }
-                if (day.isNotEmpty() || (view.overdue.isEmpty() && evening.isEmpty() && view.habits.isEmpty())) {
-                    Sec(stringResource(R.string.mode_items), day.size.toString())
-                    if (day.isEmpty()) NoneLine(stringResource(R.string.matrix_none))
-                    ItemRows(day, showPlan = false)
+                if (buckets.day.isNotEmpty() || (buckets.overdue.isEmpty() && buckets.evening.isEmpty() && view.habits.isEmpty())) {
+                    Sec(stringResource(R.string.mode_items), buckets.day.count { !it.done }.toString())
+                    if (buckets.day.isEmpty()) NoneLine(stringResource(R.string.matrix_none))
+                    ItemRows(buckets.day, showPlan = false)
                 }
-                if (evening.isNotEmpty()) {
-                    Sec(stringResource(R.string.when_tonight), evening.size.toString(), icon = KIcons.Moon)
-                    ItemRows(evening, showPlan = false)
+                if (buckets.evening.isNotEmpty()) {
+                    Sec(stringResource(R.string.when_tonight), buckets.evening.count { !it.done }.toString())
+                    ItemRows(buckets.evening, showPlan = false)
                 }
                 if (view.habits.isNotEmpty()) {
                     Sec(stringResource(R.string.habit_heading), "${view.habits.count { it.status == "done" }}/${view.habits.size}")
@@ -249,53 +245,20 @@ fun UpcomingScreen() {
     }
     Screen(stringResource(R.string.nav_upcoming), bell = true) {
         PageBody(page) { days ->
+            val shown = days.filter { it.items.isNotEmpty() || it.events.isNotEmpty() }
             Scroll {
-                if (days.isEmpty()) Blank(stringResource(R.string.upcoming_empty), stringResource(R.string.upcoming_empty_tip), top = 90.dp)
-                days.forEachIndexed { k, day ->
+                if (shown.isEmpty()) Blank(stringResource(R.string.upcoming_empty), stringResource(R.string.upcoming_empty_tip), top = 90.dp)
+                shown.forEachIndexed { k, day ->
                     val date = Times.date(day.date)
                     Sec(f.dayLabel(date), sub = f.weekdayLong(date), first = k == 0)
                     if (day.events.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        day.events.forEach { event -> EventLine(event) { nav.calendarDay(date) } }
+                        day.events.forEach { event -> EventLine(event, day = date) { nav.calendarDay(date) } }
                     }
                     ItemRows(day.items, showPlan = false)
-                    HabitOccurrenceRows(day.habits)
                 }
                 val next = YearMonth.from(first).plusMonths(months.toLong())
                 if (months < 12) MoreLink(stringResource(R.string.upcoming_load, stringResource(R.string.date_m, next.monthValue)), inset = false) { months++ }
-            }
-        }
-    }
-}
-
-/* ---------- all ---------- */
-
-@Composable
-fun AllScreen() {
-    val nav = LocalNav.current
-    val app = LocalApp.current
-    val boot by app.boot.collectAsStateWithLifecycle()
-    val more = remember { mutableStateMapOf<String, Int>() }
-    val page = usePage("all", more.toMap()) { api ->
-        api.overview().map { group ->
-            val want = more[group.projectId] ?: 0
-            if (want > group.items.size) group.copy(items = api.itemsUpTo(want, projectId = group.projectId).items) else group
-        }
-    }
-    Screen(stringResource(R.string.nav_all), bell = true) {
-        PageBody(page) { groups: List<OverviewProject> ->
-            if (groups.isEmpty()) {
-                Blank(stringResource(R.string.all_empty), stringResource(R.string.all_empty_tip))
-                return@PageBody
-            }
-            Scroll {
-                groups.forEachIndexed { k, group ->
-                    val project = boot?.projects?.firstOrNull { it.id == group.projectId }
-                    Sec(project?.name.orEmpty(), group.total.toString(), first = k == 0) { nav.go("project/${group.projectId}") }
-                    ItemRows(group.items, showProject = false)
-                    val rest = group.total - group.items.size
-                    if (rest > 0) MoreLink(stringResource(R.string.list_more, minOf(15, rest), rest)) { more[group.projectId] = group.items.size + 15 }
-                }
             }
         }
     }
@@ -437,7 +400,6 @@ fun ProjectScreen(id: String) {
                 if (all > 0) {
                     Text(
                         stringResource(R.string.project_open, project.openCount) +
-                            (if (project.openCount > 0) stringResource(R.string.project_unplanned, data.detail.unplannedCount) else "") +
                             (if (data.detail.focusWeekMinutes > 0) stringResource(R.string.project_focus_week, f.span(data.detail.focusWeekMinutes)) else ""),
                         fontSize = 15.sp, lineHeight = 21.sp, color = K.label2, modifier = Modifier.padding(bottom = 10.dp),
                     )
@@ -455,14 +417,14 @@ fun ProjectScreen(id: String) {
                 var first = true
                 if (loose.isNotEmpty()) {
                     Sec(stringResource(if (headings.isEmpty()) R.string.mode_items else R.string.heading_none), loose.size.toString(), first = false)
-                    ItemRows(loose, showProject = false)
+                    ItemRows(loose, showProject = false, showToday = true)
                     first = false
                 }
                 for (heading in headings) {
                     val items = data.open.filter { it.headingId == heading.id }
                     if (items.isEmpty()) continue
                     Sec(heading.name, items.size.toString(), first = false)
-                    ItemRows(items, showProject = false)
+                    ItemRows(items, showProject = false, showToday = true)
                     first = false
                 }
                 // A long project loads in batches; the rest is one tap away.

@@ -63,7 +63,8 @@ private const val MIN_MINUTES = 25 // MinBlock at HourHeight, rounded up
 /** An event on one day: [span] is its part of that day, `null` for an all-day event. */
 class DayEntry(val event: Event, val span: DaySpan?)
 
-fun entriesOn(events: List<Event>, day: LocalDate, zone: ZoneId): List<DayEntry> = events.mapNotNull { event ->
+fun entriesOn(events: List<Event>, day: LocalDate, zone: ZoneId, includeHabits: Boolean = true): List<DayEntry> = events.mapNotNull { event ->
+    if (!includeHabits && event.habitId != null) return@mapNotNull null
     if (event.allDay) {
         val from = event.startDate ?: return@mapNotNull null
         if (Times.allDayCovers(from, event.endDate ?: from, day)) DayEntry(event, null) else null
@@ -164,7 +165,7 @@ private fun MonthView(selected: LocalDate, grid: List<LocalDate>, events: List<E
             for (row in grid.chunked(7)) {
                 Row {
                     for (day in row) {
-                        val entries = entriesOn(events, day, f.zone)
+                        val entries = entriesOn(events, day, f.zone, includeHabits = false)
                         // Up to three dots per day in project colours, hollow when tentative.
                         val dots = entries.sortedBy { !it.event.allDay }.take(3)
                         Column(
@@ -174,7 +175,7 @@ private fun MonthView(selected: LocalDate, grid: List<LocalDate>, events: List<E
                             DayNumber(day, day == selected, dim = day.month != selected.month)
                             Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 for (entry in dots) {
-                                    val color = colors[entry.event.projectId] ?: if (entry.event.habitId != null) K.purple else none
+                                    val color = colors[entry.event.projectId] ?: none
                                     Box(Modifier.size(6.dp).then(if (entry.event.tentative) Modifier.border(1.3.dp, color, CircleShape) else Modifier.background(color, CircleShape)))
                                 }
                             }

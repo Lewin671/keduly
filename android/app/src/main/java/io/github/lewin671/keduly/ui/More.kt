@@ -1,15 +1,19 @@
 // The two pushed pages reached from the bell and the gear: activity and settings.
 package io.github.lewin671.keduly.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -21,12 +25,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lewin671.keduly.R
 import io.github.lewin671.keduly.api.Activity
+import io.github.lewin671.keduly.api.Actor
 import io.github.lewin671.keduly.api.MePatch
 import io.github.lewin671.keduly.api.Opt
 import io.github.lewin671.keduly.api.Suggestion
 import io.github.lewin671.keduly.core.Times
 import java.time.LocalTime
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.jsonPrimitive
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -44,16 +50,34 @@ import io.github.lewin671.keduly.update.release
 
 private class ActivityData(val pending: List<Suggestion>, val recent: List<Activity>, val more: Boolean)
 
+private val ActorGrey = Color(0xFF8E8E93)
+
+/** The user's own actor icon is grey; an agent's keeps its colour. */
 @Composable
-private fun suggestionText(s: Suggestion): String {
+private fun ActorIcon(actor: Actor) {
+    val (icon, bg) = when (actor.kind) {
+        "user" -> KIcons.Person to ActorGrey
+        "agent" -> KIcons.Term to K.indigo
+        "caldav" -> KIcons.Phone to ActorGrey
+        else -> KIcons.Gear to ActorGrey
+    }
+    Box(
+        Modifier.size(28.dp).clip(RoundedCornerShape(7.dp)).background(bg),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+}
+
+@Composable
+private fun suggestionDescription(s: Suggestion): String {
     val f = LocalFmt.current
-    val slot = s.start?.let(f::slotLabel)
+    val eventStart = s.event?.get("start")?.let { runCatching { f.slotLabel(it.jsonPrimitive.content) }.getOrNull() }
+    val slot = s.start?.let(f::slotLabel) ?: eventStart
     return when (s.kind) {
-        "schedule_item" -> stringResource(R.string.pending_schedule, s.title, slot.orEmpty())
-        "create_item" -> if (slot != null) stringResource(R.string.pending_create_item_at, s.title, slot) else stringResource(R.string.pending_create_item, s.title)
-        "create_event" -> stringResource(R.string.pending_create_event, s.title, s.event?.get("start")?.let { runCatching { f.slotLabel(it.toString().trim('"')) }.getOrNull() }.orEmpty())
-        "move_event" -> stringResource(R.string.pending_move, s.title, slot.orEmpty())
-        else -> stringResource(R.string.activity_wants_delete, s.title)
+        "schedule_item" -> stringResource(R.string.suggest_plan_schedule, slot.orEmpty())
+        "create_item" -> if (slot != null) stringResource(R.string.suggest_plan_create_item_at, slot) else stringResource(R.string.suggest_plan_create_item)
+        "create_event" -> stringResource(R.string.suggest_plan_create_event, slot.orEmpty())
+        "move_event" -> if (eventStart != null && slot != null) stringResource(R.string.suggest_plan_move_from, eventStart, slot) else stringResource(R.string.suggest_plan_move, slot.orEmpty())
+        else -> ""
     }
 }
 
@@ -74,35 +98,62 @@ fun ActivityScreen() {
                 Blank(stringResource(R.string.activity_empty), stringResource(R.string.activity_empty_tip))
                 return@PageBody
             }
+            val deletions = data.pending.filter { it.kind.startsWith("delete") }
+            val plans = data.pending.filter { !it.kind.startsWith("delete") }
+            val waiting = deletions + plans
             Scroll {
-                if (data.pending.isNotEmpty()) {
-                    Sec(stringResource(R.string.activity_todo), data.pending.size.toString(), first = true)
-                    data.pending.forEachIndexed { k, suggestion ->
+                if (waiting.isNotEmpty()) {
+                    Sec(
+                        stringResource(R.string.activity_todo),
+                        if (plans.size <= 1) waiting.size.toString() else "",
+                        first = true,
+                        action = if (plans.size > 1) ({
+                            TextButton(enabled = !busy, onClick = {
+                                app.act { it.acceptAllSuggestions() }
+                            }) { Text(stringResource(R.string.activity_accept_all), fontSize = 15.sp, color = K.tint) }
+                        }) else null,
+                    )
+                    waiting.forEachIndexed { k, suggestion ->
                         val delete = suggestion.kind.startsWith("delete")
-                        Column(Modifier.fillMaxWidth().then(if (k == data.pending.lastIndex) Modifier else Modifier.hairline(K.sep)).padding(vertical = 10.dp)) {
-                            Text(suggestionText(suggestion), fontSize = 17.sp, lineHeight = 22.sp)
-                            if (suggestion.reason.isNotBlank()) Text(suggestion.reason, fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp))
-                            Text("${suggestion.actor.name} · ${f.stamp(suggestion.createdAt)}", fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp))
-                            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                PillButton(stringResource(R.string.suggest_reject), Modifier.weight(1f), enabled = !busy, height = 40.dp) { app.act { it.rejectSuggestion(suggestion.id) } }
-                                PillButton(stringResource(if (delete) R.string.activity_allow else R.string.suggest_accept), Modifier.weight(1f), primary = true, enabled = !busy, height = 40.dp) {
-                                    app.act { it.acceptSuggestion(suggestion.id) }
+                        val subtitle = listOfNotNull(
+                            if (delete) null else suggestionDescription(suggestion).takeIf { it.isNotBlank() },
+                            if (delete) suggestion.actor.name else null,
+                            suggestion.reason.takeIf { it.isNotBlank() },
+                        ).joinToString(" · ")
+                        Row(
+                            Modifier.fillMaxWidth().then(if (k == waiting.lastIndex) Modifier else Modifier.hairline(K.sep)).padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Box(Modifier.padding(top = 2.dp)) { ActorIcon(suggestion.actor) }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    if (delete) stringResource(R.string.activity_wants_delete, suggestion.title) else suggestion.title,
+                                    fontSize = 17.sp, lineHeight = 22.sp,
+                                )
+                                if (subtitle.isNotBlank()) Text(subtitle, fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp))
+                                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    PillButton(stringResource(R.string.suggest_reject), Modifier.weight(1f), enabled = !busy, height = 40.dp) { app.act { it.rejectSuggestion(suggestion.id) } }
+                                    PillButton(stringResource(if (delete) R.string.activity_allow else R.string.suggest_accept), Modifier.weight(1f), primary = true, enabled = !busy, height = 40.dp) {
+                                        app.act { it.acceptSuggestion(suggestion.id) }
+                                    }
                                 }
                             }
                         }
                     }
-                    if (data.pending.size > 1) MoreLink(stringResource(R.string.activity_accept_all), inset = false) { if (!busy) app.act { it.acceptAllSuggestions() } }
                 }
-                if (data.recent.isNotEmpty()) Sec(stringResource(R.string.activity_recent), first = data.pending.isEmpty())
+                if (data.recent.isNotEmpty()) Sec(stringResource(R.string.activity_recent), first = waiting.isEmpty())
                 data.recent.forEachIndexed { k, entry ->
                     Row(Modifier.fillMaxWidth().then(if (k == data.recent.lastIndex) Modifier else Modifier.hairline(K.sep)).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ActorIcon(entry.actor)
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(entry.summary, fontSize = 17.sp, lineHeight = 22.sp, color = if (entry.undone) K.label2 else K.label, textDecoration = if (entry.undone) TextDecoration.LineThrough else null)
-                            if (!entry.reason.isNullOrBlank()) Text(entry.reason, fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp))
-                            Text(
+                            val sub = listOfNotNull(
                                 "${if (entry.actor.kind == "user") stringResource(R.string.activity_you) else entry.actor.name} · ${f.stamp(entry.createdAt)}",
-                                fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp),
-                            )
+                                entry.reason?.takeIf { it.isNotBlank() },
+                            ).joinToString(" · ")
+                            Text(sub, fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(top = 2.dp))
                         }
                         // Each change can be undone, and an undone one applied again.
                         if (entry.undone) {

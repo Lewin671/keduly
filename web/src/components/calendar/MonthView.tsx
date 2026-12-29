@@ -20,6 +20,8 @@ interface Entry {
 
 function entriesOn(events: readonly CalEvent[], day: string): Entry[] {
   return events.flatMap((event): Entry[] => {
+    // Habits come round nearly every day: a month of them would hide everything else.
+    if (event.habit_id) return [];
     const pending = event.status !== 'confirmed';
     if (allDayOn(event, day)) return [{ event, allDay: true, pending, s: 0 }];
     const span = eventSpan(event, day);
@@ -29,17 +31,16 @@ function entriesOn(events: readonly CalEvent[], day: string): Entry[] {
 
 function MonthEntry({ entry, day }: { entry: Entry; day: string }): JSX.Element {
   const { event } = entry;
-  const isHabit = Boolean(event.habit_id);
-  const style = { '--c': isHabit && !event.project_id ? 'var(--purple)' : colorOf(event.project_id) };
+  const style = { '--c': colorOf(event.project_id) };
   const open = () => { calPop.value = { kind: 'event', event, day }; };
   if (entry.allDay) return <button class="me ad" title={event.title} style={style} onClick={open}>{event.title}</button>;
   const kind = suggestions.value.find(s => s.id === event.suggestion_id)?.kind;
-  const task = event.item_id !== null || isHabit || kind === 'schedule_item' || kind === 'create_item';
+  const task = event.item_id !== null || kind === 'schedule_item' || kind === 'create_item';
   const cls = ['me', task ? 'task' : 'event', entry.pending ? (event.status === 'tentative' ? 'tent' : 'leaving') : '', event.item_done ? 'done' : ''];
   return (
     <button class={cls.join(' ')} title={event.title} style={style} onClick={open}>
       <i />
-      <span class="mt">{isHabit ? `↻ ${event.title}` : event.title}</span>
+      <span class="mt">{event.title}</span>
       <span class="mx">{entry.pending ? t('cal.pending') : hhmm(wall(event.start!))}</span>
     </button>
   );

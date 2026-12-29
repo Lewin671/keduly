@@ -1,7 +1,7 @@
 // Every request the web app makes goes through this module, one function per endpoint of docs/api.md.
 import type {
   Activity, Area, Bootstrap, CalEvent, Config, Counts, EventWrite, Focus, FocusSession, FocusStats, FreeFocus, FreeSlot, Heading, Item, ItemFilters, ItemPage, ItemWrite,
-  LoginRequest, NewToken, OverviewProject, Project, ProjectColor, ProjectDetail, Quadrant, QuadrantKey, SessionWrite, Suggestion, TodayView, Token,
+  LoginRequest, NewToken, Project, ProjectColor, ProjectDetail, Quadrant, QuadrantKey, SessionWrite, Suggestion, TodayView, Token,
   UpcomingDay, User,
 } from './types';
 
@@ -159,7 +159,6 @@ export async function listItemsUpTo(filters: ItemFilters, count: number): Promis
 
 export const getToday = () => get<TodayView>('/today');
 export const getUpcoming = (from: string, to: string) => get<{ days: UpcomingDay[] }>('/upcoming', { from, to }).then(r => r.days);
-export const getOverview = () => get<{ projects: OverviewProject[] }>('/overview').then(r => r.projects);
 export const getMatrix = () => get<{ quadrants: Record<QuadrantKey, Quadrant> }>('/matrix').then(r => r.quadrants);
 
 /* ---------- events ---------- */

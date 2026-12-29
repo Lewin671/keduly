@@ -82,20 +82,18 @@ struct ProjectView: View {
             let loose = content.items.filter { item in !content.detail.headings.contains { $0.id == item.headingId } }
             if !loose.isEmpty {
                 Divider().padding(.top, 10)
-                ItemRows(items: loose, showProject: false)
+                ItemRows(items: loose, showProject: false, showToday: true)
             }
             ForEach(content.detail.headings.sorted { $0.position < $1.position }) { heading in
                 let items = content.items.filter { $0.headingId == heading.id }
                 if !items.isEmpty {
                     SectionHeader(heading.name, trailing: String(items.count))
-                    ItemRows(items: items, showProject: false)
+                    ItemRows(items: items, showProject: false, showToday: true)
                 }
             }
         }
         if !content.detail.habits.isEmpty {
-            SectionHeader(title: L("habit.heading"), trailing: String(content.detail.habits.count)) {
-                Image(systemName: "repeat").font(.app(15, .semibold)).foregroundStyle(Palette.purple)
-            }
+            SectionHeader(L("habit.heading"), trailing: String(content.detail.habits.count))
             HabitOccurrenceRows(records: content.detail.habits, showProject: false)
         }
         if project.doneCount > 0 {
@@ -117,7 +115,7 @@ struct ProjectView: View {
     }
 
     private func summary(_ content: Content) -> String? {
-        ProjectSummary.text(open: content.detail.project.openCount, unplanned: content.detail.unplannedCount, focusWeekMinutes: content.detail.focusWeekMinutes)
+        ProjectSummary.text(open: content.detail.project.openCount, focusWeekMinutes: content.detail.focusWeekMinutes)
     }
 }
 

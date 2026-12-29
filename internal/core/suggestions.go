@@ -304,10 +304,10 @@ func (op *Op) AcceptSuggestion(id string) (*api.Suggestion, *api.Activity, error
 	return out, &a, nil
 }
 
-// AcceptAll accepts every pending suggestion, oldest first, skipping (and
-// rejecting) the ones that can no longer be applied.
+// AcceptAll accepts every pending suggestion but the deletions, which each need a yes of their own.
+// It goes oldest first, skipping (and rejecting) the ones that can no longer be applied.
 func (op *Op) AcceptAll() (int, []string, error) {
-	rows, err := store.Suggestions.List(op.ctx, op.q, op.User.ID, "status = 'pending'")
+	rows, err := store.Suggestions.List(op.ctx, op.q, op.User.ID, "status = 'pending' AND kind NOT IN ('delete_item', 'delete_event')")
 	if err != nil {
 		return 0, nil, err
 	}

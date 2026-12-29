@@ -221,8 +221,6 @@ final class DecodingTests: XCTestCase {
         let days: [UpcomingDay] = try decode(Fixtures.upcoming, key: "days")
         XCTAssertEqual(days.first?.date, Day("2026-10-14"))
 
-        let overview: [OverviewProject] = try decode(Fixtures.overview, key: "projects")
-        XCTAssertEqual(overview.first?.total, 9)
 
         let matrix: Quadrants = try decode(Fixtures.matrix, key: "quadrants")
         XCTAssertEqual(matrix[.do].total, 8)

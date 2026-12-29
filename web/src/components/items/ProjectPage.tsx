@@ -30,7 +30,7 @@ function toggleFold(id: string): void {
   folded.value = next;
 }
 
-function ProjectMenu({ project }: { project: Project }): JSX.Element {
+function ProjectMenu({ project, onNewHeading }: { project: Project; onNewHeading: () => void }): JSX.Element {
   const [open, setOpen] = useState<'menu' | 'edit' | 'delete' | null>(null);
   const close = () => setOpen(null);
   const archive = async () => {
@@ -49,6 +49,7 @@ function ProjectMenu({ project }: { project: Project }): JSX.Element {
       {open === 'menu' && (
         <Popover onClose={close} class="menu right" label={t('project.menu')}>
           <button onClick={() => setOpen('edit')}>{t('project.edit')}</button>
+          <button onClick={() => { close(); onNewHeading(); }}>{t('heading.new')}</button>
           <button onClick={() => { void archive(); }}>{t('project.archive')}</button>
           <button class="danger" onClick={() => setOpen('delete')}>{t('project.delete')}</button>
         </Popover>
@@ -99,19 +100,17 @@ function HeadingSection({ heading, items }: { heading: Heading; items: Item[] })
       {!shut && (
         <>
           {d?.context.heading_id === heading.id && <DraftRow />}
-          <Rows items={items} opts={{ star: true }} />
+          <Rows items={items} opts={{ showToday: true }} />
         </>
       )}
     </>
   );
 }
 
-function NewHeading({ projectId }: { projectId: string }): JSX.Element {
-  const [adding, setAdding] = useState(false);
-  if (!adding) return <button class="morebtn flat" onClick={() => setAdding(true)}>{t('heading.new')}</button>;
+function NewHeading({ projectId, onDone }: { projectId: string; onDone: () => void }): JSX.Element {
   return (
     <div class="sec">
-      <InlineText class="sec-ed" value="" placeholder={t('heading.name')} label={t('heading.name')} autoFocus onSave={name => { void write(api.createHeading(projectId, name)); }} onDone={() => setAdding(false)} />
+      <InlineText class="sec-ed" value="" placeholder={t('heading.name')} label={t('heading.name')} autoFocus onSave={name => { void write(api.createHeading(projectId, name)); }} onDone={onDone} />
     </div>
   );
 }
@@ -124,6 +123,7 @@ export function ProjectPage({ id }: { id: string }): JSX.Element {
   const detail = useResource(`project:${id}`, () => api.getProject(id));
   const open = usePaged({ project_id: id }, { first: OPEN_BATCH, step: OPEN_BATCH });
   const [showDone, setShowDone] = useState(false);
+  const [adding, setAdding] = useState(false);
   const logged = usePaged({ project_id: id, status: 'done' }, { first: 10, step: 30, enabled: showDone });
 
   if (!project) return <Blank title={t('project.missing')} tip={t('project.missingTip')} />;
@@ -131,10 +131,10 @@ export function ProjectPage({ id }: { id: string }): JSX.Element {
   const day = today.value;
   const top = (
     <>
-      <ListHead icon={<Pie done={project.done_count} open={project.open_count} color={color} />} name={
+      <ListHead lead={<Pie done={project.done_count} open={project.open_count} color={color} />} name={
         <InlineText class="h2" value={project.name} label={t('project.name')} onSave={name => { void write(api.updateProject(id, { name })); }} />
-      } color={color}>
-        <ProjectMenu project={project} />
+      }>
+        <ProjectMenu project={project} onNewHeading={() => setAdding(true)} />
       </ListHead>
       <InlineText class="notes" multiline allowEmpty value={project.notes} placeholder={t('item.notes')} label={t('item.notes')} onSave={notes => { void write(api.updateProject(id, { notes })); }} />
     </>
@@ -148,7 +148,6 @@ export function ProjectPage({ id }: { id: string }): JSX.Element {
   const justDone = Object.values(held.value).filter(i => i.project_id === id && i.status === 'done');
   const loggedCount = Math.max(project.done_count - justDone.length, 0);
   const openCount = project.open_count;
-  const gaps = detail.data?.unplanned_count ?? 0;
   const loose = open.items.filter(i => !i.heading_id || !known.has(i.heading_id));
   const empty = !open.items.length && !justDone.length && !heads.length && !loggedCount;
 
@@ -158,19 +157,18 @@ export function ProjectPage({ id }: { id: string }): JSX.Element {
       {!empty && (
         <p class="summary">
           {t('project.open', { n: openCount })}
-          {openCount > 0 && detail.data ? (gaps ? t('project.unplanned', { n: gaps }) : t('project.allPlanned')) : ''}
           {detail.data && detail.data.focus_week_minutes > 0 ? t('project.focusWeek', { dur: span(detail.data.focus_week_minutes) }) : ''}
         </p>
       )}
       <EventsStrip events={detail.data?.upcoming_events ?? []} label={event => `${dayLabel(event.all_day ? event.start_date! : ymd(wall(event.start!)), day)} ${eventTime(event)}`} />
       {d && !d.context.heading_id && <DraftRow />}
-      {empty && !d ? <Blank title={t('project.empty')} tip={t('project.emptyTip')} /> : <Rows items={loose} opts={{ star: true }} />}
+      {empty && !d ? <Blank title={t('project.empty')} tip={t('project.emptyTip')} /> : <Rows items={loose} opts={{ showToday: true }} />}
       {heads.map(h => <HeadingSection key={h.id} heading={h} items={open.items!.filter(i => i.heading_id === h.id)} />)}
       <MoreButton rest={open.rest} step={OPEN_BATCH} loading={open.loading} onMore={open.more} />
-      <NewHeading projectId={id} />
+      {adding && <NewHeading projectId={id} onDone={() => setAdding(false)} />}
       {(detail.data?.habits.length ?? 0) > 0 && (
         <>
-          <div class="sec" style={{ '--c': 'var(--purple)' }}><Icon name="repeat" /><span>{t('habit.heading')}</span><em>{detail.data!.habits.length}</em></div>
+          <div class="sec"><span>{t('habit.heading')}</span><em>{detail.data!.habits.length}</em></div>
           <HabitRows occurrences={detail.data!.habits} hideProject />
         </>
       )}
@@ -182,7 +180,7 @@ export function ProjectPage({ id }: { id: string }): JSX.Element {
       {showDone && loggedCount > 0 && (
         !logged.items ? <Skeleton /> : (
           <>
-            <Rows items={logged.items.filter(i => !(i.id in held.value))} opts={{ star: true, doneDate: true }} />
+            <Rows items={logged.items.filter(i => !(i.id in held.value))} opts={{ doneDate: true, showToday: true }} />
             <MoreButton rest={logged.rest} step={30} loading={logged.loading} onMore={logged.more} />
           </>
         )

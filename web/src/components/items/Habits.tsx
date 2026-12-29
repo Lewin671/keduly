@@ -105,7 +105,7 @@ export function HabitRows({ occurrences, hideProject = false }: { occurrences: r
         const rightTime = occurrenceWallTime(o);
         const facts: JSX.Element[] = [<span class="rep">↻</span>];
         if (!hideProject && project) {
-          facts.push(<span><i class="pdot" style={{ '--c': colorOf(project.id) }} />{project.name}</span>);
+          facts.push(<span class="proj">{project.name}</span>);
         }
         if (o.duration_minutes > 0) facts.push(<span>{dur(o.duration_minutes)}</span>);
         if (isDone) facts.push(<span>{statusLabel(o)}</span>);
@@ -577,7 +577,7 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
     else if (o.status === 'skipped') skipCount++;
   }
 
-  const rangeText = weekOffset === 0 ? t('habit.thisWeek') : `${monthDay(fromDay, day)}–${monthDay(endDay, day)}`;
+  const rangeText = weekOffset === 0 ? t('habit.last7d') : `${monthDay(fromDay, day)}–${monthDay(endDay, day)}`;
   const weekCtrl = list.length > 0 ? (
     <div class="lh-end">
       <div class="cap week-cap">
@@ -595,7 +595,7 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
   ) : null;
 
   const head = (
-    <ListHead icon={<Icon name="repeat" />} name={t('habit.heading')} color="var(--purple)">
+    <ListHead name={t('habit.heading')}>
       {weekCtrl}
     </ListHead>
   );
@@ -640,16 +640,8 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
           </div>
           {active.map(h => {
             const col = habitColor(h.project_id);
-            const project = projectOf(h.project_id);
-            const meta = [project?.name ?? '', scheduleSummary(h)].filter(Boolean).join(' · ');
-            let hd = 0;
-            let ht = 0;
             const cells = days.map((d, idx) => {
               const o = byHabitAndDay.get(`${h.id}:${d}`);
-              if (o && o.status !== 'future') {
-                ht++;
-                if (o.status === 'done') hd++;
-              }
               const wd = letters[mondayIndex(d)] ?? '';
               const key = `${h.id}:${d}`;
               const sel = openCell === key;
@@ -670,7 +662,11 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
                     disabled={o.status === 'future'}
                     aria-label={`${h.title} ${monthDay(d, day)} ${statusLabel(o)}`}
                     aria-expanded={sel}
-                    onClick={() => setOpenCell(sel ? null : key)}
+                    onClick={() => {
+                      // Today's is ticked where it stands, as in Today; the others ask what to do.
+                      if (o.status === 'open' && d === day) void write(recordHabit(o.habit_id, o.date, { status: 'done' }));
+                      else setOpenCell(sel ? null : key);
+                    }}
                   />
                   {sel && <HabitCirclePop occurrence={o} right={idx >= 3} onClose={() => setOpenCell(null)} />}
                 </div>
@@ -691,9 +687,8 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
                   >
                     <div class="ht"><i class="pdot" style={{ '--c': col }} /><span>{h.title}</span></div>
                     <div class="hs">
-                      <span class="hstxt">{meta}</span>
+                      <span class="hstxt">{scheduleSummary(h)}</span>
                       {h.reminder_minutes !== null && h.reminder_minutes !== undefined && <Icon name="bell" />}
-                      <span class="hscore">{hd}/{ht}</span>
                     </div>
                   </button>
                   {cells}

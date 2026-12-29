@@ -422,7 +422,6 @@ These endpoints assemble what one screen needs in a single request.
 |---|---|
 | `GET /today` | `{ date, items, overdue, events, free_minutes, unplanned_minutes }` |
 | `GET /upcoming?from=&to=` | `{ days: [ { date, events, items } ] }` |
-| `GET /overview` | `{ projects: [ { project_id, total, items } ] }` |
 | `GET /matrix` | `{ quadrants: { do, plan, quick, later } }` |
 
 `GET /today`
@@ -438,9 +437,6 @@ These endpoints assemble what one screen needs in a single request.
 `GET /upcoming` takes two dates (inclusive, at most 62 days apart) and returns only days that have
 something. `items` are open items planned for that day, or due that day when they have no planned
 date. `events` exclude time blocks.
-
-`GET /overview` returns every project that has open items, each with its first 5 open items and
-the `total` number of open items. Load the rest with `GET /items?project_id=…`.
 
 `GET /matrix` returns, per quadrant, `{ total, unplanned, items }` with the first 6 items.
 `unplanned` counts items that have neither a time block nor a pending suggestion. Load the rest
@@ -469,7 +465,8 @@ with `GET /items?quadrant=…`.
 day. Days with nothing are omitted.
 
 `GET /free` returns the gaps of at least `duration` minutes between `work_start` and `work_end`
-on that day.
+on that day. What has passed is not free: a gap that has already begun starts at the next quarter of
+an hour.
 
 ### Focus
 
@@ -521,7 +518,7 @@ without a tomato yet does not break it.
 | `POST /suggestions` | `kind`, `reason`, and the inputs that kind requires | `201 { suggestion }` |
 | `POST /suggestions/{id}/accept` | | `{ suggestion, activity }` |
 | `POST /suggestions/{id}/reject` | | `{ suggestion }` |
-| `POST /suggestions/accept-all` | | `{ accepted, activity_ids }` |
+| `POST /suggestions/accept-all` | | `{ accepted, activity_ids }`. Accepts everything pending except deletions, which are only accepted one by one |
 | `DELETE /suggestions/{id}` | | `204`. Withdraws a pending suggestion |
 
 Deciding a suggestion requires a session cookie: an agent cannot accept its own proposals.

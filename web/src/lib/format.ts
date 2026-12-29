@@ -29,9 +29,12 @@ export function weekdayLong(day: string): string {
   return t('day.long').split(',')[mondayIndex(day)]!;
 }
 
+/** Within this many days a date needs no year: nobody takes 1月5日 for the one eleven months away. */
+const NEAR = 180;
+
 export function monthDay(day: string, today: string): string {
   const [y, m, d] = day.split('-').map(Number);
-  return y === Number(today.slice(0, 4)) ? t('date.md', { m: m!, d: d! }) : t('date.ymd', { y: y!, m: m!, d: d! });
+  return y === Number(today.slice(0, 4)) || Math.abs(daysBetween(today, day)) <= NEAR ? t('date.md', { m: m!, d: d! }) : t('date.ymd', { y: y!, m: m!, d: d! });
 }
 
 /** "今天", "明天", the weekday within the current week, otherwise the date. */
@@ -47,6 +50,7 @@ export function dayLabel(day: string, today: string): string {
 export function whenLabel(start: Date, today: string): string {
   const day = ymd(start);
   if (day === today) return hhmm(start);
+  if (day < today) return slotLabel(start, today);
   if (startOfWeek(day) === startOfWeek(today)) return `${weekdayShort(day)} ${hhmm(start)}`;
   return monthDay(day, today);
 }

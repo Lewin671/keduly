@@ -175,7 +175,8 @@ func (op *Op) gaps(date string, entries []entry) [][2]time.Time {
 	return out
 }
 
-// Free lists the gaps of at least minutes within the working hours of a date.
+// Free lists the gaps of at least minutes within the working hours of a date. What has passed is no
+// longer free: a gap that has begun is offered from the next quarter of an hour.
 func (op *Op) Free(date, minutes string) ([]api.Slot, error) {
 	date, err := ParseDate("date", date, op.today())
 	if err != nil {
@@ -193,8 +194,13 @@ func (op *Op) Free(date, minutes string) ([]api.Slot, error) {
 	if err != nil {
 		return nil, err
 	}
+	const quarter = 15 * time.Minute
+	next := op.Now.Add(quarter - time.Nanosecond).Truncate(quarter)
 	slots := []api.Slot{}
 	for _, gap := range op.gaps(date, entries) {
+		if gap[0].Before(next) {
+			gap[0] = next
+		}
 		if gap[1].Sub(gap[0]) >= time.Duration(n)*time.Minute {
 			slots = append(slots, api.Slot{Start: store.FormatTime(gap[0]), End: store.FormatTime(gap[1])})
 		}
@@ -267,35 +273,6 @@ func (op *Op) Upcoming(fromDate, toDate string) ([]api.Day, error) {
 		out = append(out, *d)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Date < out[j].Date })
-	return out, nil
-}
-
-// Overview lists every active project that has open items with its first five.
-func (op *Op) Overview() ([]api.OverviewProject, error) {
-	projects, err := store.Projects.List(op.ctx, op.q, op.User.ID, "archived = 0")
-	if err != nil {
-		return nil, err
-	}
-	rows, err := op.queryItems("status = 'open' AND project_id IS NOT NULL", nil, 0, 0)
-	if err != nil {
-		return nil, err
-	}
-	byProject := map[string][]*store.Item{}
-	for _, it := range rows {
-		byProject[*it.ProjectID] = append(byProject[*it.ProjectID], it)
-	}
-	out := []api.OverviewProject{}
-	for _, p := range projects {
-		open := byProject[p.ID]
-		if len(open) == 0 {
-			continue
-		}
-		items, err := op.renderItems(open[:min(5, len(open))])
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, api.OverviewProject{ProjectID: p.ID, Total: len(open), Items: items})
-	}
 	return out, nil
 }
 

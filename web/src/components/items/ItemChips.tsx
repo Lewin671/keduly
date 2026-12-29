@@ -1,11 +1,11 @@
 // The chips at the bottom of an item card. Each opens a small popover that changes one thing.
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import * as api from '../../api/client';
 import type { FreeSlot, Item, ItemWrite } from '../../api/types';
 import { t } from '../../i18n';
 import { atLocal, hhmm, snap, toUtc, ymd, wall } from '../../lib/dates';
-import { dayLabel, dueLabel, dur, slotLabel, span } from '../../lib/format';
+import { dayLabel, dueLabel, dur, span } from '../../lib/format';
 import { openTimer, startFocus, workingOn } from '../../state/focus';
 import { removeItem, saveItem, toggleImportant } from '../../state/items';
 import { colorOf, headings, now, projectOf, today } from '../../state/store';
@@ -42,8 +42,7 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
   const patch: Patch = (body, keepOpen) => apply(saved => api.updateItem(saved.id, body), keepOpen);
 
   const whenText = item.block ? `${dayLabel(ymd(wall(item.block.start)), day)} ${timeRange(item.block.start, item.block.end)}`
-    : item.suggestion ? t('item.pending', { slot: slotLabel(wall(item.suggestion.start), day) })
-    : item.planned_date ? (item.evening && item.planned_date === day ? t('when.tonight') : dayLabel(item.planned_date, day))
+    : item.planned_date ? (item.evening && item.planned_date === day ? t('when.tonight') : dayLabel(item.planned_date < day ? day : item.planned_date, day))
     : t('when.none');
 
   return (
@@ -66,9 +65,6 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
           </button>
           {chip === 'estimate' && <EstimatePop item={item} patch={patch} onClose={close} />}
         </span>
-        {item.id && item.status === 'open' && (workingOn(item.id)
-          ? <button class="ck go" onClick={openTimer}><Icon name="timer" />{t('focus.back')}</button>
-          : <button class="ck go" onClick={() => { void startFocus(item.id, item); }}><Icon name="play" />{t('focus.start')}</button>)}
         <span class="anch">
           <button class="ck" aria-expanded={chip === 'due'} onClick={() => toggle('due')}>
             <Icon name="flag" />{item.due_date ? t('due.label', { due: dueLabel(item.due_date, item.due_time, day) }) : t('due.none')}
@@ -87,7 +83,11 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
           </button>
           {chip === 'project' && <ProjectPop item={item} patch={patch} onClose={close} />}
         </span>
-        <span class="anch trash-anch">
+        <span class="acts">
+        {item.id && item.status === 'open' && (workingOn(item.id)
+          ? <button class="ck go" onClick={openTimer}><Icon name="timer" />{t('focus.back')}</button>
+          : <button class="ck go" onClick={() => { void startFocus(item.id, item); }}><Icon name="play" />{t('focus.start')}</button>)}
+        <span class="anch">
           <button class="ck trash" aria-expanded={chip === 'delete'} aria-label={t('common.delete')} onClick={() => toggle('delete')}><Icon name="trash" /></button>
           {chip === 'delete' && (
             <Popover onClose={close} class="narrow right" label={t('common.delete')}>
@@ -106,6 +106,7 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
             </Popover>
           )}
         </span>
+        </span>
       </div>
     </>
   );
@@ -122,18 +123,28 @@ function nextSlot(): string {
 }
 
 function WhenPop({ item, apply, onClose }: { item: Item; apply: Apply; onClose: () => void }): JSX.Element {
-  const slot = item.block ?? item.suggestion;
-  const [date, setDate] = useState(slot ? ymd(wall(slot.start)) : (item.planned_date ?? today.value));
+  // A time on a day that has passed is no use any more: the item is planned anew.
+  const held = item.block ?? item.suggestion;
+  const slot = held && ymd(wall(held.start)) >= today.value ? held : null;
+  const [date, setDate] = useState(slot ? ymd(wall(slot.start)) : (item.planned_date && item.planned_date > today.value ? item.planned_date : today.value));
   const [time, setTime] = useState(slot ? hhmm(wall(slot.start)) : nextSlot());
   const [minutes, setMinutes] = useState(
     item.block ? Math.max(15, Math.round((Date.parse(item.block.end) - Date.parse(item.block.start)) / 60_000)) : (item.estimate_minutes ?? 60),
   );
   const [free, setFree] = useState<FreeSlot[]>([]);
 
+  // Until a time is chosen, the first free slot is the one proposed.
+  const chosen = useRef(Boolean(slot));
+  const pickTime = (value: string) => { chosen.current = true; setTime(value); };
+
   // Free slots are a convenience; a failure only means none are offered.
   useEffect(() => {
     let live = true;
-    api.getFree(date, minutes).then(slots => { if (live) setFree(slots); }, () => { if (live) setFree([]); });
+    api.getFree(date, minutes).then(slots => {
+      if (!live) return;
+      setFree(slots);
+      if (!chosen.current && slots[0]) setTime(hhmm(wall(slots[0].start)));
+    }, () => { if (live) setFree([]); });
     return () => { live = false; };
   }, [date, minutes]);
 
@@ -149,7 +160,7 @@ function WhenPop({ item, apply, onClose }: { item: Item; apply: Apply; onClose: 
       <form class="form" onSubmit={event => { event.preventDefault(); if (date && time) void schedule(); }}>
         <div class="frow">
           <input class="fld grow" type="date" required value={date} aria-label={t('field.date')} onInput={event => setDate(event.currentTarget.value)} />
-          <input class="fld" type="time" required step={900} value={time} aria-label={t('field.start')} onInput={event => setTime(event.currentTarget.value)} />
+          <input class="fld" type="time" required step={900} value={time} aria-label={t('field.start')} onInput={event => pickTime(event.currentTarget.value)} />
         </div>
         <div class="seg small" role="group" aria-label={t('field.duration')}>
           {DURATIONS.map(m => (
@@ -160,7 +171,7 @@ function WhenPop({ item, apply, onClose }: { item: Item; apply: Apply; onClose: 
           <div class="slots">
             <span>{t('when.free')}</span>
             {free.slice(0, 4).map(s => (
-              <button type="button" class="tb" onClick={() => setTime(hhmm(wall(s.start)))}>{hhmm(wall(s.start))}</button>
+              <button type="button" class="tb" onClick={() => pickTime(hhmm(wall(s.start)))}>{hhmm(wall(s.start))}</button>
             ))}
           </div>
         )}

@@ -5,8 +5,10 @@ struct RowOptions: Equatable {
     var project = true
     /// Left out where the page already says the day.
     var plan = true
-    /// A star on what is planned for today.
-    var star = false
+    /// Names a plan for today, in a list that is not about a day.
+    var today = false
+    /// Left out in the matrix, where the quadrant says it.
+    var important = true
 }
 
 /// One item in a list, or its card when it is open.
@@ -40,13 +42,7 @@ struct ItemRow: View {
                 ItemFacts(item: item, showProject: options.project)
             }
             Spacer(minLength: 8)
-            ItemWhen(item: item, showPlan: options.plan)
-            if hovering && !item.isDone && !running {
-                Button { Task { await model.startFocus(on: item, nav) } } label: {
-                    Image(systemName: "play.circle").font(.app(15)).foregroundStyle(Palette.label2)
-                }
-                .buttonStyle(.plain).help(L("focus.start")).accessibilityLabel(L("focus.start"))
-            }
+            ItemWhen(item: item, showPlan: options.plan, showToday: options.today)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
@@ -72,79 +68,74 @@ struct ItemRow: View {
         .accessibilityIdentifier("item-\(item.title)")
     }
 
-    private var running: Bool { model.focus?.state == .work && model.focus?.session?.itemId == item.id }
-
     private var title: some View {
-        let starred = options.star && !item.isDone && (item.plannedDate.map { $0 <= model.today } ?? false)
-        return HStack(alignment: .firstTextBaseline, spacing: 4) {
-            if item.important && !item.isDone { Text("!").fontWeight(.heavy).foregroundStyle(Palette.orange).accessibilityLabel(L("item.important")) }
-            if starred { Image(systemName: "star.fill").font(.app(10)).foregroundStyle(Palette.star).accessibilityLabel(L("day.today")) }
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            if options.important && item.important && !item.isDone { Text("!").fontWeight(.heavy).foregroundStyle(Palette.orange).accessibilityLabel(L("item.important")) }
             Text(item.title).foregroundStyle(item.isDone ? Palette.label2 : Palette.label).strikethrough(item.isDone).lineLimit(2)
         }
         .font(.app(13.5))
     }
 }
 
-/// Under the title: project, estimate, tomatoes or time spent.
+/// Under the title, on one line: project, estimate, tomatoes or time spent, deadline. The project
+/// name gives way first.
 struct ItemFacts: View {
     @Environment(AppModel.self) private var model
     let item: Item
     var showProject = true
+
+    private struct Fact {
+        let text: String
+        var tomato = false
+        var hot = false
+    }
 
     var body: some View {
         let project = showProject ? model.project(item.projectId) : nil
         let facts = facts
         if project != nil || !facts.isEmpty {
             HStack(spacing: 4) {
-                if let project {
-                    ColorDot(color: Palette.project(project.color), size: 7)
-                    Text(project.name).lineLimit(1)
-                }
+                if let project { Text(project.name).lineLimit(1) }
                 ForEach(Array(facts.enumerated()), id: \.offset) { index, fact in
                     if index > 0 || project != nil { Text("·").foregroundStyle(Palette.label3) }
                     if fact.tomato { TomatoMark(size: 11) }
-                    Text(fact.text).fixedSize()
+                    Text(fact.text).foregroundStyle(fact.hot ? Palette.red : Palette.label2).fixedSize()
                 }
             }
             .font(.app(11.5)).foregroundStyle(Palette.label2)
         }
     }
 
-    private var facts: [(text: String, tomato: Bool)] {
-        var out: [(String, Bool)] = []
+    private var facts: [Fact] {
+        var out: [Fact] = []
         let spent = item.focus
         if item.isDone {
-            if spent.minutes > 0 { out.append((L("focus.took", Format.span(spent.minutes)), false)) }
-            if spent.tomatoes > 0 { out.append((String(spent.tomatoes), true)) }
+            if spent.minutes > 0 { out.append(Fact(text: L("focus.took", Format.span(spent.minutes)))) }
+            if spent.tomatoes > 0 { out.append(Fact(text: String(spent.tomatoes), tomato: true)) }
             return out
         }
-        if let estimate = item.estimateMinutes { out.append((Format.dur(estimate), false)) }
+        if let estimate = item.estimateMinutes { out.append(Fact(text: Format.dur(estimate))) }
         if spent.tomatoes > 0 {
             let need = FocusMath.tomatoesNeeded(estimateMinutes: item.estimateMinutes, tomatoMinutes: model.user?.focusMinutes ?? 25)
-            out.append((need > 0 ? "\(spent.tomatoes)/\(need)" : String(spent.tomatoes), true))
+            out.append(Fact(text: need > 0 ? "\(spent.tomatoes)/\(need)" : String(spent.tomatoes), tomato: true))
         } else if spent.minutes > 0 {
-            out.append((L("focus.used", Format.span(spent.minutes)), false))
+            out.append(Fact(text: L("focus.used", Format.span(spent.minutes))))
         }
+        if let due = ItemText.due(item, today: model.today) { out.append(Fact(text: due.text, hot: due.hot)) }
         return out
     }
 }
 
-/// On the right: the deadline with a flag, then when it will be done, or the countdown.
+/// On the right, only when it will be done: the time, the day, a proposal, or the countdown.
 struct ItemWhen: View {
     @Environment(AppModel.self) private var model
     let item: Item
     var showPlan = true
+    var showToday = false
 
     var body: some View {
         HStack(spacing: 10) {
             if !item.isDone {
-                if let due = ItemText.due(item, today: model.today) {
-                    HStack(spacing: 3) {
-                        Image(systemName: "flag").font(.app(10))
-                        Text(due.text)
-                    }
-                    .foregroundStyle(due.hot ? Palette.red : Palette.label2)
-                }
                 if let focus = model.focus, focus.state == .work, let session = focus.session, session.itemId == item.id {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         HStack(spacing: 4) {
@@ -155,10 +146,10 @@ struct ItemWhen: View {
                     }
                 } else if let suggestion = item.suggestion {
                     PendingTag(text: L("item.pending", Format.whenLabel(suggestion.start, zone: model.zone, today: model.today)))
-                } else if let block = item.block {
+                } else if let block = item.block, model.zone.day(of: block.start) >= model.today {
                     Text(Format.whenLabel(block.start, zone: model.zone, today: model.today)).foregroundStyle(Palette.label2)
-                } else if showPlan, let planned = item.plannedDate, planned != model.today {
-                    Text(Format.dayLabel(planned, today: model.today)).foregroundStyle(Palette.label2)
+                } else if showPlan, let planned = ItemText.planned(item, today: model.today, showToday: showToday) {
+                    Text(planned).foregroundStyle(Palette.label2)
                 }
             }
         }

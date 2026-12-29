@@ -16,10 +16,10 @@ enum Mode: String, CaseIterable {
 
 /// A list of the items mode. The raw value is how a window remembers where it was.
 enum ListRoute: Hashable, RawRepresentable {
-    case matrix, today, upcoming, all, inbox, habits, done
+    case matrix, today, upcoming, inbox, habits, done
     case project(String)
 
-    static let smart: [ListRoute] = [.matrix, .today, .upcoming, .all, .inbox, .habits, .done]
+    static let smart: [ListRoute] = [.matrix, .today, .upcoming, .inbox, .habits, .done]
 
     init?(rawValue: String) {
         if rawValue.hasPrefix("p:") { self = .project(String(rawValue.dropFirst(2))); return }
@@ -32,7 +32,6 @@ enum ListRoute: Hashable, RawRepresentable {
         case .matrix: return "matrix"
         case .today: return "today"
         case .upcoming: return "upcoming"
-        case .all: return "all"
         case .inbox: return "inbox"
         case .habits: return "habits"
         case .done: return "done"

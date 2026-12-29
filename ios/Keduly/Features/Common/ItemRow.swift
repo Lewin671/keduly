@@ -9,6 +9,10 @@ struct ItemRow: View {
     var showProject = true
     /// Left out where the page already says the day (Today, Upcoming).
     var showPlan = true
+    /// Names a plan for today, in a list that is not about a day.
+    var showToday = false
+    /// Left out in the matrix, where the quadrant says it.
+    var showImportant = true
     var last = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -48,7 +52,7 @@ struct ItemRow: View {
     }
 
     private var title: some View {
-        (Text(item.important ? "! " : "").foregroundStyle(Palette.orange).fontWeight(.heavy)
+        (Text(item.important && showImportant ? "! " : "").foregroundStyle(Palette.orange).fontWeight(.heavy)
             + Text(item.title).foregroundStyle(item.isDone ? Palette.label2 : Palette.label).strikethrough(item.isDone))
             .font(.app(17))
             .lineLimit(2)
@@ -73,10 +77,10 @@ struct ItemRow: View {
             .padding(.top, 2)
         } else if let suggestion = item.suggestion {
             PendingTag(text: L("item.pending", Format.whenLabel(suggestion.start, zone: model.zone, today: model.today))).padding(.top, 1)
-        } else if let block = item.block {
+        } else if let block = item.block, model.zone.day(of: block.start) >= model.today {
             side(Format.whenLabel(block.start, zone: model.zone, today: model.today))
-        } else if showPlan, let planned = item.plannedDate, planned != model.today {
-            side(Format.dayLabel(planned, today: model.today))
+        } else if showPlan, let planned = ItemText.planned(item, today: model.today, showToday: showToday) {
+            side(planned)
         }
     }
 
@@ -96,11 +100,8 @@ struct ItemRow: View {
             let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 0))
             layout {
                 if showProject {
-                    HStack(spacing: 5) {
-                        if let project { ColorDot(color: Palette.project(project.color)) }
-                        Text(project?.name ?? L("nav.inbox")).lineLimit(1).truncationMode(.tail)
-                    }
-                    .layoutPriority(0)
+                    Text(project?.name ?? L("nav.inbox")).lineLimit(1).truncationMode(.tail)
+                        .layoutPriority(0)
                 }
                 HStack(spacing: 0) {
                     ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
@@ -150,11 +151,13 @@ struct ItemRows: View {
     let items: [Item]
     var showProject = true
     var showPlan = true
+    var showToday = false
+    var showImportant = true
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                ItemRow(source: item, showProject: showProject, showPlan: showPlan, last: index == items.count - 1)
+                ItemRow(source: item, showProject: showProject, showPlan: showPlan, showToday: showToday, showImportant: showImportant, last: index == items.count - 1)
             }
         }
     }

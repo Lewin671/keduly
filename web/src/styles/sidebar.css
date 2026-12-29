@@ -5,7 +5,7 @@
 .mode button { flex: 1; }
 body[data-mode="cal"] #side-tasks, body[data-mode="cal"] #list, body[data-mode="tasks"] #side-cal, body[data-mode="tasks"] #cal, body[data-mode="tasks"] .only-cal { display: none; }
 .sbar-in { position: relative; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 9px; margin-bottom: 10px; border-radius: 9px; background: var(--fill); color: var(--label-2); transition: box-shadow .15s ease, background-color .15s ease; }
-.sbar-in:focus-within { background: var(--bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 40%, transparent); }
+.sbar-in:focus-within { background: var(--bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
 .sbar-in svg { width: 15px; height: 15px; stroke-width: 2; flex: none; }
 .sbar-in input { flex: 1; min-width: 0; border: 0; background: none; color: var(--label); font: inherit; font-size: 13.5px; outline: none; }
 .sbar-in input::placeholder { color: var(--label-2); }
@@ -31,9 +31,10 @@ body[data-mode="cal"] #side-tasks, body[data-mode="cal"] #list, body[data-mode="
 /* ---------- items: sidebar ---------- */
 .nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .nv { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 9px; border-radius: 8px; width: 100%; text-align: left; font-size: 14.5px; }
-.nv svg { color: var(--c); }
+.nv svg.i { color: var(--label-2); }
+.nv.on svg.i { color: var(--label); }
 .nv .n { margin-left: auto; color: var(--label-2); font-size: 13px; }
 .nv.on { background: var(--fill); }
-.nv.add { color: var(--label-2); margin-top: 8px; --c: var(--label-2); }
+.nv.add { color: var(--label-2); margin-top: 8px; }
 .area { font-size: 13px; font-weight: 700; padding: 18px 9px 4px; }
 .pie { width: 16px; height: 16px; flex: none; margin: 0 1px; }

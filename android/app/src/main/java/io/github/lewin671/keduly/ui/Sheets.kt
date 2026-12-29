@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,6 +49,7 @@ import io.github.lewin671.keduly.core.Times
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 
@@ -128,9 +130,16 @@ fun PlainField(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DayPickerDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
+fun DayPickerDialog(initial: LocalDate, onDismiss: () -> Unit, minDate: LocalDate? = null, onPick: (LocalDate) -> Unit) {
     // The picker counts in UTC days; the date it returns is a plain calendar date.
-    val state = rememberDatePickerState(initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+    val minMillis = minDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = minMillis == null || utcTimeMillis >= minMillis
+            override fun isSelectableYear(year: Int): Boolean = minDate == null || year >= minDate.year
+        },
+    )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -151,8 +160,8 @@ fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onPick: (LocalTime) ->
                 TimePicker(
                     state,
                     colors = TimePickerDefaults.colors(
-                        clockDialColor = K.wash(K.label, 0.07f, K.sheet), selectorColor = K.tint, containerColor = K.sheet,
-                        clockDialSelectedContentColor = K.onTint, clockDialUnselectedContentColor = K.label,
+                        clockDialColor = K.wash(K.label, 0.07f, K.sheet), selectorColor = K.tintFill, containerColor = K.sheet,
+                        clockDialSelectedContentColor = Color.White, clockDialUnselectedContentColor = K.label,
                         timeSelectorSelectedContainerColor = K.wash(K.tint, 0.2f, K.sheet), timeSelectorUnselectedContainerColor = K.wash(K.label, 0.07f, K.sheet),
                         timeSelectorSelectedContentColor = K.label, timeSelectorUnselectedContentColor = K.label,
                     ),
@@ -293,16 +302,19 @@ fun ItemSheet(id: String, close: () -> Unit) {
         GroupRow(
             stringResource(R.string.field_time),
             when {
-                item.suggestion != null -> stringResource(R.string.item_pending, f.whenLabel(item.suggestion.start))
                 item.block != null -> f.slotLabel(item.block.start)
-                item.plannedDate != null -> f.dayLabel(Times.date(item.plannedDate)) + if (item.evening) " · " + stringResource(R.string.when_tonight) else ""
+                item.plannedDate != null -> {
+                    val planDay = Times.date(item.plannedDate).let { if (it.isBefore(f.today)) f.today else it }
+                    if (item.evening && planDay == f.today) stringResource(R.string.when_tonight)
+                    else f.dayLabel(planDay) + if (item.evening) " · " + stringResource(R.string.when_tonight) else ""
+                }
                 else -> stringResource(R.string.when_none)
             },
             leading = { RowIcon(KIcons.Calendar, K.label2, 21.dp) },
         ) { dialog = "when" }
         GroupRow(
             stringResource(R.string.field_due), f.dueLabel(item) ?: stringResource(R.string.none),
-            valueColor = if (f.urgent(item) && !item.done) K.red else K.label2, leading = { RowIcon(KIcons.Flag, K.label2, 21.dp) },
+            valueColor = if (f.dueHot(item) && !item.done) K.red else K.label2, leading = { RowIcon(KIcons.Flag, K.label2, 21.dp) },
         ) { dialog = "due" }
         GroupRow(
             stringResource(R.string.field_estimate),
@@ -314,7 +326,7 @@ fun ItemSheet(id: String, close: () -> Unit) {
             leading = { RowIcon(KIcons.Folder, K.label2, 21.dp) },
         ) { dialog = "project" }
         GroupRow(
-            stringResource(R.string.item_important), last = true, leading = { RowIcon(KIcons.Bang, K.label2, 21.dp) },
+            stringResource(R.string.item_important), last = true, leading = { RowIcon(KIcons.Bang, if (item.important) K.orange else K.label2, 21.dp) },
             trailing = {
                 Switch(
                     item.important, { patch(ItemPatch(important = Opt.Put(it))) }, enabled = !busy,
@@ -372,6 +384,21 @@ fun PickRow(label: String, value: String, onClick: () -> Unit) {
     }
 }
 
+/** The day the scheduling dialog starts on: never a day in the past. */
+fun defaultScheduleDate(item: Item, today: LocalDate, zone: ZoneId): LocalDate {
+    val raw = item.block?.let { Times.wall(it.start, zone).toLocalDate() }
+        ?: item.suggestion?.let { Times.wall(it.start, zone).toLocalDate() }
+        ?: item.plannedDate?.let(Times::date)
+        ?: today
+    return if (raw.isBefore(today)) today else raw
+}
+
+private fun nextQuarter(nowMillis: Long, zone: ZoneId): LocalTime {
+    val now = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalTime()
+    val mins = ((now.minute + 14) / 15) * 15
+    return if (mins >= 60) LocalTime.of(minOf(now.hour + 1, 23), 0) else LocalTime.of(now.hour, mins)
+}
+
 /** When the item will be done: only a day, this evening, or a time block on the calendar. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -379,11 +406,18 @@ private fun WhenDialog(item: Item, onDismiss: () -> Unit) {
     val app = LocalApp.current
     val f = LocalFmt.current
     val busy by app.busy.collectAsStateWithLifecycle()
-    var day by remember { mutableStateOf(item.block?.let { f.day(it.start) } ?: item.plannedDate?.let(Times::date) ?: f.today) }
+    val existingSlot = (item.block?.start ?: item.suggestion?.start)?.takeIf { !f.day(it).isBefore(f.today) }
+    var day by remember { mutableStateOf(defaultScheduleDate(item, f.today, f.zone)) }
+    var startTime by remember { mutableStateOf(existingSlot?.let { f.wall(it).toLocalTime() } ?: nextQuarter(app.serverNow(), f.zone)) }
+    // Until the user picks a time, the first free slot of the selected day is proposed.
+    var timeChosen by remember { mutableStateOf(existingSlot != null) }
     var evening by remember { mutableStateOf(item.evening) }
     var picker by remember { mutableStateOf("") }
     val minutes = item.block?.let { maxOf(15, ((Times.instant(it.end).toEpochMilli() - Times.instant(it.start).toEpochMilli()) / 60_000).toInt()) } ?: item.estimateMinutes ?: 60
     val slots = usePage("free/$day/$minutes", day, minutes) { it.free(day.toString(), minutes) }
+    LaunchedEffect(day, slots.data) {
+        if (!timeChosen) slots.data?.firstOrNull()?.let { startTime = f.wall(it.start).toLocalTime() }
+    }
     fun schedule(start: LocalTime) {
         val from = Times.utc(day, start, f.zone)
         val to = Times.utc(Times.instant(from).plusSeconds(minutes * 60L))
@@ -395,19 +429,33 @@ private fun WhenDialog(item: Item, onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 PickRow(stringResource(R.string.field_date), "${f.dayLabel(day)} ${f.weekdayShort(day)}") { picker = "day" }
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                PickRow(stringResource(R.string.field_start), Times.hhmm(startTime)) { picker = "time" }
+                val freeSlots = slots.data.orEmpty().take(6)
+                if (freeSlots.isNotEmpty()) {
+                    Text(stringResource(R.string.when_free), fontSize = 13.sp, color = K.label2, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (slot in freeSlots) {
+                            val t = f.wall(slot.start).toLocalTime()
+                            val selected = t == startTime
+                            Chip(f.hhmm(slot.start), cell = if (selected) K.wash(K.tint, 0.2f, K.sheetCell) else K.fill, set = selected) {
+                                timeChosen = true
+                                startTime = t
+                            }
+                        }
+                    }
+                } else if (slots.data?.isEmpty() == true) {
+                    Text(stringResource(R.string.when_no_free), fontSize = 13.sp, color = K.label3, modifier = Modifier.padding(top = 4.dp))
+                }
+                PillButton(
+                    stringResource(R.string.when_schedule, f.dur(minutes)),
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    primary = true,
+                    enabled = !busy,
+                ) { schedule(startTime) }
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.when_tonight), fontSize = 16.sp, color = K.label, modifier = Modifier.weight(1f))
                     Switch(evening, { evening = it }, colors = SwitchDefaults.colors(checkedTrackColor = K.green, checkedThumbColor = androidx.compose.ui.graphics.Color.White))
                 }
-                Text(stringResource(R.string.when_schedule, f.dur(minutes)), fontSize = 13.sp, color = K.label2, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // The start of each free stretch of the working day that is long enough.
-                    for (slot in slots.data.orEmpty().take(6)) {
-                        Chip(f.hhmm(slot.start), cell = K.fill, set = true) { if (!busy) schedule(f.wall(slot.start).toLocalTime()) }
-                    }
-                    Chip(stringResource(R.string.when_custom), icon = KIcons.Clock, cell = K.fill) { picker = "time" }
-                }
-                if (slots.data?.isEmpty() == true) Text(stringResource(R.string.when_no_free), fontSize = 13.sp, color = K.label3)
             }
         },
         confirmButton = {
@@ -430,8 +478,15 @@ private fun WhenDialog(item: Item, onDismiss: () -> Unit) {
         },
     )
     when (picker) {
-        "day" -> DayPickerDialog(day, { picker = "" }) { day = it; picker = "" }
-        "time" -> TimeDialog(LocalTime.of(9, 0), { picker = "" }) { picker = ""; schedule(it) }
+        "day" -> DayPickerDialog(day, { picker = "" }, minDate = f.today) {
+            day = if (it.isBefore(f.today)) f.today else it
+            picker = ""
+        }
+        "time" -> TimeDialog(startTime, { picker = "" }) {
+            timeChosen = true
+            startTime = it
+            picker = ""
+        }
     }
 }
 

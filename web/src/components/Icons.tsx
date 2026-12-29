@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 
 export type IconName =
   | 'cal' | 'repeat' | 'week' | 'tray' | 'list' | 'checklist' | 'bell' | 'gear' | 'search' | 'plus' | 'pluscircle' | 'left' | 'right' | 'x'
-  | 'term' | 'phone' | 'star' | 'layers' | 'book' | 'flag' | 'clock' | 'moon' | 'grid' | 'person' | 'more' | 'trash' | 'copy' | 'timer' | 'chart' | 'play';
+  | 'term' | 'phone' | 'star' | 'book' | 'flag' | 'clock' | 'grid' | 'person' | 'more' | 'trash' | 'copy' | 'timer' | 'chart' | 'play';
 
 export function Sprite(): JSX.Element {
   return (
@@ -15,7 +15,7 @@ export function Sprite(): JSX.Element {
       <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11" /><circle cx="4.8" cy="7" r="1" fill="currentColor" /><circle cx="4.8" cy="12" r="1" fill="currentColor" /><circle cx="4.8" cy="17" r="1" fill="currentColor" /></symbol>
       <symbol id="i-checklist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M8.3 12.3l2.6 2.6 4.8-5.2" /></symbol>
       <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0" /></symbol>
-      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.49 5.47L10.61 3.21L13.39 3.21L13.51 5.47L15.55 6.32L17.23 4.80L19.20 6.77L17.68 8.45L18.53 10.49L20.79 10.61L20.79 13.39L18.53 13.51L17.68 15.55L19.20 17.23L17.23 19.20L15.55 17.68L13.51 18.53L13.39 20.79L10.61 20.79L10.49 18.53L8.45 17.68L6.77 19.20L4.80 17.23L6.32 15.55L5.47 13.51L3.21 13.39L3.21 10.61L5.47 10.49L6.32 8.45L4.80 6.77L6.77 4.80L8.45 6.32z" /><circle cx="12" cy="12" r="2.9" /></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L20 20" /></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
       <symbol id="i-pluscircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" /><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2" /></symbol>
@@ -24,12 +24,10 @@ export function Sprite(): JSX.Element {
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></symbol>
       <symbol id="i-term" viewBox="0 0 24 24"><path d="M5 8l4.5 4L5 16M12.5 16.5H19" /></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3" /><path d="M11 5.5h2" /></symbol>
-      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6-4.4-4.2 6-.9z" fill="currentColor" stroke="none" /></symbol>
-      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5zM3.5 13L12 17.5 20.5 13" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1.1 6L12 17l-5.4 2.8 1.1-6-4.4-4.2 6-.9z" /></symbol>
       <symbol id="i-book" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5" /><path d="M8.3 12.3l2.6 2.6 4.8-5.2" /></symbol>
       <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4.5M6 5h11.5l-2.4 3.6L17.5 12H6" /></symbol>
       <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></symbol>
-      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" fill="currentColor" stroke="none" /></symbol>
       <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></symbol>
       <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20a7.5 7.5 0 0115 0" /></symbol>
       <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /><circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none" /></symbol>

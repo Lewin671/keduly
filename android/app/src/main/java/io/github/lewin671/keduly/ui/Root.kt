@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -187,8 +188,8 @@ private fun Shell(startRoute: String?) {
                     }
                 },
                 floatingActionButton = {
-                    // Settings and approving a device are pages of values to edit; the add button would sit on top of them.
-                    if (route != "settings" && route != "approve") FloatingActionButton(
+                    // The focus tab, the activity log and the settings have nothing to add.
+                    if (tab !== TABS[2] && route?.endsWith("activity") != true && route != "settings" && route != "approve") FloatingActionButton(
                         onClick = {
                             app.sheet.value = when {
                                 tab === TABS[1] -> Sheet.EventForm(null, app.calendarDate.value ?: day)
@@ -198,7 +199,7 @@ private fun Shell(startRoute: String?) {
                                 else -> Sheet.NewItem()
                             }
                         },
-                        containerColor = K.tint, contentColor = K.onTint,
+                        containerColor = K.tintFill, contentColor = Color.White,
                     ) { Icon(KIcons.Plus, stringResource(if (tab === TABS[1]) R.string.event_new else R.string.item_new), Modifier.size(27.dp)) }
                 },
             ) { padding ->
@@ -209,7 +210,6 @@ private fun Shell(startRoute: String?) {
                         composable("today") { TodayScreen() }
                         composable("habits") { HabitsScreen() }
                         composable("upcoming") { UpcomingScreen() }
-                        composable("all") { AllScreen() }
                         composable("inbox") { InboxScreen() }
                         composable("done") { DoneScreen() }
                         composable("search") { SearchScreen() }
@@ -268,7 +268,8 @@ private fun NavHostController.open(app: AppModel, route: String) {
         }
         "project" -> app.boot.value?.projects?.firstOrNull()?.let { navigate("project/${it.id}") }
         "activity" -> navigate("${TABS[0].graph}/activity")
-        else -> navigate(route)
+        "matrix", "today", "habits", "upcoming", "inbox", "done", "search", "settings", "approve" -> navigate(route)
+        else -> navigate("matrix")
     }
 }
 
@@ -300,7 +301,7 @@ private fun TimerStrip(onClick: () -> Unit) {
         }
         Text(
             when (f.state) {
-                "rest" -> stringResource(R.string.focus_resting)
+                "rest" -> stringResource(if (f.roundDone == f.roundSize) R.string.focus_long_rest else R.string.focus_rest)
                 "over" -> stringResource(R.string.focus_earned, f.tomatoesToday)
                 else -> session.title.ifEmpty { stringResource(R.string.focus_free) }
             },

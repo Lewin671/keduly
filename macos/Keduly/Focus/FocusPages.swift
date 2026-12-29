@@ -41,18 +41,16 @@ struct FocusIdlePage: View {
 
     @ViewBuilder private func idle(_ focus: Focus) -> some View {
         let item = picked, minutes = model.user?.focusMinutes ?? 25
-        Text(L("focus.nth", focus.tomatoesToday + 1)).font(.app(14, .semibold)).foregroundStyle(Palette.label2)
-        Dial(color: Color(nsColor: model.focusColor(.idle, projectId: item?.projectId)), fraction: 1) {
-            DialFigures(time: FocusMath.mmss(Double(minutes * 60)), caption: L("dur.minutes", minutes))
+        Dial(color: Color(nsColor: model.focusColor(.idle, projectId: item?.projectId)), fraction: 0) {
+            DialFigures(time: FocusMath.mmss(Double(minutes * 60)))
         }
-        .padding(.top, 18)
         VStack(spacing: 3) {
             Text(item?.title ?? L("focus.free")).font(.app(18, .semibold)).lineLimit(2).multilineTextAlignment(.center)
             HStack(spacing: 5) {
                 if let item {
                     if let project = model.project(item.projectId) { ColorDot(color: Palette.project(project.color)) }
                     Text(model.project(item.projectId)?.name ?? L("nav.inbox"))
-                    if item.focus.tomatoes > 0 || item.estimateMinutes != nil { Text("· " + ItemText.earned(item, tomatoMinutes: minutes)) }
+                    if let facts = ItemText.focusFacts(item, tomatoMinutes: minutes) { Text("· " + facts) }
                 } else {
                     Text(L("focus.freeNote"))
                 }
@@ -63,8 +61,10 @@ struct FocusIdlePage: View {
         RoundMarks(focus: focus).padding(.top, 16)
         AsyncButton(L("focus.start")) { await model.startFocus(on: item, nav) }
             .buttonStyle(CapsuleButtonStyle(primary: true)).keyboardShortcut(.defaultAction).padding(.top, 24)
-        Text(focus.tomatoesToday > 0 || focus.minutesToday > 0 ? L("focus.todayTotal", focus.tomatoesToday, Format.span(focus.minutesToday)) : L("stats.noStreak"))
-            .font(.app(12)).foregroundStyle(Palette.label2).padding(.top, 14)
+        if focus.tomatoesToday > 0 || focus.minutesToday > 0 {
+            Text(L("focus.todayTotal", focus.tomatoesToday, Format.span(focus.minutesToday)))
+                .font(.app(12)).foregroundStyle(Palette.label2).padding(.top, 14)
+        }
     }
 
     /// Put away while it runs: the same page would only repeat the toolbar's capsule.
@@ -88,9 +88,10 @@ struct TimerPage: View {
         let colorNS = model.focusColor(focus.state, projectId: session.projectId), color = Color(nsColor: colorNS)
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            Text(label).font(.app(14, .semibold)).foregroundStyle(Palette.label2)
+            if let heading = focus.heading { Text(heading).font(.app(14, .semibold)).foregroundStyle(Palette.label2) }
             dial(color).padding(.top, 18)
-            subject.frame(maxWidth: 460).padding(.top, 22)
+            // The rest is on nothing, and the heading has said what it is.
+            if focus.state != .rest { subject.frame(maxWidth: 460).padding(.top, 22) }
             RoundMarks(focus: focus).padding(.top, 16)
             HStack(spacing: 10) { FocusActions(focus: focus, session: session, canFinish: canFinish) }.padding(.top, 26)
             Text(focus.state == .work ? L("focus.noPause") : " ").font(.app(12)).foregroundStyle(Palette.label2).padding(.top, 14)
@@ -114,14 +115,6 @@ struct TimerPage: View {
 
     private var canFinish: Bool { session.itemId != nil && item.value?.isDone != true }
 
-    private var label: String {
-        switch focus.state {
-        case .over: return L("focus.earned", focus.tomatoesToday)
-        case .rest: return focus.roundDone >= focus.roundSize ? L("focus.longRest") : L("focus.rest")
-        case .idle, .work: return L("focus.nth", focus.tomatoesToday + 1)
-        }
-    }
-
     @ViewBuilder private func dial(_ color: Color) -> some View {
         if focus.state == .over {
             Dial(color: color, fraction: 1) { TomatoMark(size: 92) }
@@ -129,29 +122,28 @@ struct TimerPage: View {
             TimelineView(.periodic(from: .now, by: 0.5)) { _ in
                 let now = model.serverNow
                 Dial(color: color, fraction: FocusMath.fractionLeft(end: session.end, plannedMinutes: session.plannedMinutes, now: now)) {
-                    DialFigures(time: FocusMath.mmss(FocusMath.secondsLeft(end: session.end, now: now)), caption: L("focus.until", model.zone.hhmm(session.end)))
+                    DialFigures(time: FocusMath.mmss(FocusMath.secondsLeft(end: session.end, now: now)),
+                                caption: focus.state == .work ? L("focus.until", model.zone.hhmm(session.end)) : nil)
                 }
             }
         }
     }
 
     private var subject: some View {
-        let project = model.project(session.projectId), rest = focus.state == .rest
+        let project = model.project(session.projectId)
         return VStack(spacing: 3) {
-            Text(rest ? L("focus.resting") : session.title.isEmpty ? L("focus.free") : session.title).font(.app(18, .semibold)).lineLimit(2).multilineTextAlignment(.center)
-            if !rest {
-                HStack(spacing: 5) {
-                    if let project { ColorDot(color: Palette.project(project.color)) }
-                    Text(project?.name ?? L(session.itemId == nil ? "focus.freeNote" : "nav.inbox")).foregroundStyle(Palette.label2)
-                    if let item = item.value, session.itemId != nil { Text("· " + ItemText.earned(item, tomatoMinutes: model.user?.focusMinutes ?? 25)).foregroundStyle(Palette.label2) }
-                    if session.itemId == nil {
-                        // The moment a tomato is over is when one knows what it was.
-                        Button(session.title.isEmpty && session.projectId == nil ? L("focus.file") : L("focus.refile")) { filing = true }.buttonStyle(.link)
-                            .popover(isPresented: $filing, arrowEdge: .bottom) { FilingPopover(session: session).accountEnvironment(model) }
-                    }
+            Text(session.title.isEmpty ? L("focus.free") : session.title).font(.app(18, .semibold)).lineLimit(2).multilineTextAlignment(.center)
+            HStack(spacing: 5) {
+                if let project { ColorDot(color: Palette.project(project.color)) }
+                Text(project?.name ?? L(session.itemId == nil ? "focus.freeNote" : "nav.inbox")).foregroundStyle(Palette.label2)
+                if session.itemId != nil, let facts = item.value.flatMap({ ItemText.focusFacts($0, tomatoMinutes: model.user?.focusMinutes ?? 25) }) { Text("· " + facts).foregroundStyle(Palette.label2) }
+                if session.itemId == nil {
+                    // The moment a tomato is over is when one knows what it was.
+                    Button(session.title.isEmpty && session.projectId == nil ? L("focus.file") : L("focus.refile")) { filing = true }.buttonStyle(.link)
+                        .popover(isPresented: $filing, arrowEdge: .bottom) { FilingPopover(session: session).accountEnvironment(model) }
                 }
-                .font(.app(13))
             }
+            .font(.app(13))
         }
     }
 }
@@ -194,7 +186,7 @@ struct FocusActions: View {
 
     @ViewBuilder private func button(_ title: String, primary: Bool = false, action: @escaping () async -> Void) -> some View {
         if compact {
-            if primary { AsyncButton(title, action: action).buttonStyle(.borderedProminent) } else { AsyncButton(title, action: action).buttonStyle(.bordered) }
+            if primary { AsyncButton(title, action: action).buttonStyle(.borderedProminent).tint(Palette.tintFill) } else { AsyncButton(title, action: action).buttonStyle(.bordered) }
         } else {
             AsyncButton(title, action: action).buttonStyle(CapsuleButtonStyle(primary: primary))
         }

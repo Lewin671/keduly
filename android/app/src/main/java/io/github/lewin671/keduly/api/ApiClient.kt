@@ -248,7 +248,6 @@ class ApiClient(
     suspend fun recordHabit(id: String,date: String,body: JsonObject): HabitOccurrence = send("PATCH","habits/$id/occurrences/$date","occurrence",body)
     suspend fun today(): TodayView = get("today", null)
     suspend fun upcoming(from: String, to: String): List<UpcomingDay> = get("upcoming", "days", "from" to from, "to" to to)
-    suspend fun overview(): List<OverviewProject> = get("overview", "projects")
     suspend fun matrix(): Quadrants = get("matrix", "quadrants")
 
     /* ---------- events ---------- */

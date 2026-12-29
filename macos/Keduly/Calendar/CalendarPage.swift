@@ -18,7 +18,8 @@ struct CalendarPage: View {
             switch nav.span {
             case .day: TimeGrid(days: [day], store: store, hidden: HiddenProjects.ids(hidden)).id("day")
             case .week: TimeGrid(days: (0..<7).map { day.startOfWeek.adding(days: $0) }, store: store, hidden: HiddenProjects.ids(hidden)).id("week")
-            case .month: MonthGrid(day: day, events: visible(range))
+            // Habits come round nearly every day: a month of them would hide everything else.
+            case .month: MonthGrid(day: day, events: visible(range).filter { $0.habitId == nil })
             case .year: YearGrid(year: day.year)
             }
         }
@@ -60,7 +61,7 @@ struct CalendarPage: View {
     private var title: some View {
         let parts: (String, String)
         switch nav.span {
-        case .day: parts = (day.year == model.today.year ? L("date.md", day.month, day.day) : L("date.ymd", day.year, day.month, day.day), Format.weekdayLong(day))
+        case .day: parts = (Format.monthDay(day, today: model.today), Format.weekdayLong(day))
         case .week:
             // The Thursday decides which month and year a week belongs to.
             let thursday = day.startOfWeek.adding(days: 3)

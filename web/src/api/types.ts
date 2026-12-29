@@ -227,12 +227,6 @@ export interface UpcomingDay {
   items: Item[];
 }
 
-export interface OverviewProject {
-  project_id: string;
-  total: number;
-  items: Item[];
-}
-
 export type QuadrantKey = 'do' | 'plan' | 'quick' | 'later';
 
 export interface Quadrant {

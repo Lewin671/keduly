@@ -11,7 +11,6 @@ import { dayLabel, span, weekdayShort } from '../../lib/format';
 import { serverTime, sessionTitle } from '../../state/focus';
 import { useResource } from '../../state/resource';
 import { colorOf, projectOf, today } from '../../state/store';
-import { Icon } from '../Icons';
 import { Blank, ListHead, LoadFailed, Skeleton } from '../items/parts';
 import { Tom } from './parts';
 import { SessionPop } from './SessionPop';
@@ -52,7 +51,7 @@ export function Stats(): JSX.Element {
   const [all, setAll] = useState(false);
   /** The record whose popover is open. */
   const [filing, setFiling] = useState<string | null>(null);
-  const head = <ListHead icon={<Icon name="chart" />} name={t('focus.stats')} color="var(--blue)" />;
+  const head = <ListHead name={t('focus.stats')} />;
   if (stats.failed || log.failed) return <div class="list">{head}<LoadFailed retry={() => { stats.reload(); log.reload(); }} /></div>;
   if (!stats.data || !log.data) return <div class="list">{head}<Skeleton /></div>;
 

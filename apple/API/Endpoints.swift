@@ -203,9 +203,6 @@ extension APIClient {
         try await get("/upcoming", ["from": from.description, "to": to.description], key: "days")
     }
 
-    func overview() async throws -> [OverviewProject] {
-        try await get("/overview", key: "projects")
-    }
 
     func matrix() async throws -> Quadrants {
         try await get("/matrix", key: "quadrants")
@@ -304,7 +301,7 @@ extension APIClient {
         try await send("POST", "/activity/\(id)/redo", key: "activity")
     }
 
-    /// Accepts every pending suggestion at once.
+    /// Accepts every pending suggestion but the deletions, which the server leaves out.
     func acceptAllSuggestions() async throws {
         try await sendDiscarding("POST", "/suggestions/accept-all")
     }

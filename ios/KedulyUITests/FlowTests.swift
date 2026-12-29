@@ -150,7 +150,7 @@ final class FlowTests: XCTestCase {
         launch("lists")
         wait(element("list-四象限"))
         shot("01-lists")
-        for (list, heading, name) in [("今天", "逾期", "03-today"), ("计划", "明天", "13-upcoming"), ("全部", "团队事务", "14-all"), ("收件箱", "给自行车打气", "15-inbox"), ("已完成", "画出三个栏的草图", "16-done")] {
+        for (list, heading, name) in [("今天", "逾期", "03-today"), ("计划", "明天", "13-upcoming"), ("收件箱", "给自行车打气", "15-inbox"), ("已完成", "画出三个栏的草图", "16-done")] {
             tap("list-\(list)")
             wait(text(heading))
             shot(name)

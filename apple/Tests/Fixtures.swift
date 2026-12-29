@@ -232,7 +232,6 @@ enum Fixtures {
 
     static let upcoming = #"{ "days": [ { "date": "2026-10-14", "habits": [], "events": [ \#(eventBody) ], "items": [ \#(itemBody) ] } ] }"#
 
-    static let overview = #"{ "projects": [ { "project_id": "cccccccccccccccc", "total": 9, "items": [ \#(itemBody) ] } ] }"#
 
     static let matrix = """
     { "quadrants": {

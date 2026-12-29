@@ -3,6 +3,7 @@ package httpapi_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/Lewin671/keduly/internal/api"
 	"github.com/Lewin671/keduly/internal/testutil"
@@ -123,7 +124,8 @@ func TestFree(t *testing.T) {
 	if got := slots("date=" + day + "&duration=90"); len(got) != 1 || got[0] != want[0] {
 		t.Fatalf("90-minute slots %+v", got)
 	}
-	if got := slots("date=" + day + "&duration=30"); len(got) != 4 || got[0].Start != "2026-10-13T01:30:00Z" {
+	// The clock reads 10:00: the free half hour before that is over.
+	if got := slots("date=" + day + "&duration=30"); len(got) != 3 || got[0] != want[0] {
 		t.Fatalf("30-minute slots %+v", got)
 	}
 	// An empty day is one slot spanning the working hours, in the user's zone.
@@ -140,20 +142,32 @@ func TestFree(t *testing.T) {
 		t.Fatalf("narrow window %+v", got)
 	}
 	me.Call("PATCH", "/me", M{"timezone": "America/New_York", "work_start": "09:00", "work_end": "18:00"}, http.StatusOK, nil)
-	// In New York the clock reads 22:00 on the 12th; that day's window is 13:00Z-22:00Z.
+	// In New York the clock reads 22:00 on the 12th; a day's window is 13:00Z-22:00Z.
 	var today api.Today
 	me.Call("GET", "/today", nil, http.StatusOK, &today)
 	if today.Date != "2026-10-12" {
 		t.Fatalf("today in New York %s", today.Date)
 	}
-	if got := slots("date=2026-10-12&duration=60"); len(got) != 1 || got[0] != (api.Slot{Start: "2026-10-12T13:00:00Z", End: "2026-10-12T22:00:00Z"}) {
+	if got := slots("date=2026-10-20&duration=60"); len(got) != 1 || got[0] != (api.Slot{Start: "2026-10-20T13:00:00Z", End: "2026-10-20T22:00:00Z"}) {
 		t.Fatalf("New York slots %+v", got)
 	}
 	wantCode(t, me, "PATCH", "/me", M{"work_start": "19:00"}, 400, "invalid_request")
 	wantCode(t, me, "PATCH", "/me", M{"timezone": "Nowhere"}, 400, "invalid_request")
 }
 
-func TestUpcomingOverviewMatrixHeat(t *testing.T) {
+func TestFreeFromNow(t *testing.T) {
+	s, me := setup(t)
+	s.SetNow(testutil.Clock.Add(5 * time.Minute))
+	var resp struct {
+		Slots []api.Slot `json:"slots"`
+	}
+	me.Call("GET", "/free?date="+day+"&duration=60", nil, http.StatusOK, &resp)
+	if len(resp.Slots) != 1 || resp.Slots[0].Start != "2026-10-13T02:15:00Z" {
+		t.Fatalf("slots at 10:05 %+v", resp.Slots)
+	}
+}
+
+func TestUpcomingMatrixHeat(t *testing.T) {
 	me, _ := seedDay(t)
 	var up struct {
 		Days []api.Day `json:"days"`
@@ -201,18 +215,5 @@ func TestUpcomingOverviewMatrixHeat(t *testing.T) {
 	me.Call("GET", "/matrix", nil, http.StatusOK, &matrix)
 	if l := matrix.Quadrants["later"]; l.Total != 7 || len(l.Items) != 6 {
 		t.Fatalf("a quadrant shows at most six items: %+v", l)
-	}
-
-	project := mkProject(t, me, "Big")
-	empty := mkProject(t, me, "Empty")
-	for i := 0; i < 7; i++ {
-		mkItem(t, me, M{"title": "task", "project_id": project.ID})
-	}
-	var overview struct {
-		Projects []api.OverviewProject `json:"projects"`
-	}
-	me.Call("GET", "/overview", nil, http.StatusOK, &overview)
-	if len(overview.Projects) != 1 || overview.Projects[0].ProjectID != project.ID || overview.Projects[0].Total != 7 || len(overview.Projects[0].Items) != 5 {
-		t.Fatalf("overview %+v (empty project %s must be left out)", overview.Projects, empty.ID)
 	}
 }

@@ -89,10 +89,11 @@ fun HabitsScreen() {
         actions = {
             if (habits.isNotEmpty()) {
                 WeekCapsule(
-                    label = if (weekOffset == 0) stringResource(R.string.habit_this_week) else shortRange(startDay, endDay),
+                    label = if (weekOffset == 0) stringResource(R.string.habit_last_7d) else shortRange(startDay, endDay),
+                    canNext = weekOffset < 0,
                     onPrev = { weekOffset -= 1 },
                     onReset = { weekOffset = 0 },
-                    onNext = { weekOffset += 1 },
+                    onNext = { if (weekOffset < 0) weekOffset += 1 },
                 )
             }
         },
@@ -109,15 +110,19 @@ fun HabitsScreen() {
             val lookup = remember(data.records) { data.records.associateBy { "${it.habitId}|${it.planDate}" } }
             val relevant = data.records.filter { it.habitId in activeIds && it.status != "future" }
             val doneCount = relevant.count { it.status == "done" }
+            val skipCount = relevant.count { it.status == "skipped" }
             val needsReminderNotice = !remindersEnabled && active.any { it.reminderMinutes != null }
 
             Scroll {
-                Text(
-                    "${fullRange(startDay, endDay)} · ${stringResource(R.string.habit_summary_7d, doneCount, relevant.size)}",
-                    fontSize = 13.sp,
-                    color = K.label2,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
-                )
+                if (active.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.habit_summary_7d, doneCount, relevant.size) +
+                            if (skipCount > 0) stringResource(R.string.habit_summary_skip, skipCount) else "",
+                        fontSize = 15.sp,
+                        color = K.label2,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
+                    )
+                }
 
                 if (needsReminderNotice) {
                     Group(Modifier.padding(bottom = 14.dp)) {
@@ -125,7 +130,7 @@ fun HabitsScreen() {
                             Modifier.fillMaxWidth().clickable { nav.go("settings") }.padding(horizontal = 14.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(KIcons.Bell, null, tint = K.orange, modifier = Modifier.size(18.dp))
+                            Icon(KIcons.Bell, null, tint = K.label2, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 stringResource(R.string.habit_remind_banner),
@@ -151,7 +156,13 @@ fun HabitsScreen() {
                                 lookup = lookup,
                                 last = index == active.lastIndex,
                                 onEdit = { app.sheet.value = Sheet.HabitRule(habit) },
-                                onSelect = { occ -> app.sheet.value = Sheet.HabitOcc(occ.habitId, occ.date, occ) },
+                                onSelect = { occ ->
+                                    if (occ.status == "open" && occ.planDate == f.today.toString()) {
+                                        if (!busy) app.act { api -> api.recordHabit(occ.habitId, occ.date, buildJsonObject { put("status", "done") }) }
+                                    } else {
+                                        app.sheet.value = Sheet.HabitOcc(occ.habitId, occ.date, occ)
+                                    }
+                                },
                             )
                         }
                     }
@@ -207,29 +218,28 @@ fun HabitsScreen() {
 }
 
 @Composable
-private fun WeekCapsule(label: String, onPrev: () -> Unit, onReset: () -> Unit, onNext: () -> Unit) {
-    Row(
-        Modifier.padding(end = 8.dp).clip(CircleShape).background(K.fill).padding(horizontal = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onPrev),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(KIcons.Left, stringResource(R.string.habit_prev_week), tint = K.label, modifier = Modifier.size(14.dp))
-        }
-        Text(
-            label,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            color = K.label,
-            modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onReset).padding(horizontal = 6.dp, vertical = 6.dp),
-        )
-        Box(
-            Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onNext),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(KIcons.Right, stringResource(R.string.habit_next_week), tint = K.label, modifier = Modifier.size(14.dp))
+private fun WeekCapsule(label: String, canNext: Boolean, onPrev: () -> Unit, onReset: () -> Unit, onNext: () -> Unit) {
+    Box(Modifier.padding(end = 8.dp).height(48.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.matchParentSize().padding(vertical = 8.dp).clip(CircleShape).background(K.fill))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onPrev),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(KIcons.Left, stringResource(R.string.habit_prev_week), tint = K.label, modifier = Modifier.size(14.dp))
+            }
+            Box(
+                Modifier.height(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onReset).padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = K.label)
+            }
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(enabled = canNext, role = Role.Button, onClick = onNext),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(KIcons.Right, stringResource(R.string.habit_next_week), tint = if (canNext) K.label else K.label3, modifier = Modifier.size(14.dp))
+            }
         }
     }
 }
@@ -246,14 +256,12 @@ private fun HabitCardRow(
     val f = LocalFmt.current
     val project = projectOf(habit.projectId)
     val accent = habitColor(project)
-    val scheduled = days.mapNotNull { lookup["${habit.id}|$it"] }.filter { it.status != "future" }
-    val done = scheduled.count { it.status == "done" }
 
     Column(
         Modifier.fillMaxWidth().then(if (last) Modifier else Modifier.hairline(K.sep, start = 16.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onEdit),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onEdit),
             verticalAlignment = Alignment.Top,
         ) {
             Dot(accent, 9.dp, Modifier.padding(top = 6.dp))
@@ -268,22 +276,24 @@ private fun HabitCardRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    habitSummary(habit, project),
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                    color = K.label2,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
+                Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        habitSummary(habit),
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        color = K.label2,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (habit.reminderMinutes != null) {
+                        Spacer(Modifier.width(5.dp))
+                        Icon(KIcons.Bell, stringResource(R.string.habit_reminder), tint = K.label2, modifier = Modifier.size(12.dp))
+                    }
+                }
             }
             Spacer(Modifier.width(8.dp))
-            Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("$done/${scheduled.size}", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = K.label2)
-                Spacer(Modifier.width(5.dp))
-                Icon(KIcons.Right, null, tint = K.label3, modifier = Modifier.size(13.dp))
-            }
+            Icon(KIcons.Right, null, tint = K.label3, modifier = Modifier.padding(top = 5.dp).size(13.dp))
         }
 
         Spacer(Modifier.height(10.dp))
@@ -291,25 +301,26 @@ private fun HabitCardRow(
             for (day in days) {
                 val isToday = day == f.today
                 val occ = lookup["${habit.id}|$day"]
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                val cellMod = if (occ != null) {
+                    val desc = "${habit.title} ${f.dayLabel(day)} ${statusLabel(occ.status)}"
+                    Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Button) { onSelect(occ) }
+                        .semantics { contentDescription = desc }
+                } else {
+                    Modifier.weight(1f).heightIn(min = 48.dp)
+                }
+                Column(cellMod, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(
                         f.weekdayLetter(day),
                         fontSize = 11.sp,
                         fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (isToday) K.tint else K.label3,
+                        color = if (isToday) K.red else K.label3,
                     )
                     Spacer(Modifier.height(5.dp))
                     if (occ != null) {
-                        val desc = "${habit.title} ${f.dayLabel(day)} ${statusLabel(occ.status)}"
-                        Box(
-                            Modifier.size(34.dp, 28.dp).clip(CircleShape).clickable(role = Role.Button) { onSelect(occ) }
-                                .semantics { contentDescription = desc },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            HabitCircle(occ.status, accent, isToday)
-                        }
+                        HabitCircle(occ.status, accent, isToday)
                     } else {
-                        Box(Modifier.size(34.dp, 28.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
                             Dot(K.label3.copy(alpha = 0.45f), 4.dp)
                         }
                     }
@@ -359,14 +370,13 @@ private fun HabitCircle(status: String, color: Color, isToday: Boolean) {
 
 @Composable
 private fun PausedHabitRow(habit: Habit, enabled: Boolean, onEdit: () -> Unit, onResume: () -> Unit) {
-    val project = projectOf(habit.projectId)
     Row(
         Modifier.fillMaxWidth().drawBehindTopLine(K.sep, 16.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).clickable(onClick = onEdit)) {
             Text(habit.title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = K.label2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(habitSummary(habit, project), fontSize = 12.sp, color = K.label3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(habitSummary(habit), fontSize = 12.sp, color = K.label3, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(10.dp))
         Box(
@@ -435,9 +445,10 @@ fun HabitOccurrenceRows(rows: List<HabitOccurrence>, showProject: Boolean = true
                         Icon(KIcons.Repeat, null, tint = K.label2, modifier = Modifier.size(12.dp))
                         if (showProject && project != null) {
                             Text(" · ", fontSize = 13.sp, color = K.label3)
-                            Dot(K.project(project.color), 7.dp)
-                            Spacer(Modifier.width(5.dp))
-                            Text(project.name, fontSize = 13.sp, color = K.label2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                project.name, fontSize = 13.sp, color = K.label2, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                            )
                         }
                         if (o.durationMinutes > 0) {
                             Text(" · ", fontSize = 13.sp, color = K.label3)
@@ -546,7 +557,7 @@ fun HabitRuleSheet(habit: Habit?, close: () -> Unit) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.size(36.dp).clip(CircleShape)
-                        .background(if (selected) K.tint else K.sheetCell)
+                        .background(if (selected) K.tintFill else K.sheetCell)
                         .then(if (selected) Modifier else Modifier.border(0.75.dp, K.sep, CircleShape))
                         .clickable(role = Role.Checkbox) {
                             days = if (selected) {
@@ -561,7 +572,7 @@ fun HabitRuleSheet(habit: Habit?, close: () -> Unit) {
                         letters[d - 1],
                         fontSize = 15.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (selected) K.onTint else K.label,
+                        color = if (selected) Color.White else K.label,
                     )
                 }
             }
@@ -855,10 +866,6 @@ private fun buildHabitBody(
     habit?.let { put("version", it.version) }
 }
 
-private fun fullRange(start: LocalDate, end: LocalDate): String =
-    if (start.monthValue == end.monthValue) "${start.monthValue}月${start.dayOfMonth}日–${end.dayOfMonth}日"
-    else "${start.monthValue}月${start.dayOfMonth}日–${end.monthValue}月${end.dayOfMonth}日"
-
 private fun shortRange(start: LocalDate, end: LocalDate): String =
     if (start.monthValue == end.monthValue) "${start.monthValue}/${start.dayOfMonth}–${end.dayOfMonth}"
     else "${start.monthValue}/${start.dayOfMonth}–${end.monthValue}/${end.dayOfMonth}"
@@ -873,10 +880,9 @@ private fun occurrenceClock(o: HabitOccurrence, f: Fmt): String? {
 }
 
 @Composable
-private fun habitSummary(habit: Habit, project: Project?): String {
+private fun habitSummary(habit: Habit): String {
     val f = LocalFmt.current
     val parts = buildList {
-        if (project != null) add(project.name)
         add(weekdaysLabel(habit.weekdays))
         if (habit.time.isNotBlank()) add(if (habit.dayOffset == 1) "次日 ${habit.time}" else habit.time)
         else add(stringResource(R.string.habit_untimed_short))

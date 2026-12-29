@@ -30,11 +30,11 @@ struct MatrixView: View {
     @ViewBuilder private func section(_ key: QuadrantKey, _ quadrant: Quadrant) -> some View {
         let items = full[key] ?? quadrant.items
         SectionHeader(L("matrix.\(key.rawValue)"), note: L("matrix.\(key.rawValue)Label"),
-                      trailing: key == .plan && quadrant.unplanned > 0 ? L("matrix.unplanned", quadrant.unplanned) : String(quadrant.total))
+                      trailing: quadrant.total > 0 ? String(quadrant.total) : nil)
         if items.isEmpty {
             Text(L("matrix.none")).font(.app(15)).foregroundStyle(Palette.label3).padding(.leading, 34).padding(.top, 12).padding(.bottom, 4)
         } else {
-            ItemRows(items: items)
+            ItemRows(items: items, showImportant: false)
             if quadrant.total > items.count {
                 MoreLink(title: L("list.rest", quadrant.total - items.count), indent: 34) { await expand(key) }
             }

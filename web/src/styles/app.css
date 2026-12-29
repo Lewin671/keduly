@@ -41,7 +41,7 @@ select.fld.bare { text-align-last: right; }
 .todo .tt.ed { -webkit-line-clamp: none; font-weight: 600; }
 .card textarea.cn { padding: 0; margin: 0 0 12px; min-height: 20px; }
 .lh h2 { flex: 1; min-width: 0; }
-textarea.notes { width: calc(100% - 37px); margin: 0 0 12px 37px; }
+textarea.notes { width: 100%; margin: 0 0 12px; }
 .todo textarea.tt, .lh textarea, .sec textarea, .area textarea { margin: 0; }
 .sec-ed { font-weight: 700; }
 
@@ -58,8 +58,8 @@ textarea.notes { width: calc(100% - 37px); margin: 0 0 12px 37px; }
 .pop .pt { overflow-wrap: anywhere; }
 .mbtn { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--label-2); flex: none; }
 .mbtn:hover, .mbtn[aria-expanded="true"] { background: var(--fill); }
-.mbtn svg, .lh .mbtn svg { width: 17px; height: 17px; color: inherit; margin: 0; }
-.lh .anch { margin-top: 5px; }
+.mbtn svg { width: 17px; height: 17px; color: inherit; margin: 0; }
+.lh .anch { margin-top: 7px; }
 .sheet.small { width: min(420px, 100%); }
 .sheet.small .form { gap: 14px; }
 .sheet.ask { width: min(340px, 100%); padding: 20px; display: grid; gap: 8px; text-align: center; }
@@ -95,11 +95,12 @@ textarea.notes { width: calc(100% - 37px); margin: 0 0 12px 37px; }
 .todo .tr { cursor: pointer; }
 .todo .tm { border-radius: 4px; }
 .sec-w { position: relative; }
-.sec-w .sec { padding-right: 30px; }
-.sec-w > .anch { position: absolute; right: 0; bottom: 6px; }
+/* The menu takes the place of the count while the pointer is there. */
+@media (hover: hover) { .sec-w:is(:hover, :focus-within) .sec em { opacity: 0; } }
+@media (hover: none) { .sec-w .sec { padding-right: 30px; } }
+.sec-w > .anch { position: absolute; right: -6px; bottom: 10px; }
 .sec-w .mbtn { opacity: 0; }
 .sec-w:hover .mbtn, .sec-w .mbtn:focus-visible, .sec-w .mbtn[aria-expanded="true"] { opacity: 1; }
-.morebtn.flat { padding-left: 2px; }
 .logged { display: block; }
 .card .cm .anch .ck { cursor: pointer; }
 

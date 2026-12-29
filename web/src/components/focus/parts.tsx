@@ -1,12 +1,11 @@
 // Small pieces of the focus timer that appear all over the app: the tomato mark, the draining ring,
-// the countdown, the toolbar capsule and the play button of an item.
+// the countdown, the toolbar capsule and the countdown on an item row.
 import type { JSX } from 'preact';
 import type { Item } from '../../api/types';
 import { t } from '../../i18n';
 import { fractionLeft, mmss, secondsLeft, tomatoesNeeded } from '../../lib/focus';
-import { focus, focusColor, openTimer, serverNow, sessionTitle, startFocus, workingOn, zen } from '../../state/focus';
+import { focus, focusColor, openTimer, serverNow, sessionTitle, workingOn, zen } from '../../state/focus';
 import { colorOf, user } from '../../state/store';
-import { Icon } from '../Icons';
 
 /** A tomato: filled when earned, an outline when still to do. */
 export function Tom({ on = true }: { on?: boolean }): JSX.Element {
@@ -53,20 +52,13 @@ export function FocusCapsule(): JSX.Element | null {
   );
 }
 
-/** On an item row: the countdown while a tomato runs on it, otherwise a button that starts one. */
+/** On an item row: the countdown while a tomato runs on it. */
 export function RowFocus({ item }: { item: Item }): JSX.Element | null {
-  if (item.status === 'done' || !item.id) return null;
-  if (workingOn(item.id)) {
-    return (
-      <span class="fgo" style={{ '--c': colorOf(item.project_id) }}>
-        <Ring fraction={fractionLeft(focus.value!.session!, serverNow())} />
-        <span><Countdown /></span>
-      </span>
-    );
-  }
+  if (item.status === 'done' || !item.id || !workingOn(item.id)) return null;
   return (
-    <button class="play" aria-label={t('focus.play', { title: item.title })} title={t('focus.start')} onClick={() => { void startFocus(item.id, item); }}>
-      <Icon name="play" />
-    </button>
+    <span class="fgo" style={{ '--c': colorOf(item.project_id) }}>
+      <Ring fraction={fractionLeft(focus.value!.session!, serverNow())} />
+      <span><Countdown /></span>
+    </span>
   );
 }

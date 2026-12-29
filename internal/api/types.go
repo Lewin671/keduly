@@ -239,12 +239,6 @@ type Quadrant struct {
 	Items     []Item `json:"items"`
 }
 
-type OverviewProject struct {
-	ProjectID string `json:"project_id"`
-	Total     int    `json:"total"`
-	Items     []Item `json:"items"`
-}
-
 type Today struct {
 	Habits           []HabitOccurrence `json:"habits"`
 	Date             string            `json:"date"`

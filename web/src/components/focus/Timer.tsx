@@ -38,7 +38,6 @@ function Round({ f }: { f: Focus }): JSX.Element {
   return (
     <div class="round">
       {Array.from({ length: f.round_size }, (_, k) => <Tom key={k} on={k < f.round_done} />)}
-      <span>{f.round_done === f.round_size ? t('focus.roundDone') : t('focus.roundLeft', { n: f.round_size - f.round_done })}</span>
     </div>
   );
 }
@@ -78,10 +77,10 @@ export function Timer(): JSX.Element {
   const label =
     f.state === 'over' ? t('focus.earned', { n: f.tomatoes_today })
     : f.state === 'rest' ? t(long ? 'focus.longRest' : 'focus.rest')
-    : t('focus.nth', { n: f.tomatoes_today + 1 });
+    : null;
   // A finished tomato closes the ring in tomato red.
   const color = f.state === 'over' ? 'var(--tomato)' : f.state === 'rest' ? focusColor(f) : colorOf(subject.projectId);
-  const fraction = f.state === 'work' || f.state === 'rest' ? fractionLeft(f.session!, serverNow()) : 1;
+  const fraction = f.state === 'work' || f.state === 'rest' ? fractionLeft(f.session!, serverNow()) : f.state === 'over' ? 1 : 0;
   const project = projectOf(subject.projectId);
   const facts: Array<JSX.Element | string> = [];
   if (subject.itemId) {
@@ -107,17 +106,17 @@ export function Timer(): JSX.Element {
       {f.state !== 'idle' && (
         <button class="zback" onClick={() => { navigate({ mode: modeBehindFocus() }); scrollTo(0, 0); }}><Icon name="left" />{t('focus.collapse')}</button>
       )}
-      <div class="zlab">{label}</div>
+      {label && <div class="zlab">{label}</div>}
       <div class="dial">
         <svg viewBox="0 0 300 300" aria-hidden="true">
           <circle class="r0" cx="150" cy="150" r="140" />
-          <circle class="r1" cx="150" cy="150" r="140" stroke-dasharray={`${fraction * DIAL} ${DIAL}`} />
+          {fraction > 0 && <circle class="r1" cx="150" cy="150" r="140" stroke-dasharray={`${fraction * DIAL} ${DIAL}`} />}
         </svg>
         <div class="dt">
           {f.state === 'over' ? <Tom /> : (
             <>
               <b role="timer">{f.state === 'idle' ? mmss(me.focus_minutes * 60) : <Countdown />}</b>
-              <span>{f.state === 'work' ? t('focus.until', { time: hhmm(wall(f.session!.end)) }) : f.state === 'rest' ? t('focus.resting') : t('focus.idle')}</span>
+              {f.state === 'work' && <span>{t('focus.until', { time: hhmm(wall(f.session!.end)) })}</span>}
             </>
           )}
         </div>
