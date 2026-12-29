@@ -3,7 +3,7 @@ name: Build and release
 # Every push to main checks the tree and builds every platform. Pushing a tag
 # such as v0.3.0 (it must match version.properties) also publishes a GitHub
 # release: the CLI archives that install.sh and `keduly update` download, the
-# signed Android APK, and latest.properties, which the app reads to update
+# signed Android APK, the disk image of the Mac app, and latest.properties, which the app reads to update
 # itself. The tag's annotation becomes the release notes.
 on:
   push:
@@ -74,9 +74,25 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+  macos:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: command -v xcodegen || brew install xcodegen
+      - run: scripts/check-macos.sh
+      - run: scripts/package-macos.sh "dmg/keduly-macos-$GITHUB_REF_NAME.dmg"
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmg
+          path: dmg/*.dmg
+          retention-days: 3
+          if-no-files-found: error
+
   publish:
     if: github.ref_type == 'tag'
-    needs: [checks, android]
+    needs: [checks, android, macos]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -95,12 +111,16 @@ jobs:
         with:
           name: apk
           path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: dmg
+          path: dist
       - name: Package the APK and its manifest
         run: |
           apk="keduly-android-$GITHUB_REF_NAME.apk"
           cp apk/app-release.apk "dist/$apk"
           python3 scripts/release-manifest.py manifest "$GITHUB_REF_NAME" "dist/$apk" > dist/latest.properties
-          (cd dist && sha256sum "$apk" >> checksums.txt && cat checksums.txt)
+          (cd dist && sha256sum "$apk" "keduly-macos-$GITHUB_REF_NAME.dmg" >> checksums.txt && cat checksums.txt)
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

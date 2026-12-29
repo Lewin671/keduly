@@ -82,17 +82,23 @@ Run it again, with the same flags, after `keduly update`.
 Create an app password in Settings → 系统日历 and add a CalDAV account in your calendar app with
 the server address shown there, your email and that password. Each project appears as a calendar.
 
-## Use it from a phone
+## Use it from a phone or a Mac
 
 `ios/`, `android/` and `macos/` hold native apps for the same server and account: items, calendar and
 the focus timer. They are not in the app stores yet. For Android, download `keduly-android-v….apk`
 from the [latest release](https://github.com/Lewin671/keduly/releases/latest); the app then
-offers newer releases itself, under Settings. For iOS and macOS, build from source. Sign in with the server
+offers newer releases itself, under Settings. For iOS, build from source. Sign in with the server
 address, your email and your password.
+
+For a Mac with macOS 26 or later, download `keduly-macos-v….dmg` from the same page and drag Keduly to
+Applications. The app is not notarized by Apple, so macOS refuses to open it the first time: open System
+Settings → Privacy & Security, and choose Open Anyway next to Keduly. To upgrade, replace the app with
+the one from the new release; macOS may ask for your login password once, so that the new version can read
+the saved session.
 
 ```sh
 scripts/check-ios.sh       # needs Xcode and XcodeGen; then open ios/Keduly.xcodeproj
-scripts/install-macos.sh   # needs Xcode 26 and XcodeGen; builds the Mac app into /Applications
+scripts/install-macos.sh   # needs Xcode 26 and XcodeGen; builds the Mac app from source into /Applications
 scripts/check-android.sh   # needs JDK 17 and the Android SDK; the APK is under android/app/build/outputs/apk/debug/
 ```
 
