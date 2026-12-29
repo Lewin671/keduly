@@ -15,7 +15,6 @@ import io.github.lewin671.keduly.api.FreeSlot
 import io.github.lewin671.keduly.api.Heading
 import io.github.lewin671.keduly.api.Item
 import io.github.lewin671.keduly.api.ItemPage
-import io.github.lewin671.keduly.api.OverviewProject
 import io.github.lewin671.keduly.api.Project
 import io.github.lewin671.keduly.api.ProjectDetail
 import io.github.lewin671.keduly.api.Quadrants
@@ -152,7 +151,6 @@ class ModelsTest {
         assertEquals(320 to 95, today.freeMinutes to today.unplannedMinutes)
         assertEquals(1 to 1, today.items.size to today.overdue.size)
         assertEquals("2026-10-14", field<List<UpcomingDay>>("upcoming", "days").single().date)
-        assertEquals(7, field<List<OverviewProject>>("overview", "projects").single().total)
         val quadrants: Quadrants = field("matrix", "quadrants")
         assertEquals(1, quadrants.now.total)
         assertEquals(0, quadrants.plan.items.size)

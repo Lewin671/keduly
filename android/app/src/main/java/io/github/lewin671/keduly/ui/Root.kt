@@ -209,7 +209,6 @@ private fun Shell(startRoute: String?) {
                         composable("today") { TodayScreen() }
                         composable("habits") { HabitsScreen() }
                         composable("upcoming") { UpcomingScreen() }
-                        composable("all") { AllScreen() }
                         composable("inbox") { InboxScreen() }
                         composable("done") { DoneScreen() }
                         composable("search") { SearchScreen() }
@@ -268,7 +267,8 @@ private fun NavHostController.open(app: AppModel, route: String) {
         }
         "project" -> app.boot.value?.projects?.firstOrNull()?.let { navigate("project/${it.id}") }
         "activity" -> navigate("${TABS[0].graph}/activity")
-        else -> navigate(route)
+        "matrix", "today", "habits", "upcoming", "inbox", "done", "search", "settings", "approve" -> navigate(route)
+        else -> navigate("matrix")
     }
 }
 
@@ -300,7 +300,7 @@ private fun TimerStrip(onClick: () -> Unit) {
         }
         Text(
             when (f.state) {
-                "rest" -> stringResource(R.string.focus_resting)
+                "rest" -> stringResource(if (f.roundDone == f.roundSize) R.string.focus_long_rest else R.string.focus_rest)
                 "over" -> stringResource(R.string.focus_earned, f.tomatoesToday)
                 else -> session.title.ifEmpty { stringResource(R.string.focus_free) }
             },

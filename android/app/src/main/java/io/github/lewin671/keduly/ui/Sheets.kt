@@ -293,16 +293,17 @@ fun ItemSheet(id: String, close: () -> Unit) {
         GroupRow(
             stringResource(R.string.field_time),
             when {
-                item.suggestion != null -> stringResource(R.string.item_pending, f.whenLabel(item.suggestion.start))
                 item.block != null -> f.slotLabel(item.block.start)
-                item.plannedDate != null -> f.dayLabel(Times.date(item.plannedDate)) + if (item.evening) " · " + stringResource(R.string.when_tonight) else ""
+                item.plannedDate != null ->
+                    if (item.evening && item.plannedDate == f.today.toString()) stringResource(R.string.when_tonight)
+                    else f.dayLabel(Times.date(item.plannedDate)) + if (item.evening) " · " + stringResource(R.string.when_tonight) else ""
                 else -> stringResource(R.string.when_none)
             },
             leading = { RowIcon(KIcons.Calendar, K.label2, 21.dp) },
         ) { dialog = "when" }
         GroupRow(
             stringResource(R.string.field_due), f.dueLabel(item) ?: stringResource(R.string.none),
-            valueColor = if (f.urgent(item) && !item.done) K.red else K.label2, leading = { RowIcon(KIcons.Flag, K.label2, 21.dp) },
+            valueColor = if (f.dueHot(item) && !item.done) K.red else K.label2, leading = { RowIcon(KIcons.Flag, K.label2, 21.dp) },
         ) { dialog = "due" }
         GroupRow(
             stringResource(R.string.field_estimate),

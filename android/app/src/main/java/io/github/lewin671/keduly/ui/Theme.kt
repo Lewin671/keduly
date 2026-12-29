@@ -36,7 +36,6 @@ class Palette(
     val teal: Color,
     val pink: Color,
     val brown: Color,
-    val yellow: Color,
     val tomato: Color,
 ) {
     /** What `color-mix` does towards black in light and white in dark. */
@@ -72,7 +71,7 @@ private val Light = Palette(
     tint = Color(0xFF2867D6), onTint = Color.White,
     red = Color(0xFFFF3B30), orange = Color(0xFFF08C00), green = Color(0xFF34C759), blue = Color(0xFF007AFF),
     indigo = Color(0xFF5856D6), purple = Color(0xFFAF52DE), teal = Color(0xFF30B0C7), pink = Color(0xFFFF2D55), brown = Color(0xFFA2845E),
-    yellow = Color(0xFFF5B400), tomato = Color(0xFFF25C45),
+    tomato = Color(0xFFF25C45),
 )
 
 private val Dark = Palette(
@@ -83,7 +82,7 @@ private val Dark = Palette(
     tint = Color(0xFF6C9DFF), onTint = Color(0xFF06122B),
     red = Color(0xFFFF453A), orange = Color(0xFFFF9F0A), green = Color(0xFF30D158), blue = Color(0xFF0A84FF),
     indigo = Color(0xFF7D7AFF), purple = Color(0xFFBF5AF2), teal = Color(0xFF40C8E0), pink = Color(0xFFFF375F), brown = Color(0xFFAC8E68),
-    yellow = Color(0xFFF5B400), tomato = Color(0xFFFF6B55),
+    tomato = Color(0xFFFF6B55),
 )
 
 val LocalPalette = staticCompositionLocalOf { Light }

@@ -48,6 +48,13 @@ object Times {
     /** Whole days from [a] to [b]; negative when [b] is earlier. */
     fun daysBetween(a: LocalDate, b: LocalDate): Int = ChronoUnit.DAYS.between(a, b).toInt()
 
+    /** Within this many days a date needs no year: nobody takes 1月5日 for the one eleven months away. */
+    private const val NEAR_DAYS = 180
+
+    /** Whether [day] should name its year relative to [today]: another year and more than 180 days away. */
+    fun needsYear(day: LocalDate, today: LocalDate): Boolean =
+        day.year != today.year && kotlin.math.abs(daysBetween(today, day)) > NEAR_DAYS
+
     /** Monday of the week a day is in. */
     fun weekStart(day: LocalDate): LocalDate = day.minusDays((day.dayOfWeek.value - 1).toLong())
 

@@ -250,9 +250,6 @@ data class UpcomingDay(
     val habits: List<HabitOccurrence> = emptyList(),val date: String, val events: List<Event>, val items: List<Item>)
 
 @Serializable
-data class OverviewProject(val projectId: String, val total: Int, val items: List<Item>)
-
-@Serializable
 data class Quadrant(val total: Int, val unplanned: Int, val items: List<Item>)
 
 @Serializable
