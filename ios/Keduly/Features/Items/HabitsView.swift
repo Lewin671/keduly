@@ -983,27 +983,3 @@ struct HabitOccurrenceSheet: View {
         }
     }
 }
-
-private enum HabitFormat {
-    static func summary(_ habit: Habit, project: Project?) -> String {
-        var parts: [String] = []
-        if let project { parts.append(project.name) }
-        parts.append(weekdaysLabel(habit.weekdays))
-        if !habit.time.isEmpty {
-            parts.append(habit.dayOffset == 1 ? "次日 \(habit.time)" : habit.time)
-        } else {
-            parts.append(L("habit.untimedShort"))
-        }
-        if habit.durationMinutes > 0 { parts.append(Format.dur(habit.durationMinutes)) }
-        return parts.joined(separator: " · ")
-    }
-
-    static func weekdaysLabel(_ days: [Int]) -> String {
-        let sorted = Array(Set(days)).sorted()
-        if sorted == [1, 2, 3, 4, 5, 6, 7] { return L("habit.everyDay") }
-        if sorted == [1, 2, 3, 4, 5] { return L("habit.weekdaysShort") }
-        if sorted == [6, 7] { return L("habit.weekendsShort") }
-        let letters = Format.weekdayLetters
-        return "周" + sorted.compactMap { (1...7).contains($0) ? letters[$0 - 1] : nil }.joined(separator: "·")
-    }
-}

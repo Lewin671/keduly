@@ -145,22 +145,6 @@ struct ItemRow: View {
     }
 }
 
-enum ItemText {
-    /// The deadline as a row words it. Red when overdue or due today or tomorrow.
-    static func due(_ item: Item, today: Day) -> (text: String, hot: Bool)? {
-        guard let due = item.dueDate else { return nil }
-        let days = today.days(until: due)
-        if days < 0 { return (L("item.overdue", -days), true) }
-        return (L("due.label", Format.dueLabel(date: due, time: item.dueTime, today: today)), days <= 1)
-    }
-
-    /// "已得 2/4", or just the count without an estimate.
-    static func earned(_ item: Item, tomatoMinutes: Int) -> String {
-        let need = FocusMath.tomatoesNeeded(estimateMinutes: item.estimateMinutes, tomatoMinutes: tomatoMinutes)
-        return L("focus.earnedCount", need > 0 ? "\(item.focus.tomatoes)/\(need)" : String(item.focus.tomatoes))
-    }
-}
-
 /// A plain list of rows.
 struct ItemRows: View {
     let items: [Item]

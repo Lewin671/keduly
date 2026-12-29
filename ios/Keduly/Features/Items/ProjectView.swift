@@ -121,19 +121,6 @@ struct ProjectView: View {
     }
 }
 
-enum ProjectSummary {
-    /// "7 件未完成，4 件没排进日历 · 本周已专注 5 小时". Without open items only the focus time is left to say.
-    static func text(open: Int, unplanned: Int, focusWeekMinutes: Int) -> String? {
-        guard open > 0 else {
-            return focusWeekMinutes > 0 ? L("project.focusWeekOnly", Format.span(focusWeekMinutes)) : nil
-        }
-        var text = L("project.open", open)
-        text += unplanned > 0 ? L("project.unplanned", unplanned) : L("project.allPlanned")
-        if focusWeekMinutes > 0 { text += L("project.focusWeek", Format.span(focusWeekMinutes)) }
-        return text
-    }
-}
-
 /// Creating a project, or changing its name, colour, area and notes.
 struct ProjectEditor: View {
     @Environment(AppModel.self) private var model

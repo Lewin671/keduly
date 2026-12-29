@@ -230,25 +230,3 @@ struct SuggestionSheet: View {
         await loader.load(model) { try await $0.pendingSuggestions() }
     }
 }
-
-enum SuggestionText {
-    /// What a suggestion would do, in a few words.
-    static func what(_ s: Suggestion, zone: Zone, today: Day) -> String {
-        func slot(_ start: Date?, _ end: Date?) -> String {
-            guard let start, let end else { return "" }
-            return Format.rangeLabel(start: start, end: end, zone: zone, today: today)
-        }
-        switch s.kind {
-        case .scheduleItem: return L("suggest.scheduleTitle", slot(s.start, s.end))
-        case .createItem: return s.start == nil ? L("suggest.createItem") : L("suggest.createItemAt", slot(s.start, s.end))
-        case .createEvent:
-            if let event = s.event, event.allDay == true, let day = event.startDate {
-                return L("suggest.createEvent", Format.dayLabel(day, today: today))
-            }
-            return L("suggest.createEvent", slot(s.event?.start ?? s.start, s.event?.end ?? s.end))
-        case .moveEvent: return L("suggest.move", slot(s.start, s.end))
-        case .deleteEvent: return L("suggest.deleteEvent")
-        case .deleteItem: return L("suggest.deleteItem")
-        }
-    }
-}

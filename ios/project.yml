@@ -16,6 +16,8 @@ targets:
     platform: iOS
     sources:
       - Keduly
+      - path: ../apple
+        excludes: [Tests]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.lewin671.keduly
@@ -36,7 +38,7 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - KedulyTests
+      - ../apple/Tests
     dependencies:
       - target: Keduly
     settings:

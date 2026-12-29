@@ -1,4 +1,5 @@
-import SwiftUI
+import Foundation
+import Observation
 
 /// A list of items fetched a batch at a time. Reloading fetches as many as are already shown.
 @MainActor
