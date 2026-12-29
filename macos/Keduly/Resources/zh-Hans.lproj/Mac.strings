@@ -1,0 +1,113 @@
+/* What only the Mac app says. Everything it shares with the phone is in apple/Resources. */
+
+"mode.label" = "模式";
+"name" = "名称";
+"continue" = "继续";
+
+"undo.title" = "撤销";
+"undo.redo" = "重做";
+"undo.nothing" = "没有可以撤销的改动";
+"undo.done" = "已撤销：%@";
+"undo.redone" = "已重做：%@";
+"delete.undoable" = "可以用 ⌘Z 撤销。";
+
+"window.new" = "新建窗口";
+"search.items" = "搜索事项…";
+"help.web" = "打开网页版";
+
+"item.open" = "打开";
+"item.finish" = "标为完成";
+"item.reopen" = "标为未完成";
+"item.plan" = "安排";
+"item.move" = "移到项目";
+"item.markImportant" = "标为重要";
+"item.unimportant" = "取消重要";
+"item.deleteMany" = "删除这 %ld 个事项？";
+"estimate.other" = "自定…";
+"when.dayOnly" = "只定日期";
+"drag.count" = "%ld 个事项";
+
+"matrix.emptyTip" = "按 ⌘N 记下第一件事。\n标成重要、写上截止日期后，它会出现在对应的一格。";
+"today.emptyTip" = "按 ⌘N 记下一件事，\n或者去日历里添加日程。";
+"project.emptyTip" = "按 ⌘N 添加，新事项会直接归到这里。";
+"habit.emptyTip" = "按 ⌘N 建立第一个习惯，\n支持按星期重复、单次改期与跳过。";
+
+"area.new" = "新建领域";
+"area.rename" = "重命名领域";
+"area.delete" = "删除领域…";
+"area.deleteAsk" = "删除领域「%@」？";
+"area.deleteText" = "里面的项目会保留，只是不再属于这个领域。";
+"heading.new" = "新建标题";
+"heading.rename" = "重命名标题";
+"heading.addItem" = "在这里添加事项";
+"heading.delete" = "删除标题…";
+"heading.deleteAsk" = "删除标题「%@」？";
+"heading.deleteText" = "下面的事项会保留在项目里。";
+"project.archive" = "归档项目";
+"project.archived" = "已归档「%@」";
+"project.delete" = "删除项目…";
+"project.deleteAsk" = "删除项目「%@」？";
+"project.deleteText" = "里面的标题、事项和日程会一起删除。";
+"fold.open" = "已展开";
+"fold.shut" = "已折叠";
+"side.projects" = "项目";
+"side.noProjects" = "还没有项目";
+
+"view.day" = "日";
+"view.week" = "周";
+"view.month" = "月";
+"view.year" = "年";
+"viewBy.day" = "按日";
+"viewBy.week" = "按周";
+"viewBy.month" = "按月";
+"viewBy.year" = "按年";
+"view.reload" = "重新载入";
+"cal.today" = "前往今天";
+"cal.back" = "向前";
+"cal.forward" = "向后";
+"cal.prevMonth" = "上个月";
+"cal.nextMonth" = "下个月";
+"cal.week" = "第 %ld 周";
+"cal.weekday" = "周%@";
+"cal.more" = "还有 %ld 项";
+"cal.unschedule" = "移出日历";
+"event.deleted" = "已删除「%@」，⌘Z 撤销";
+
+"focus.timer" = "计时";
+"focus.today" = "今天的事项";
+"focus.startFree" = "开始自由专注";
+"alert.restOver" = "休息结束";
+
+"quick.title" = "快速录入";
+"menu.open" = "打开 Keduly";
+"menu.quit" = "退出 Keduly";
+"menu.signedOut" = "还没有登录";
+"menu.now" = "进行中";
+"menu.allDone" = "今天的事都做完了";
+"menu.more" = "还有 %ld 件";
+
+"settings.general" = "通用";
+"settings.menuBar" = "在菜单栏显示";
+"settings.login" = "登录时打开";
+"settings.shortcutNote" = "在任何 App 里按下快捷键，记下一件事。录制时按删除键可以关闭它。";
+"settings.notifications" = "通知";
+"settings.focusAlerts" = "番茄和休息结束时提醒";
+"settings.web" = "令牌、日历订阅和密码";
+"settings.webOpen" = "在网页版管理";
+"shortcut.press" = "按下快捷键…";
+"shortcut.off" = "未设置";
+"shortcut.taken" = "已被占用";
+"key.space" = "空格";
+
+"zone.title" = "时区不一样";
+"zone.text" = "这台 Mac 的时区是 %@，你的账号用的是 %@。日历和「今天」按账号时区显示。";
+"zone.keep" = "保持 %@";
+"zone.switch" = "改用 %@";
+"zone.auto" = "跟随这台 Mac 的时区";
+
+"auth.browser" = "用浏览器登录";
+"auth.browserHelp" = "在已登录的浏览器里打开，或用已登录的手机扫码，再输入下面的 4 位数字。";
+"approve.open" = "输入链接…";
+"approve.pasteLead" = "在要登录的设备上点「授权登录」，把授权链接粘贴到这里。";
+"approve.doneLead" = "那台设备会在几秒内自动登录。";
+"approve.goneLead" = "它已经过期、被用过，或者数字输错了 3 次。请在那台设备上重新开始。";

@@ -341,6 +341,53 @@ version code before it goes to the system installer, which also checks the signa
 do not update themselves. iOS has no installs outside the App Store or Xcode, so it shows the
 version only.
 
+## Mac app
+
+The Mac app is native (SwiftUI, macOS 26 and later). Its content follows [mockup.html](mockup.html),
+which is already modelled on macOS Calendar and Things 3; this section only says what the Mac does
+differently from the web app. It talks to the server like the phone apps and keeps nothing but the
+session.
+
+### Window
+
+| Part | Rule |
+|---|---|
+| Structure | A sidebar and one main area. No third column: an item opens in place, an event in a popover on its block |
+| Sidebar | The system's sidebar, with the mode switch on top; its contents per mode are those of the web app |
+| Toolbar | The system's. Search in every mode, "+", the running timer's capsule and the bell; in the calendar also the view switch and ‹ 今天 › |
+| Settings | The system's settings window (`⌘,`), so there is no gear |
+| Running timer | The timer page takes the whole window, as on the web. 收起 returns to where one was |
+| More windows | Every window has its own mode, list and calendar position. Two windows side by side are how an item is dragged from a list onto the calendar: items and calendar stay separate modes |
+| Restoring | A window reopens where it was, mode, list and calendar view included |
+
+### Pointer and keyboard
+
+| Action | Rule |
+|---|---|
+| Click an item | Selects it. `⌘` and `⇧` extend the selection; the context menu and the 事项 menu act on all of it |
+| Double-click, or Return | Opens the card in place. Esc, `⌘Return` or a click elsewhere closes it; text is saved as it is typed |
+| Arrows, Space, `⌘⌫` | Move the selection, tick, delete (after asking) |
+| Drag items | Onto a project, 收件箱 or 今天 in the sidebar; onto a time on the calendar, which schedules them; onto a day of the month view, which plans them for it |
+| Drag on the time axis | Empty space makes an event of that length; a block moves, its lower edge resizes it. Steps of 15 minutes. The axis scrolls when the pointer nears its edge |
+| Two-finger swipe sideways | The previous or next day, week, month or year |
+| `⌘Z` | Undoes the last change made since the app was opened, through the activity log, and says which. In a text field it is the field's own undo |
+| Menu bar | Every command is in the menus with its shortcut. A shortcut never fires while text is being typed, input method included |
+
+### Beyond the window
+
+| Part | Rule |
+|---|---|
+| Menu bar item | The mark; while a timer runs, the time left. Its panel has the timer, what is left today and the next event. It can be turned off |
+| Quick entry | A global shortcut (`⌃⌥N`, can be changed) opens a small panel over any app: a title and optional chips. Return adds the item, Esc drops it. The default avoids `⌃Space` and `⌃⌥Space`, which switch input sources |
+| Notifications | The end of a tomato and of a rest, with 休息, 再来一个 and 做完了 as actions, and the habit reminders. They arrive with every window closed |
+| Closing the window | The app stays in the menu bar and keeps asking the server, once a minute instead of every 20 seconds. Waking the Mac asks at once |
+| Time zone | The web app's question, asked once per zone |
+
+### Not in the first version
+
+Widgets, Shortcuts and Spotlight (the CLI already serves automation), an offline copy, reordering by
+hand, tokens and CalDAV set-up (Settings links to the web app), and updating itself.
+
 ## Edge cases
 
 The mockup has a "设计稿演示数据" switch at the bottom of the sidebar (for the mockup only, not a

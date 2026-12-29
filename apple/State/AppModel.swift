@@ -39,6 +39,10 @@ final class AppModel {
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var focusTask: Task<Void, Never>?
     @ObservationIgnored private var active = true
+    /// The Mac app stays in the menu bar without being active and keeps asking there, at a third of the pace.
+    @ObservationIgnored var pollsInBackground = false
+    /// Told whenever the timer's state is known anew.
+    @ObservationIgnored var onFocus: ((Focus?) -> Void)?
     /// The account's day when the pages were last known to be current.
     @ObservationIgnored private var day: Day?
 
@@ -137,6 +141,7 @@ final class AppModel {
         notice = nil
         unreachable = false
         phase = .signedOut
+        onFocus?(nil)
     }
 
     // MARK: - Loading and change detection
@@ -180,10 +185,12 @@ final class AppModel {
     private func startPolling() {
         pollTask?.cancel()
         pollTask = Task { [weak self] in
+            var tick = 0
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(20))
                 guard let self, !Task.isCancelled else { return }
-                if self.active { await self.poll() }
+                tick += 1
+                if self.active || (self.pollsInBackground && tick % 3 == 0) { await self.poll() }
             }
         }
     }
@@ -274,6 +281,7 @@ final class AppModel {
     private func setFocus(_ focus: Focus) {
         self.focus = focus
         clock = ServerClock(serverNow: focus.now)
+        onFocus?(focus)
         focusTask?.cancel()
         guard let session = focus.session, focus.state == .work || focus.state == .rest else { return }
         // The server decides when a tomato is earned: ask it again when the countdown reaches zero.

@@ -66,5 +66,6 @@ extension APIClient {
     func habits() async throws -> [Habit] { try await get("/habits",key:"habits") }
     func habitOccurrences(from: String,to: String,plan:Bool=false) async throws -> [HabitOccurrence] { try await get("/habit-occurrences",["from":from,"to":to,"basis":plan ? "plan":"logical"],key:"occurrences") }
     func saveHabit(_ id: String?,_ body: HabitWrite) async throws -> Habit { try await send(id == nil ? "POST":"PATCH",id.map{"/habits/\($0)"} ?? "/habits",body:body,key:"habit") }
-    func recordHabit(_ o: HabitOccurrence,_ body: HabitRecordWrite) async throws -> HabitOccurrence { try await send("PATCH","/habits/\(o.habitId)/occurrences/\(o.date)",body:body,key:"occurrence") }
+    func recordHabit(_ o: HabitOccurrence,_ body: HabitRecordWrite) async throws -> HabitOccurrence { try await recordHabit(o.habitId,o.date,body) }
+    func recordHabit(_ habit: String,_ date: String,_ body: HabitRecordWrite) async throws -> HabitOccurrence { try await send("PATCH","/habits/\(habit)/occurrences/\(date)",body:body,key:"occurrence") }
 }

@@ -7,6 +7,12 @@ import Foundation
 /// `401` drops it. Every request that is not a `GET` carries `X-Keduly-Request: 1`.
 actor APIClient {
     static let cookieName = "keduly_session"
+    /// The server names the device from this when it asks to be let in, e.g. "Keduly · Mac".
+    #if os(macOS)
+    static let userAgent = "Keduly/Macintosh"
+    #else
+    static let userAgent = "Keduly/iPhone"
+    #endif
 
     private let session: URLSession
     private let store: any SessionStore
@@ -80,7 +86,7 @@ actor APIClient {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("Keduly/iPhone", forHTTPHeaderField: "User-Agent")
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         if method != "GET" {
             request.setValue("1", forHTTPHeaderField: "X-Keduly-Request")
             if method != "DELETE" || body != nil {

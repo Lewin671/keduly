@@ -150,11 +150,13 @@ final class DayTests: XCTestCase {
         XCTAssertNil(ProjectSummary.text(open: 0, unplanned: 0, focusWeekMinutes: 0))
     }
 
+#if os(iOS)
     func testEveryDesignSizeFollowsDynamicType() {
         for size: CGFloat in [34, 28, 22, 20, 17, 16, 15, 13, 12, 11] { XCTAssertNotNil(AppType.style(for: size), "\(size)") }
         // The dial, the tab bar and the day numbers keep their size.
         for size: CGFloat in [72, 10, 19] { XCTAssertNil(AppType.style(for: size), "\(size)") }
     }
+#endif
 
     func testLabels() {
         let today = Day("2026-10-11")!

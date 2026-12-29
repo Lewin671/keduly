@@ -7,7 +7,9 @@ enum HabitNotifications {
     private static let prefix = "habit."
     static var enabled: Bool { UserDefaults.standard.bool(forKey:"habitReminders") }
     static func enable() async -> String {
+        #if os(iOS)
         UNUserNotificationCenter.current().delegate=HabitNotificationDelegate.shared
+        #endif
         if enabled { UserDefaults.standard.set(false,forKey:"habitReminders");clear();return L("habit.noReminder") }
         do { let allowed=try await UNUserNotificationCenter.current().requestAuthorization(options:[.alert,.sound]);UserDefaults.standard.set(allowed,forKey:"habitReminders");return L(allowed ? "habit.notificationLimit":"habit.permissionDenied") } catch { return L("habit.permissionDenied") }
     }
@@ -15,8 +17,16 @@ enum HabitNotifications {
     static func signOut(){UserDefaults.standard.set(false,forKey:"habitReminders");clear()}
     static func clear() {
         generation += 1
-        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
-        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        // Only the habit reminders: the Mac app also schedules the end of a tomato.
+        Task {
+            let center = UNUserNotificationCenter.current(), token = generation
+            let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+            let delivered = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(prefix) }
+            // Reminders turned on again in the meantime are not this call's to remove.
+            guard token == generation else { return }
+            center.removePendingNotificationRequests(withIdentifiers: pending)
+            center.removeDeliveredNotifications(withIdentifiers: delivered)
+        }
     }
     static func reconcilePermission() async -> String {
         let state=await UNUserNotificationCenter.current().notificationSettings()
@@ -27,7 +37,9 @@ enum HabitNotifications {
         return L("habit.notificationLimit")
     }
     static func sync(_ api:APIClient,day:Day) async {
+        #if os(iOS)
         UNUserNotificationCenter.current().delegate=HabitNotificationDelegate.shared
+        #endif
         _=await reconcilePermission()
         guard enabled else { return }
         generation += 1;let token=generation
@@ -60,7 +72,9 @@ extension AppModel {
     func syncHabitNotifications() async {guard phase == .signedIn else{return};await HabitNotifications.sync(api,day:today)}
 }
 
+#if os(iOS)
 final class HabitNotificationDelegate:NSObject,UNUserNotificationCenterDelegate,@unchecked Sendable {
  static let shared=HabitNotificationDelegate()
  func userNotificationCenter(_ center:UNUserNotificationCenter,willPresent notification:UNNotification) async -> UNNotificationPresentationOptions { [.banner,.sound,.list] }
 }
+#endif

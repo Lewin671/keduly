@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The release's version and the manifest the Android app reads to update itself.
 
-  scripts/release-manifest.py check TAG          the tag, version.properties and ios/project.yml agree
+  scripts/release-manifest.py check TAG          the tag, version.properties and the Apple projects agree
   scripts/release-manifest.py manifest TAG APK   prints latest.properties for the APK of TAG
 
 The release notes in the manifest are the tag's annotation, written for users.
@@ -27,11 +27,12 @@ def check(tag):
     version, code = product()
     if tag != f"v{version}":
         sys.exit(f"tag {tag} does not match version.properties ({version})")
-    project = (ROOT / "ios/project.yml").read_text()
-    for key, want in (("MARKETING_VERSION", version), ("CURRENT_PROJECT_VERSION", code)):
-        found = re.search(rf'^\s*{key}:\s*"?([^"\n]+)"?\s*$', project, re.M)
-        if not found or found[1] != want:
-            sys.exit(f"ios/project.yml {key} must be {want}")
+    for path in ("ios/project.yml", "macos/project.yml"):
+        project = (ROOT / path).read_text()
+        for key, want in (("MARKETING_VERSION", version), ("CURRENT_PROJECT_VERSION", code)):
+            found = re.search(rf'^\s*{key}:\s*"?([^"\n]+)"?\s*$', project, re.M)
+            if not found or found[1] != want:
+                sys.exit(f"{path} {key} must be {want}")
     return version, code
 
 

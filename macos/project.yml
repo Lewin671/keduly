@@ -1,0 +1,58 @@
+name: Keduly
+options:
+  bundleIdPrefix: io.github.lewin671
+  deploymentTarget:
+    macOS: "26.0"
+  developmentLanguage: zh-Hans
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.3.2"
+    CURRENT_PROJECT_VERSION: "9"
+targets:
+  Keduly:
+    type: application
+    platform: macOS
+    sources:
+      - Keduly
+      - path: ../apple
+        excludes: [Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.lewin671.keduly.mac
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Keduly
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_HARDENED_RUNTIME: YES
+        COMBINE_HIDPI_IMAGES: YES
+      configs:
+        # Cleartext HTTP to a local server is a development convenience, as on iOS.
+        Debug:
+          INFOPLIST_FILE: Config/Debug-Info.plist
+  KedulyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - ../apple/Tests
+      - KedulyTests
+    dependencies:
+      - target: Keduly
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Keduly:
+    build:
+      targets:
+        Keduly: all
+        KedulyTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - KedulyTests

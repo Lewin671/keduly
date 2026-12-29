@@ -92,6 +92,38 @@ extension APIClient {
         try await send("PATCH", "/projects/\(id)", body: patch, key: "project")
     }
 
+    func deleteProject(_ id: String) async throws {
+        try await sendDiscarding("DELETE", "/projects/\(id)")
+    }
+
+    // MARK: Areas and headings
+
+    private struct Name: Encodable, Sendable { let name: String }
+
+    func createArea(name: String) async throws -> Area {
+        try await send("POST", "/areas", body: Name(name: name), key: "area")
+    }
+
+    func renameArea(_ id: String, name: String) async throws -> Area {
+        try await send("PATCH", "/areas/\(id)", body: Name(name: name), key: "area")
+    }
+
+    func deleteArea(_ id: String) async throws {
+        try await sendDiscarding("DELETE", "/areas/\(id)")
+    }
+
+    func createHeading(projectId: String, name: String) async throws -> Heading {
+        try await send("POST", "/projects/\(projectId)/headings", body: Name(name: name), key: "heading")
+    }
+
+    func renameHeading(_ id: String, name: String) async throws -> Heading {
+        try await send("PATCH", "/headings/\(id)", body: Name(name: name), key: "heading")
+    }
+
+    func deleteHeading(_ id: String) async throws {
+        try await sendDiscarding("DELETE", "/headings/\(id)")
+    }
+
     // MARK: Items
 
     struct ItemQuery: Sendable {
@@ -195,6 +227,13 @@ extension APIClient {
 
     func deleteEvent(_ id: String) async throws {
         try await sendDiscarding("DELETE", "/events/\(id)")
+    }
+
+    /// How many events and time blocks each day of the year has. Days with nothing are left out.
+    func heat(year: Int) async throws -> [Day: Int] {
+        // Dates are the keys here, which the decoder's key conversion leaves alone: they have no underscores.
+        let days: [String: Int] = try await get("/calendar/heat", ["year": String(year)], key: "days")
+        return Dictionary(uniqueKeysWithValues: days.compactMap { key, count in Day(key).map { ($0, count) } })
     }
 
     func freeSlots(on day: Day, minutes: Int) async throws -> [FreeSlot] {

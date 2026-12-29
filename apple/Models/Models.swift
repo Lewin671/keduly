@@ -114,10 +114,10 @@ struct Event: Codable, Hashable, Sendable {
     let notes: String
     let location: String
     let allDay: Bool
-    let start: Date?
-    let end: Date?
-    let startDate: Day?
-    let endDate: Day?
+    var start: Date?
+    var end: Date?
+    var startDate: Day?
+    var endDate: Day?
     let rrule: String?
     let recurring: Bool
     let instance: Date?

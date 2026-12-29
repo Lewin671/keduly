@@ -93,8 +93,9 @@ struct ProjectPatch: Encodable, Sendable {
     var color: Patch<ProjectColor> = .unchanged
     var areaId: Patch<String> = .unchanged
     var notes: Patch<String> = .unchanged
+    var archived: Patch<Bool> = .unchanged
 
-    enum CodingKeys: String, CodingKey { case name, color, areaId, notes }
+    enum CodingKeys: String, CodingKey { case name, color, areaId, notes, archived }
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -102,6 +103,7 @@ struct ProjectPatch: Encodable, Sendable {
         try c.encode(color, forKey: .color)
         try c.encode(areaId, forKey: .areaId)
         try c.encode(notes, forKey: .notes)
+        try c.encode(archived, forKey: .archived)
     }
 }
 
@@ -129,14 +131,18 @@ struct UserPatch: Encodable, Sendable {
     var restMinutes: Int?
     var longRestMinutes: Int?
     var roundSize: Int?
+    var timezone: String?
+    var timezoneAuto: Bool?
 }
 
 struct NewItem: Encodable, Sendable {
     var title: String
     var projectId: String?
     var headingId: String?
+    var notes: String?
     var estimateMinutes: Int?
     var plannedDate: Day?
+    var evening: Bool?
     var dueDate: Day?
     var important: Bool?
 }

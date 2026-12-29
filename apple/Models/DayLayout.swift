@@ -28,10 +28,12 @@ enum DayLayout {
         let lanes: Int
     }
 
+    /// What a phone has room for. The Mac app passes `nil` and draws every lane.
     static let maxLanes = 3
 
     /// `minMinutes` is the minimum height expressed in minutes of the axis.
-    static func layout(_ spans: [Span], minMinutes: Int) -> [Block] {
+    static func layout(_ spans: [Span], minMinutes: Int, maxLanes: Int? = Self.maxLanes) -> [Block] {
+        let maxLanes = maxLanes ?? .max
         struct Placed {
             let index: Int
             let start: Int
