@@ -1,6 +1,6 @@
 /* ---------- focus: the pomodoro timer ---------- */
 #focus-slot { display: contents; }
-body[data-mode="focus"] :is(#side-tasks, #side-cal, #cal, #list, .only-cal, .fab), body:not([data-mode="focus"]) :is(#side-focus, #focus) { display: none; }
+body[data-mode="focus"] :is(#side-tasks, #side-cal, #cal, #list, .only-cal), body:not([data-mode="focus"]) :is(#side-focus, #focus) { display: none; }
 /* A tomato is the unit: filled when earned, an outline when still to do. */
 .tom { width: 14px; height: 14px; flex: none; color: var(--tomato); vertical-align: -2.5px; }
 .tom.off { color: var(--label-3); }
@@ -19,7 +19,7 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .zlab { font-size: 15px; font-weight: 600; color: var(--label-2); margin-bottom: 20px; }
 .dial { position: relative; width: 300px; height: 300px; }
 .dial > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.dial circle { fill: none; stroke-width: 9; }
+.dial circle { fill: none; stroke-width: 6; }
 .dial .r0 { stroke: var(--fill); }
 .dial .r1 { stroke: var(--c); stroke-linecap: round; transition: stroke-dasharray .5s linear; }
 .dial .dt { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; }
@@ -33,7 +33,6 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .zs { color: var(--label-2); font-size: 14px; margin-top: 4px; min-height: 20px; }
 .round { display: flex; align-items: center; gap: 7px; margin-top: 24px; color: var(--label-2); font-size: 13px; }
 .round .tom { width: 22px; height: 22px; }
-.round span { margin-left: 5px; }
 .za { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
 .zb { height: 44px; min-width: 128px; padding: 0 22px; border-radius: 22px; background: var(--fill); font-size: 15px; font-weight: 600; }
 .zb.go { background: var(--blue); color: #fff; min-width: 170px; }
@@ -48,13 +47,10 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .ring circle { fill: none; stroke-width: 2.4; }
 .ring .r0 { stroke: var(--label-3); }
 .ring .r1 { stroke: currentColor; stroke-linecap: round; }
-/* On an item row: a play button on hover, and the countdown while it is the one being worked on. */
-.play { width: 22px; height: 22px; border-radius: 50%; background: var(--fill); color: var(--label-2); display: grid; place-items: center; }
-.play svg { width: 10px; height: 10px; margin-left: 1px; }
-@media (hover: hover) { .todo .play { opacity: 0; } .todo:hover .play, .todo.open .play, .play:focus-visible { opacity: 1; } }
+/* On an item row: the countdown while it is the one being worked on. */
 .fgo { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: color-mix(in srgb, var(--c) 70%, var(--mix)); }
 .fgo .ring { width: 14px; height: 14px; }
-.ck.go { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); font-weight: 500; }
+.ck.go { background: none; color: var(--blue); font-weight: 500; }
 .ck.go svg { width: 10px; height: 10px; }
 /* What was actually done: a thin line in the project's colour beside the plan. */
 .fs { position: absolute; left: -5px; width: 3px; border-radius: 2px; background: var(--c); z-index: 1; }
@@ -101,7 +97,6 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .rrow em { font-style: normal; color: var(--label-2); font-size: 13px; white-space: nowrap; }
 
 /* ---------- beyond the mockup ---------- */
-body[data-zen] .fab { display: none; }
 .fcap .ring { margin: 0; }
 .zen .sk { justify-content: center; }
 .g-row .fld.num { width: 64px; }

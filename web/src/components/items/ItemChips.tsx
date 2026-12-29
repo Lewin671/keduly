@@ -5,7 +5,7 @@ import * as api from '../../api/client';
 import type { FreeSlot, Item, ItemWrite } from '../../api/types';
 import { t } from '../../i18n';
 import { atLocal, hhmm, snap, toUtc, ymd, wall } from '../../lib/dates';
-import { dayLabel, dueLabel, dur, slotLabel, span } from '../../lib/format';
+import { dayLabel, dueLabel, dur, span } from '../../lib/format';
 import { openTimer, startFocus, workingOn } from '../../state/focus';
 import { removeItem, saveItem, toggleImportant } from '../../state/items';
 import { colorOf, headings, now, projectOf, today } from '../../state/store';
@@ -42,7 +42,6 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
   const patch: Patch = (body, keepOpen) => apply(saved => api.updateItem(saved.id, body), keepOpen);
 
   const whenText = item.block ? `${dayLabel(ymd(wall(item.block.start)), day)} ${timeRange(item.block.start, item.block.end)}`
-    : item.suggestion ? t('item.pending', { slot: slotLabel(wall(item.suggestion.start), day) })
     : item.planned_date ? (item.evening && item.planned_date === day ? t('when.tonight') : dayLabel(item.planned_date, day))
     : t('when.none');
 
@@ -66,9 +65,6 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
           </button>
           {chip === 'estimate' && <EstimatePop item={item} patch={patch} onClose={close} />}
         </span>
-        {item.id && item.status === 'open' && (workingOn(item.id)
-          ? <button class="ck go" onClick={openTimer}><Icon name="timer" />{t('focus.back')}</button>
-          : <button class="ck go" onClick={() => { void startFocus(item.id, item); }}><Icon name="play" />{t('focus.start')}</button>)}
         <span class="anch">
           <button class="ck" aria-expanded={chip === 'due'} onClick={() => toggle('due')}>
             <Icon name="flag" />{item.due_date ? t('due.label', { due: dueLabel(item.due_date, item.due_time, day) }) : t('due.none')}
@@ -87,7 +83,11 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
           </button>
           {chip === 'project' && <ProjectPop item={item} patch={patch} onClose={close} />}
         </span>
-        <span class="anch trash-anch">
+        <span class="acts">
+        {item.id && item.status === 'open' && (workingOn(item.id)
+          ? <button class="ck go" onClick={openTimer}><Icon name="timer" />{t('focus.back')}</button>
+          : <button class="ck go" onClick={() => { void startFocus(item.id, item); }}><Icon name="play" />{t('focus.start')}</button>)}
+        <span class="anch">
           <button class="ck trash" aria-expanded={chip === 'delete'} aria-label={t('common.delete')} onClick={() => toggle('delete')}><Icon name="trash" /></button>
           {chip === 'delete' && (
             <Popover onClose={close} class="narrow right" label={t('common.delete')}>
@@ -105,6 +105,7 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
               </div>
             </Popover>
           )}
+        </span>
         </span>
       </div>
     </>

@@ -6,7 +6,7 @@ import type { Item, ItemWrite } from '../../api/types';
 import { t } from '../../i18n';
 import { hhmm, ymd, wall } from '../../lib/dates';
 import { isComposing, useEscape } from '../../lib/keys';
-import { dayLabel, dueLabel, dur, monthDay, overdueDays, slotLabel, span, whenLabel } from '../../lib/format';
+import { dayLabel, dueLabel, dur, monthDay, overdueDays, span, whenLabel } from '../../lib/format';
 import { current, draft, NEW, openCard, openItem, saveItem, toggleDone } from '../../state/items';
 import { route } from '../../state/route';
 import { attempt, colorOf, projectOf, refresh, today } from '../../state/store';
@@ -18,8 +18,10 @@ import { ItemChips } from './ItemChips';
 export interface RowOptions {
   /** Show the project and the estimate under the title. */
   sub?: boolean;
-  /** Mark items planned for today with a star. */
-  star?: boolean;
+  /** Say so when an item is planned for today: the list is not about a day. */
+  showToday?: boolean;
+  /** The quadrant already says what is important. */
+  inQuadrant?: boolean;
   /** The day is already in a heading above: show times only. */
   timeOnly?: boolean;
   /** Show the day the item was completed. */
@@ -57,11 +59,11 @@ function RightSide({ item, opts }: { item: Item; opts: RowOptions }): JSX.Elemen
   }
   if (item.suggestion && !done) {
     const start = wall(item.suggestion.start);
-    parts.push(<span class="chip-t">{t('item.pending', { slot: opts.timeOnly ? hhmm(start) : slotLabel(start, day) })}</span>);
+    parts.push(<span class="chip-t">{t('item.pending', { slot: opts.timeOnly ? hhmm(start) : whenLabel(start, day) })}</span>);
   } else if (item.block) {
     const start = wall(item.block.start);
     parts.push(<span>{opts.timeOnly ? hhmm(start) : whenLabel(start, day)}</span>);
-  } else if (item.planned_date && !done && !opts.timeOnly && item.planned_date !== day) {
+  } else if (item.planned_date && !done && !opts.timeOnly && item.planned_date !== item.due_date && (opts.showToday || item.planned_date !== day)) {
     parts.push(<span>{dayLabel(item.planned_date, day)}</span>);
   }
   return <div class="rt">{parts}<RowFocus item={item} /></div>;
@@ -69,7 +71,7 @@ function RightSide({ item, opts }: { item: Item; opts: RowOptions }): JSX.Elemen
 
 export function ItemRow({ item: raw, opts = {} }: { item: Item; opts?: RowOptions }): JSX.Element {
   const item = current(raw);
-  if (openCard.value === item.id) return <OpenItem key={item.id} item={item} opts={opts} />;
+  if (openCard.value === item.id) return <OpenItem key={item.id} item={item} />;
   const done = item.status === 'done';
   const project = projectOf(item.project_id);
   const checkColor = item.project_id ? colorOf(item.project_id) : 'var(--blue)';
@@ -77,13 +79,12 @@ export function ItemRow({ item: raw, opts = {} }: { item: Item; opts?: RowOption
   const sub: JSX.Element[] = [];
   if (opts.sub) {
     const spent = item.focus.minutes;
-    if (project) sub.push(<span><i class="pdot" style={{ '--c': colorOf(project.id) }} />{project.name}</span>);
+    if (project) sub.push(<span>{project.name}</span>);
     if (done && spent) sub.push(<span>{t('focus.took', { dur: span(spent) })}</span>);
     else if (item.estimate_minutes) sub.push(<span>{dur(item.estimate_minutes)}</span>);
     if (item.focus.tomatoes) sub.push(<span><TomCount item={item} /></span>);
     else if (spent && !done) sub.push(<span>{t('focus.used', { dur: span(spent) })}</span>);
   }
-  const starred = opts.star && !done && item.planned_date !== null && item.planned_date <= today.value;
   const open = () => openItem(item.id);
   return (
     <div class={`todo ${done ? 'done' : ''}`}>
@@ -91,8 +92,7 @@ export function ItemRow({ item: raw, opts = {} }: { item: Item; opts?: RowOption
         <button class={`chk ${done ? 'on' : ''}`} style={{ '--c': checkColor }} role="checkbox" aria-checked={done} aria-label={t('item.complete', { title: item.title })} onClick={() => { void toggleDone(item); }} />
         <div class="tm" role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); open(); } }}>
           <div class="tt">
-            {item.important && !done && <b class="imp" title={t('item.important')}>!</b>}
-            {starred && <Icon name="star" />}
+            {item.important && !done && !opts.inQuadrant && <b class="imp" title={t('item.important')}>!</b>}
             {item.title}
           </div>
           {sub.length > 0 && <div class="ts">{sub.map((part, k) => <>{k > 0 && <span class="ts-sep"> · </span>}{part}</>)}</div>}
@@ -112,10 +112,10 @@ export function DraftRow(): JSX.Element | null {
     status: 'open', completed_at: null, position: 0, block: null, suggestion: null, focus: { tomatoes: 0, minutes: 0 },
     created_by: { kind: 'user', name: '' }, created_at: '', updated_at: '', ...d.context,
   };
-  return <OpenItem key={NEW} item={item} opts={{}} isDraft />;
+  return <OpenItem key={NEW} item={item} isDraft />;
 }
 
-function OpenItem({ item, opts, isDraft = false }: { item: Item; opts: RowOptions; isDraft?: boolean }): JSX.Element {
+function OpenItem({ item, isDraft = false }: { item: Item; isDraft?: boolean }): JSX.Element {
   const [title, setTitle] = useState(item.title);
   const [notes, setNotes] = useState(item.notes);
   const root = useRef<HTMLDivElement>(null);
@@ -205,7 +205,7 @@ function OpenItem({ item, opts, isDraft = false }: { item: Item; opts: RowOption
     const click = (event: MouseEvent) => {
       const target = event.target;
       if (!(target instanceof Element) || !target.isConnected) return;
-      if (root.current?.contains(target) || target.closest('.pop, .scrim, .hud, .fab')) return;
+      if (root.current?.contains(target) || target.closest('.pop, .scrim, .hud, [data-new]')) return;
       close();
     };
     document.addEventListener('click', click, true);
@@ -232,7 +232,7 @@ function OpenItem({ item, opts, isDraft = false }: { item: Item; opts: RowOption
             }}
           />
         </div>
-        <RightSide item={item} opts={opts} />
+        <div class="rt"><RowFocus item={item} /></div>
       </div>
       <div class="card">
         <textarea

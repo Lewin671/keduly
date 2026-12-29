@@ -2,7 +2,7 @@
 .week-cap { height: 30px; border-radius: 15px; font-size: 13px; }
 .week-cap button { height: 30px; padding: 0 10px; }
 .week-cap button:nth-child(2) { padding: 0 12px; white-space: nowrap; }
-.hnotice { display: flex; align-items: center; gap: 10px; margin: 0 0 14px 37px; padding: 8px 12px; border-radius: 10px; background: var(--fill-2); font-size: 13px; color: var(--label-2); }
+.hnotice { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; background: var(--fill-2); font-size: 13px; color: var(--label-2); }
 .hnotice span { flex: 1; min-width: 0; }
 
 .hhead { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 34px); align-items: end; gap: 4px; padding: 6px 4px 8px; border-bottom: .5px solid var(--sep); }
@@ -20,7 +20,6 @@
 .hinfo .hs { display: flex; align-items: center; gap: 5px; margin-top: 2px; padding-left: 14px; font-size: 12.5px; color: var(--label-2); min-width: 0; }
 .hinfo .hs .hstxt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hinfo .hs svg { width: 12px; height: 12px; flex: none; opacity: .8; }
-.hinfo .hscore { margin-left: auto; flex: none; font-weight: 500; color: var(--label-2); }
 
 /* 7-day circle cells */
 .hcell { position: relative; display: grid; place-items: center; height: 34px; }

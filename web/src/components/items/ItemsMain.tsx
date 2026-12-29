@@ -9,12 +9,12 @@ import { mobileNav, resetListState, searchQuery, startDraft } from '../../state/
 import { route } from '../../state/route';
 import { reportError, today, version } from '../../state/store';
 import { Icon } from '../Icons';
-import { All, Done, Inbox, Matrix, Today, Upcoming } from './lists';
+import { Done, Inbox, Matrix, Today, Upcoming } from './lists';
 import { Blank, ListHead, LoadFailed, Rows, Skeleton } from './parts';
 import { ProjectPage } from './ProjectPage';
 
 /** A new item starts where the user is: in the open project, planned for today in Today, else in the inbox. */
-function newItem(): void {
+export function newItem(): void {
   const list = route.value.list;
   if (list === 'habits') {
     mobileNav.value = 'list';
@@ -56,7 +56,7 @@ function SearchResults({ query }: { query: string }): JSX.Element {
     return () => { live = false; };
   }, [settled, v, nonce]);
 
-  const head = <ListHead icon={<Icon name="search" />} name={t('search.heading', { q: settled })} color="var(--blue)" />;
+  const head = <ListHead name={t('search.heading', { q: settled })} />;
   if (failed) return <>{head}<LoadFailed retry={() => setNonce(n => n + 1)} /></>;
   if (!page) return <>{head}<Skeleton /></>;
   if (!page.items.length) return <>{head}<Blank title={t('search.empty')} tip={t('search.emptyTip')} /></>;
@@ -95,14 +95,9 @@ export function ItemsMain({ onOpenSettings }: { onOpenSettings?: () => void }): 
         : list === 'inbox' ? <Inbox />
         : list === 'upcoming' ? <Upcoming />
         : list === 'matrix' ? <Matrix />
-        : list === 'all' ? <All />
         : list === 'habits' ? <Habits onOpenSettings={onOpenSettings} />
         : list === 'done' ? <Done />
         : <Today />}
     </div>
   );
-}
-
-export function NewItemButton(): JSX.Element {
-  return <button class="fab" aria-label={t(route.value.list === 'habits' ? 'habit.new' : 'item.new')} onClick={newItem}><Icon name="plus" /></button>;
 }

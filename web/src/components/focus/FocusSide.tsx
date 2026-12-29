@@ -35,10 +35,10 @@ export function FocusSide(): JSX.Element {
   return (
     <div id="side-focus">
       <div class="nav">
-        <button class={`nv ${view === 'timer' ? 'on' : ''}`} style={{ '--c': 'var(--tomato)' }} aria-current={view === 'timer' ? 'page' : undefined} onClick={openTimer}>
+        <button class={`nv ${view === 'timer' ? 'on' : ''}`} aria-current={view === 'timer' ? 'page' : undefined} onClick={openTimer}>
           <Icon name="timer" /><span class="nl">{t('focus.timer')}</span>
         </button>
-        <button class={`nv ${view === 'stats' ? 'on' : ''}`} style={{ '--c': 'var(--blue)' }} aria-current={view === 'stats' ? 'page' : undefined} onClick={() => { navigate({ mode: 'focus', focus: 'stats' }); scrollTo(0, 0); }}>
+        <button class={`nv ${view === 'stats' ? 'on' : ''}`} aria-current={view === 'stats' ? 'page' : undefined} onClick={() => { navigate({ mode: 'focus', focus: 'stats' }); scrollTo(0, 0); }}>
           <Icon name="chart" /><span class="nl">{t('focus.stats')}</span>
         </button>
         <div class="area">{t('focus.today')}</div>

@@ -19,7 +19,7 @@ import { FocusMain } from './focus/FocusMain';
 import { FocusCapsule } from './focus/parts';
 import { Icon } from './Icons';
 import { Dialog } from './Popover';
-import { ItemsMain, NewItemButton } from './items/ItemsMain';
+import { ItemsMain, newItem } from './items/ItemsMain';
 import { Settings } from './Settings';
 import { setMode, Sidebar } from './Sidebar';
 
@@ -89,11 +89,12 @@ function ZoneQuestion(): JSX.Element | null {
 }
 
 export function Shell(): JSX.Element {
-  const { mode, view, date } = route.value;
+  const { mode, view, date, list } = route.value;
   const [panel, setPanel] = useState<'activity' | 'settings' | null>(null);
   const cal = mode === 'cal';
   const focusing = mode === 'focus';
   const pending = counts.value.pending;
+  const create = t(cal ? 'event.new' : list === 'habits' ? 'habit.new' : 'item.new');
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -139,10 +140,10 @@ export function Shell(): JSX.Element {
                     <button class="red" onClick={() => navigate({ date: today.value })}>{t('day.today')}</button>
                     <button aria-label={t('cal.forward')} onClick={() => navigate({ date: stepDate(view, date, 1) })}><Icon name="right" /></button>
                   </div>
-                  <button class="rbtn only-cal" aria-label={t('event.new')} onClick={newEvent}><Icon name="plus" /></button>
                 </>
               )}
               <FocusCapsule />
+              {!focusing && <button class="rbtn go" data-new aria-label={create} title={create} onClick={cal ? newEvent : newItem}><Icon name="plus" /></button>}
               <button class={`rbtn ${panel === 'activity' ? 'on' : ''}`} data-panel-toggle aria-label={t('activity.title')} aria-expanded={panel === 'activity'} onClick={() => setPanel(panel === 'activity' ? null : 'activity')}>
                 <Icon name="bell" />
                 {pending > 0 && <span class="badge">{cap(pending)}</span>}
@@ -154,7 +155,6 @@ export function Shell(): JSX.Element {
           </div>
           {cal ? <Calendar /> : focusing ? <FocusMain /> : <ItemsMain onOpenSettings={() => setPanel('settings')} />}
         </main>
-        {mode === 'items' && <NewItemButton />}
         <nav class="tabbar glass" aria-label={t('mode.label')}>
           <button
             class={mode === 'items' ? 'on' : ''}

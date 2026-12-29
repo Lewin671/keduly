@@ -105,7 +105,7 @@ export function HabitRows({ occurrences, hideProject = false }: { occurrences: r
         const rightTime = occurrenceWallTime(o);
         const facts: JSX.Element[] = [<span class="rep">↻</span>];
         if (!hideProject && project) {
-          facts.push(<span><i class="pdot" style={{ '--c': colorOf(project.id) }} />{project.name}</span>);
+          facts.push(<span>{project.name}</span>);
         }
         if (o.duration_minutes > 0) facts.push(<span>{dur(o.duration_minutes)}</span>);
         if (isDone) facts.push(<span>{statusLabel(o)}</span>);
@@ -595,7 +595,7 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
   ) : null;
 
   const head = (
-    <ListHead icon={<Icon name="repeat" />} name={t('habit.heading')} color="var(--purple)">
+    <ListHead name={t('habit.heading')}>
       {weekCtrl}
     </ListHead>
   );
@@ -640,16 +640,8 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
           </div>
           {active.map(h => {
             const col = habitColor(h.project_id);
-            const project = projectOf(h.project_id);
-            const meta = [project?.name ?? '', scheduleSummary(h)].filter(Boolean).join(' · ');
-            let hd = 0;
-            let ht = 0;
             const cells = days.map((d, idx) => {
               const o = byHabitAndDay.get(`${h.id}:${d}`);
-              if (o && o.status !== 'future') {
-                ht++;
-                if (o.status === 'done') hd++;
-              }
               const wd = letters[mondayIndex(d)] ?? '';
               const key = `${h.id}:${d}`;
               const sel = openCell === key;
@@ -691,9 +683,8 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
                   >
                     <div class="ht"><i class="pdot" style={{ '--c': col }} /><span>{h.title}</span></div>
                     <div class="hs">
-                      <span class="hstxt">{meta}</span>
+                      <span class="hstxt">{scheduleSummary(h)}</span>
                       {h.reminder_minutes !== null && h.reminder_minutes !== undefined && <Icon name="bell" />}
-                      <span class="hscore">{hd}/{ht}</span>
                     </div>
                   </button>
                   {cells}

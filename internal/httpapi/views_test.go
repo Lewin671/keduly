@@ -153,7 +153,7 @@ func TestFree(t *testing.T) {
 	wantCode(t, me, "PATCH", "/me", M{"timezone": "Nowhere"}, 400, "invalid_request")
 }
 
-func TestUpcomingOverviewMatrixHeat(t *testing.T) {
+func TestUpcomingMatrixHeat(t *testing.T) {
 	me, _ := seedDay(t)
 	var up struct {
 		Days []api.Day `json:"days"`
@@ -201,18 +201,5 @@ func TestUpcomingOverviewMatrixHeat(t *testing.T) {
 	me.Call("GET", "/matrix", nil, http.StatusOK, &matrix)
 	if l := matrix.Quadrants["later"]; l.Total != 7 || len(l.Items) != 6 {
 		t.Fatalf("a quadrant shows at most six items: %+v", l)
-	}
-
-	project := mkProject(t, me, "Big")
-	empty := mkProject(t, me, "Empty")
-	for i := 0; i < 7; i++ {
-		mkItem(t, me, M{"title": "task", "project_id": project.ID})
-	}
-	var overview struct {
-		Projects []api.OverviewProject `json:"projects"`
-	}
-	me.Call("GET", "/overview", nil, http.StatusOK, &overview)
-	if len(overview.Projects) != 1 || overview.Projects[0].ProjectID != project.ID || overview.Projects[0].Total != 7 || len(overview.Projects[0].Items) != 5 {
-		t.Fatalf("overview %+v (empty project %s must be left out)", overview.Projects, empty.ID)
 	}
 }

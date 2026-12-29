@@ -11,16 +11,14 @@ import { dayLabel, weekdayLong, weekdayShort } from '../../lib/format';
 import { todaySummary } from '../../lib/summary';
 import { current, draft } from '../../state/items';
 import { track, useResource } from '../../state/resource';
-import { navigate } from '../../state/route';
-import { colorOf, projectOf, reportError, today, user, version } from '../../state/store';
-import { Icon, Pie } from '../Icons';
+import { now, reportError, today, user, version } from '../../state/store';
 import { DraftRow } from './ItemRow';
 import { Blank, EventsStrip, ListHead, LoadFailed, MoreButton, Rows, Skeleton } from './parts';
 import { usePaged } from './usePaged';
 
 export function Inbox(): JSX.Element {
   const page = usePaged({ project_id: 'none' }, { first: 20, step: 60 });
-  const head = <ListHead icon={<Icon name="tray" />} name={t('nav.inbox')} color="var(--blue)" />;
+  const head = <ListHead name={t('nav.inbox')} />;
   if (page.failed) return <>{head}<LoadFailed retry={page.reload} /></>;
   if (!page.items) return <>{head}<Skeleton /></>;
   if (!page.items.length && !draft.value) return <>{head}<Blank title={t('inbox.empty')} tip={t('inbox.emptyTip')} /></>;
@@ -45,9 +43,7 @@ export function Today(): JSX.Element {
   const [, month, dateNum] = today.value.split('-').map(Number);
   const head = (
     <ListHead
-      icon={<Icon name="star" />}
       name={<>{t('nav.today')}<small>{t('date.md', { m: month!, d: dateNum! })} {weekdayLong(today.value)}</small></>}
-      color="#f5b400"
     />
   );
   const data = res.data;
@@ -68,19 +64,20 @@ export function Today(): JSX.Element {
     freeMinutes: data.free_minutes,
     unplannedMinutes: data.unplanned_minutes,
     unplanned: gaps.length,
-    important: gaps.filter(i => i.important).length,
     workEnd: user.value?.work_end ?? '18:00',
   });
+  // What is over no longer needs attention; the calendar keeps it.
+  const ahead = data.events.filter(e => e.all_day || Date.parse(e.end!) > now.value.getTime());
   const showItemsHeading = day.length > 0 || data.overdue.length > 0 || night.length > 0 || data.habits.length > 0;
   const doneHabits = data.habits.filter(h => h.status === 'done').length;
   return (
     <>
       {head}
       <p class="summary">{summary}</p>
-      <EventsStrip events={data.events} />
+      <EventsStrip events={ahead} />
       {data.overdue.length > 0 && (
         <>
-          <div class="sec" style={{ '--c': 'var(--red)' }}><Icon name="flag" /><span>{t('today.overdue')}</span><em>{data.overdue.length}</em></div>
+          <div class="sec"><span>{t('today.overdue')}</span><em>{data.overdue.length}</em></div>
           <Rows items={data.overdue} opts={{ sub: true }} />
         </>
       )}
@@ -93,13 +90,13 @@ export function Today(): JSX.Element {
       )}
       {night.length > 0 && (
         <>
-          <div class="sec" style={{ '--c': 'var(--indigo)' }}><Icon name="moon" /><span>{t('when.tonight')}</span><em>{night.filter(open).length}</em></div>
+          <div class="sec"><span>{t('when.tonight')}</span><em>{night.filter(open).length}</em></div>
           <Rows items={night} opts={{ sub: true }} />
         </>
       )}
       {data.habits.length > 0 && (
         <>
-          <div class="sec" style={{ '--c': 'var(--purple)' }}><Icon name="repeat" /><span>{t('habit.heading')}</span><em>{doneHabits}/{data.habits.length}</em></div>
+          <div class="sec"><span>{t('habit.heading')}</span><em>{doneHabits}/{data.habits.length}</em></div>
           <HabitRows occurrences={data.habits} />
         </>
       )}
@@ -116,7 +113,7 @@ function UpcomingRange({ from, to, first }: { from: string; to: string; first: b
   const day = today.value;
   if (res.failed) return <LoadFailed retry={res.reload} />;
   if (!res.data) return <Skeleton />;
-  const days = res.data.filter(d => d.habits.length || d.items.length || (d.events.length && daysBetween(day, d.date) <= NEAR_DAYS));
+  const days = res.data.filter(d => d.items.length || (d.events.length && daysBetween(day, d.date) <= NEAR_DAYS));
   if (!days.length) return first && !draft.value ? <Blank title={t('upcoming.empty')} tip={t('upcoming.emptyTip')} /> : <></>;
   return (
     <>
@@ -127,9 +124,8 @@ function UpcomingRange({ from, to, first }: { from: string; to: string; first: b
         return (
           <div key={d.date}>
             <div class="dh"><b>{date}</b><span>{sameMonth ? dayLabel(d.date, day) : `${month} · ${weekdayShort(d.date)}`}</span></div>
-            <EventsStrip events={d.events} max={4} />
+            <EventsStrip events={d.events} max={4} day={d.date} />
             <Rows items={d.items} opts={{ sub: true, timeOnly: true }} />
-            <HabitRows occurrences={d.habits} />
           </div>
         );
       })}
@@ -145,7 +141,7 @@ export function Upcoming(): JSX.Element {
   const months = Array.from({ length: extra }, (_, k) => addMonths(monthStart(from), k + 1));
   return (
     <>
-      <ListHead icon={<Icon name="cal" />} name={t('nav.upcoming')} color="var(--red)" />
+      <ListHead name={t('nav.upcoming')} />
       <DraftRow />
       <UpcomingRange key={from} from={from} to={monthEnd(from)} first />
       {months.map(m => <UpcomingRange key={m} from={m} to={monthEnd(m)} first={false} />)}
@@ -158,11 +154,11 @@ export function Upcoming(): JSX.Element {
   );
 }
 
-const QUADS: ReadonlyArray<{ key: QuadrantKey; name: MessageKey; label: MessageKey; color: string }> = [
-  { key: 'do', name: 'matrix.do', label: 'matrix.doLabel', color: 'var(--red)' },
-  { key: 'plan', name: 'matrix.plan', label: 'matrix.planLabel', color: 'var(--blue)' },
-  { key: 'quick', name: 'matrix.quick', label: 'matrix.quickLabel', color: 'var(--orange)' },
-  { key: 'later', name: 'matrix.later', label: 'matrix.laterLabel', color: 'var(--gray)' },
+const QUADS: ReadonlyArray<{ key: QuadrantKey; name: MessageKey; label: MessageKey }> = [
+  { key: 'do', name: 'matrix.do', label: 'matrix.doLabel' },
+  { key: 'plan', name: 'matrix.plan', label: 'matrix.planLabel' },
+  { key: 'quick', name: 'matrix.quick', label: 'matrix.quickLabel' },
+  { key: 'later', name: 'matrix.later', label: 'matrix.laterLabel' },
 ];
 
 function Quad({ spec, data }: { spec: (typeof QUADS)[number]; data: Quadrant }): JSX.Element {
@@ -170,12 +166,12 @@ function Quad({ spec, data }: { spec: (typeof QUADS)[number]; data: Quadrant }):
   const items = page.items ?? [];
   return (
     <div class="quad">
-      <div class="quad-h" style={{ '--c': spec.color }}>
+      <div class="quad-h">
         <b>{t(spec.name)}</b>
         <em>{t(spec.label)}</em>
-        <span>{t('matrix.count', { n: data.total })}{spec.key === 'plan' && data.unplanned > 0 ? t('matrix.unplanned', { n: data.unplanned }) : ''}</span>
+        {data.total > 0 && <span>{data.total}</span>}
       </div>
-      {items.length ? <Rows items={items} opts={{ sub: true }} /> : <div class="none">{t('matrix.none')}</div>}
+      {items.length ? <Rows items={items} opts={{ sub: true, inQuadrant: true }} /> : <div class="none">{t('matrix.none')}</div>}
       <MoreButton rest={page.rest} step={18} loading={page.loading} onMore={page.more} />
     </div>
   );
@@ -183,7 +179,7 @@ function Quad({ spec, data }: { spec: (typeof QUADS)[number]; data: Quadrant }):
 
 export function Matrix(): JSX.Element {
   const res = useResource('matrix', api.getMatrix);
-  const head = <ListHead icon={<Icon name="grid" />} name={t('nav.matrix')} color="var(--orange)" />;
+  const head = <ListHead name={t('nav.matrix')} />;
   const data = res.data;
   if (res.failed) return <>{head}<LoadFailed retry={res.reload} /></>;
   if (!data) return <>{head}<Skeleton /></>;
@@ -193,39 +189,6 @@ export function Matrix(): JSX.Element {
       {head}
       <DraftRow />
       <div class="matrix">{QUADS.map(q => <Quad key={q.key} spec={q} data={data[q.key]} />)}</div>
-    </>
-  );
-}
-
-function OverviewSection({ projectId, total, items }: { projectId: string; total: number; items: Item[] }): JSX.Element | null {
-  const page = usePaged({ project_id: projectId }, { first: 5, step: 15, initial: { items, total } });
-  const project = projectOf(projectId);
-  if (!project) return null;
-  return (
-    <>
-      <button class="sec" onClick={() => navigate({ mode: 'items', list: `p:${projectId}` })}>
-        <Pie done={project.done_count} open={project.open_count} color={colorOf(projectId)} />
-        <span title={project.name}>{project.name}</span>
-        <em>{total}</em>
-      </button>
-      <Rows items={page.items ?? items} opts={{ star: true }} />
-      <MoreButton rest={page.rest} step={15} loading={page.loading} onMore={page.more} />
-    </>
-  );
-}
-
-export function All(): JSX.Element {
-  const res = useResource('overview', api.getOverview);
-  const head = <ListHead icon={<Icon name="layers" />} name={t('nav.all')} color="var(--teal)" />;
-  if (res.failed) return <>{head}<LoadFailed retry={res.reload} /></>;
-  if (!res.data) return <>{head}<Skeleton /></>;
-  const sections = res.data.filter(p => p.total > 0);
-  if (!sections.length && !draft.value) return <>{head}<Blank title={t('all.empty')} tip={t('all.emptyTip')} /></>;
-  return (
-    <>
-      {head}
-      <DraftRow />
-      {sections.map(p => <OverviewSection key={p.project_id} projectId={p.project_id} total={p.total} items={p.items} />)}
     </>
   );
 }
@@ -290,7 +253,7 @@ export function Done(): JSX.Element {
     return () => removeEventListener('scroll', fetchIfNear);
   }, [page]);
 
-  const head = <ListHead icon={<Icon name="book" />} name={t('nav.done')} color="var(--green)" />;
+  const head = <ListHead name={t('nav.done')} />;
   if (!page) return <>{head}{failed ? <LoadFailed retry={() => setNonce(n => n + 1)} /> : <Skeleton />}</>;
   if (!page.items.length) return <>{head}<DraftRow /><Blank title={t('done.empty')} tip={t('done.emptyTip')} /></>;
   const groups = groupByMonth(page.items);

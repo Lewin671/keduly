@@ -270,35 +270,6 @@ func (op *Op) Upcoming(fromDate, toDate string) ([]api.Day, error) {
 	return out, nil
 }
 
-// Overview lists every active project that has open items with its first five.
-func (op *Op) Overview() ([]api.OverviewProject, error) {
-	projects, err := store.Projects.List(op.ctx, op.q, op.User.ID, "archived = 0")
-	if err != nil {
-		return nil, err
-	}
-	rows, err := op.queryItems("status = 'open' AND project_id IS NOT NULL", nil, 0, 0)
-	if err != nil {
-		return nil, err
-	}
-	byProject := map[string][]*store.Item{}
-	for _, it := range rows {
-		byProject[*it.ProjectID] = append(byProject[*it.ProjectID], it)
-	}
-	out := []api.OverviewProject{}
-	for _, p := range projects {
-		open := byProject[p.ID]
-		if len(open) == 0 {
-			continue
-		}
-		items, err := op.renderItems(open[:min(5, len(open))])
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, api.OverviewProject{ProjectID: p.ID, Total: len(open), Items: items})
-	}
-	return out, nil
-}
-
 // Matrix returns the four quadrants with their first six items.
 func (op *Op) Matrix() (map[string]api.Quadrant, error) {
 	out := map[string]api.Quadrant{}

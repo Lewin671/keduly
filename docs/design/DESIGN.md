@@ -59,7 +59,7 @@ Keduly uses the two axes of the Eisenhower matrix instead of a multi-level prior
 | Item row | An orange "!" before the title of important items |
 | Item card | A switch to mark it important |
 | Sidebar | The 四象限 list sorts every open item into the four boxes |
-| Today | Important items come first. When the day cannot fit everything, the summary says how many important items to protect and how many others can wait |
+| Today | Important items come first |
 | Agent scheduling | Important items get the uninterrupted slots first; unscheduled quadrant-2 items are proposed a time (not shown in the mockup) |
 | CLI | `keduly item add ... --important` |
 
@@ -88,7 +88,7 @@ blocks say what was planned; tomatoes say what happened.
 
 | State | What it shows |
 |---|---|
-| Idle | The sidebar lists today's open items (important first) with their tomatoes, then free focus; clicking one picks it. The page: "第 N 个番茄", a full dial reading 25:00, the picked item, the round of four tomato marks, 开始专注, and today's total |
+| Idle | The sidebar lists today's open items (important first) with their tomatoes, then free focus; clicking one picks it. The page: a grey dial reading 25:00, the picked item, the round of four tomato marks, 开始专注, and today's total once there is one |
 | Working | The page takes the whole window: sidebar and toolbar disappear, the background is tinted with the project's colour, the dial drains. 放弃 and 做完了. 收起 at the top left returns to the app. Under free focus a blue 归到… (修改 once it has a title or a project) opens the filing popover |
 | Tomato earned | The dial closes in tomato red around a large tomato; one more mark in the round fills. 做完了, 再来一个, and the rest (short or long) as the main action. Free focus keeps its 归到… here: the moment it is over is when one knows what it was |
 | Resting | The same page in green, counting the rest down. 跳过休息 |
@@ -100,9 +100,9 @@ The dial follows Apple's Clock timer: one ring, large light figures, nothing els
 | Place | How it shows |
 |---|---|
 | Toolbar | While a timer runs and the timer page is not showing: a capsule with a small draining ring, the time left and the item. Clicking it returns to the timer page. Nothing when idle |
-| Item row | A play button on hover (always visible on touch) starts a tomato and opens the timer page. The item being worked on shows the countdown instead |
+| Item row | The item being worked on shows the countdown. A tomato is started from the item's card or the focus page |
 | Item row, second line | The estimate, then the tomatoes: "1.5 小时 · 2/4"; once done, "用了 2 小时 5 分钟 · 5" |
-| Item card | The estimate chip adds "已用 …"; a blue 开始专注 / 回到计时 chip |
+| Item card | The estimate chip adds "已用 …"; a blue 开始专注 / 回到计时 on the trailing edge |
 | Today | The work still to schedule is the estimate minus the time already spent |
 | Project page | The summary adds "本周已专注 …" |
 | Calendar, day and week | Clicking an open time block offers 开始专注. A session during its item's time block is a thin line in the project's colour at the left edge of the day: the plan in blocks, what happened beside it. A session nothing was planned for (free focus, or an item without a time block then) would be invisible that way, so it is a block of its own: outlined and paler than the plan, a tomato mark (an empty one when it was given up), the title and the time. It shares the column with events it overlaps, cannot be dragged, and clicking it opens the filing popover. Sessions under ten minutes stay a line. The month view shows no sessions |
@@ -129,11 +129,26 @@ Tomato red is used only for tomato marks. Going over an estimate ("7/1") is not 
 | Principle | In the interface |
 |---|---|
 | One timeline | Events and time blocks share the time axis and take their project's colour |
-| Time is a budget | Items carry an estimate; Today states in one sentence how much free time is left before the working day ends, counted from now, and how much unscheduled work there is |
+| Time is a budget | Items carry an estimate; Today states in one sentence how much free time is left before the working day ends, counted from now, how much unscheduled work there is, and "排不下" when it does not fit |
 | Agents stay quiet | A suggestion only appears as a tentative entry on the calendar. There is no separate prompt area. Click it to read the reason, then accept or reject |
 | Changes are traceable and reversible | The activity panel records the source and reason of every change, and each can be undone |
 | Dangerous operations need consent | An agent's delete does not run; it waits in the activity panel for the user to allow or refuse |
 | The interface does not explain itself | Headings do not carry explanatory subtitles. The screen must read on its own |
+
+## Quiet by default
+
+What makes the interface look designed is what it leaves out. These rules hold in every app:
+
+| Rule | In practice |
+|---|---|
+| Colour carries information | A project's colour, red for now, today and overdue, orange for important, blue for what can be clicked. Icons of lists, headings of quadrants and of sections, and the idle timer are ink or grey |
+| Nothing is said twice | An item's checkbox shows its project's colour, so its project name has no dot. The quadrant says what is important, so its items carry no "!". A planned day equal to the deadline is left out. An open card does not repeat its facts in the title line |
+| One list per question | There is no list of everything: the matrix holds every open item, and the projects and the inbox divide the same items by where they belong |
+| Habits stay where they are acted on | In Today, on their page, in their project, and on the day and week axis. Not in Upcoming and not in the month: what comes round every day would bury what does not |
+| What is over is gone | Today lists the events still ahead or running |
+| Actions are not decoration | No play button on rows, no "new heading" link under every project (it is in the project's menu) |
+| Creating is in one place | The filled blue "+" of the toolbar, in items and calendar alike; on the phones, the button beside the tab bar |
+| A date names its year only when it must | 1月5日, not 2027年1月5日, unless it is more than 180 days away and in another year |
 
 ## Structure
 
@@ -145,7 +160,7 @@ shows on the calendar in its project's colour, and a time block can be checked o
 
 | Mode | Sidebar | Main area |
 |---|---|---|
-| Items | Search bar (`⌘K` / `/`); Matrix, Today, Upcoming, All, Inbox, Habits, Done (seven distinct icons and Apple system colours: orange, yellow, red, teal, blue, purple, green); then projects grouped by area, each with a progress ring | The selected list, in one centred column |
+| Items | Search bar (`⌘K` / `/`); Matrix, Today, Upcoming, Inbox, Habits, Done (six distinct icons, all grey); then projects grouped by area, each with a progress ring | The selected list, in one centred column |
 | Focus | Timer, Statistics; then today's open items to pick from | The timer page or statistics. See "Focus" |
 | Calendar | A mini month; the project list, where a tick decides which projects the calendar shows | Day, week, month and year views |
 
@@ -156,7 +171,7 @@ The bell and the gear at the top right are shared by all modes.
 | Bell | Activity panel: what is waiting (deletes that need consent, the number of tentative entries) and recent changes. The red badge counts what is waiting |
 | Gear | Settings: account (with signing in on another device), agent tokens, system calendar (CalDAV), command line, appearance |
 
-Creating: the toolbar "+" in calendar mode, the round blue "+" at the bottom right in items mode.
+Creating: the filled blue "+" in the toolbar, an event in the calendar and an item elsewhere.
 
 ### Calendar views
 
@@ -178,23 +193,21 @@ its structure follows Things 3, with single ideas borrowed from Todoist and Suns
 |---|---|
 | Search | Server search across open and done items (`⌘K` or `/` on desktop; top search bar on phone) |
 | Inbox | Items not filed under a project yet (no explanatory subtitle) |
-| Today | Date and weekday beside the heading; one sentence on free time and unscheduled work; today's events in small grey type with a project-coloured bar; then, in priority order and only when non-empty: 逾期, 事项, 今晚, 习惯 |
-| Upcoming | Day by day from tomorrow: a large date, that day's events, the items planned or due that day, and scheduled habits |
+| Today | Date and weekday beside the heading; one sentence on free time and unscheduled work; the events still ahead in small grey type with a project-coloured bar; then, in priority order and only when non-empty: 逾期, 事项, 今晚, 习惯 |
+| Upcoming | Day by day from tomorrow: a large date, that day's events and the items planned or due that day. An event that began the day before shows when it ends (到 00:30) |
 | Matrix | Every open item in the four quadrants (the quadrant headers carry the axes; no explanatory subtitle under the heading). See "Priority" |
-| All | Every open item, one section per project; the project name opens the project |
 | Habits | One unified card per active habit combining its rule summary with an interactive 7-day week strip, week navigation (`‹ 本周 ›`), and a collapsed 已暂停 section. See "Habits" |
 | Done | Concise total count (`共 N 件`) and finished items grouped by month |
-| Project page | Progress ring and name; the project's notes; how many items are open and how many are not on the calendar; due habits and next events; then the items, optionally under headings. The `···` menu offers editing, archiving and deleting on every platform |
+| Project page | Progress ring and name; the project's notes; how many items are open; due habits and next events; then the items, optionally under headings. The `···` menu offers editing, a new heading (web and Mac), archiving and deleting on every platform |
 
 An item row:
 
 | Element | Notes |
 |---|---|
 | Checkbox | A rounded square tinted with its project's colour (blue/tint for inbox) that fills and ticks when done. The checkbox on a calendar time block or habit block uses the same shape and project colour |
-| Star | In a project page and in All, items planned for today carry a yellow star |
-| Facts | Under the title: a small project colour dot and name (omitted on the project page), estimate, tomatoes or time spent |
+| Facts | Under the title, on one line: the project's name (omitted on the project page; it gives way first), estimate, tomatoes or time spent |
 | Right side | The deadline with a small flag, red when due today; the scheduled time in grey; an agent's proposed time in a dashed box, "待定 14:00" |
-| Opening it | The row expands in place into a card: notes, the agent's suggestion with its reason (accept or reject), time, estimate, focus, deadline, important, project (grouped by area), with delete separated on the trailing edge |
+| Opening it | The row expands in place into a card: notes, the agent's suggestion with its reason (accept or reject), time, estimate, deadline, important, project (grouped by area); on the trailing edge what can be done: 开始专注 and delete |
 
 ## Signing in on another device
 
@@ -268,7 +281,7 @@ stacking navigation above every page.
 | Part | Rule |
 |---|---|
 | Tabs | Three: items, calendar, focus. Tapping the current tab returns to its first page |
-| Items tab | A navigation stack whose root is the list of lists (Matrix, Today, Upcoming, All, Inbox, Habits, Done, then projects by area). The app opens with Matrix already pushed, so the back button reads "事项" |
+| Items tab | A navigation stack whose root is the list of lists (Matrix, Today, Upcoming, Inbox, Habits, Done, then projects by area). The app opens with Matrix already pushed, so the back button reads "事项" |
 | Bell | On the first page of each tab, with the number of things waiting. Not inside activity or settings |
 | Gear | Only on the items root |
 | Add | One round button beside the tab bar, on every page that has the tab bar. It never floats over the list. In the calendar it creates an event, elsewhere an item |
@@ -280,7 +293,7 @@ stacking navigation above every page.
 | Element | Rule |
 |---|---|
 | Title | 17 pt, two lines at most, an orange "!" first when important |
-| Facts | One line of 13 pt grey: project (with its colour dot; left out on the project page), estimate, tomatoes or time spent, deadline. The deadline is red when overdue or due today or tomorrow. The project name gives way first when the line is too long |
+| Facts | One line of 13 pt grey: project (left out on the project page), estimate, tomatoes or time spent, deadline. The deadline is red when overdue or due today. The project name gives way first when the line is too long |
 | Right side | Only when it will be done: the scheduled time, the planned day, or "待定 14:00" in a dashed box. The countdown while it is the item being worked on |
 | No play button | A tomato is started from the item sheet or the focus tab, not from the row |
 | Checkbox | A rounded square, 44 pt of touch area |
@@ -289,8 +302,8 @@ stacking navigation above every page.
 
 | Page | Rule |
 |---|---|
-| Matrix | The four quadrants stacked, each a heading with its axis in small grey type and a count; six items, then "显示其余 N 件". 安排时间做 says how many are not on the calendar |
-| Today | The date beside the title; the budget sentence (it says "排不下" in red and what to protect when the day does not fit); the first five events as single grey lines; then 逾期, 事项, 今晚, 习惯 |
+| Matrix | The four quadrants stacked, each a heading with its axis in small grey type and a count; six items, then "显示其余 N 件" |
+| Today | The date beside the title; the budget sentence; the first five events still ahead as single grey lines; then 逾期, 事项, 今晚, 习惯 |
 | Habits | Week switcher (`‹ 本周 ›`), 7-day completion summary, one card per active habit with its rule summary and an interactive 7-day circle strip, and a collapsed 已暂停 fold. Tapping a habit opens the rule sheet; tapping a day opens the occurrence sheet |
 | Project | Ring and name (three lines at most), notes, the summary line, due habits, the next two events, items under headings, "显示 N 件已完成". `···` offers 编辑项目, 归档项目 and 删除项目 |
 | Item sheet | Checkbox and title, notes, the suggestion with its reason and 拒绝 / 接受, then one grouped list: 时间, 截止, 预计, 项目, 重要. 开始专注 is the main button; delete is under "···" |
@@ -319,7 +332,7 @@ and returns to this screen.
 
 ### First version
 
-In: the ten screens with every action on them; Upcoming, All, Inbox, Done and search; creating,
+In: the ten screens with every action on them; Upcoming, Inbox, Done and search; creating,
 editing, completing, scheduling and deleting items; creating, editing and deleting events;
 creating and editing projects; accepting and rejecting suggestions; the activity page with undo;
 the focus timer in all its states, its statistics and filing a session; settings for the name,
@@ -431,7 +444,7 @@ product feature) that swaps the sample data between ordinary, crowded and empty.
 
 | Case | Handling |
 |---|---|
-| An empty Today, Upcoming, All, Done, Inbox or project | Each says what it is for and what to do next. Never a blank screen |
+| An empty Today, Upcoming, Done, Inbox or project | Each says what it is for and what to do next. Never a blank screen |
 | No projects yet | The sidebar shows the lists and "新建项目"; the calendar sidebar says "还没有项目" |
 | No activity | The panel says so, and the bell has no badge |
 
@@ -443,7 +456,7 @@ product feature) that swaps the sample data between ordinary, crowded and empty.
 | Very short events (15 minutes) | A minimum readable height, with title and time on one line |
 | All-day and multi-day events | Day view has an all-day strip on top; week view has a row under the dates in which an event spans the days it covers; month view shows a coloured bar on each day |
 | Early-morning and late-night events | The time axis covers all 24 hours and scrolls, opening at about 07:30 |
-| Not enough time today | Today's summary says "排不下" and what to protect; when working hours are full it says so. Overlapping events are not counted twice |
+| Not enough time today | Today's summary ends in "排不下"; when working hours are full it says so. Important items lead the list, so what to protect is at the top. Overlapping events are not counted twice |
 
 ### Unusual states
 
@@ -500,7 +513,6 @@ Fetched on arrival:
 | Place | How | Batch |
 |---|---|---|
 | Done | Grouped by month; scrolling to the bottom fetches the next month back, with placeholder rows meanwhile; the end says "已经到最早的一件了". The heading shows the total | one month |
-| All | The first 5 items per project, then "再显示" | 15 |
 | Matrix | The first 6 items per quadrant | 18 |
 | Finished items in a project | Collapsed; fetched when "显示 N 件已完成" is clicked | 10, then 30 |
 | Inbox | The first 20 | 60 |
@@ -556,8 +568,7 @@ Light and dark are both supported, following the system by default.
 ## Habits
 
 Keep the three modes. Habits sits in the Items navigation and native list root with its own
-`repeat` icon in purple (`#af52de` / `#bf5af2`), giving all seven smart lists distinct symbols and
-colours. Both [mockup.html](mockup.html) and [mobile.html](mobile.html) are the single design
+`repeat` icon. Both [mockup.html](mockup.html) and [mobile.html](mobile.html) are the single design
 contract for habits (the earlier concept sketch `habits.html` is retired).
 
 ### The Habits page
@@ -566,24 +577,24 @@ One row per active habit replaces separate rule and flat-history lists:
 
 | Part | Rule |
 |---|---|
-| Header | Purple `repeat` icon, "习惯" (no explanatory subtitle), and a week capsule (`‹ 本周 ›` or date range) stepping 7 days at a time (`basis=plan`). Forward stops at the current week |
+| Header | "习惯" (no explanatory subtitle), and a week capsule (`‹ 本周 ›` or date range) stepping 7 days at a time (`basis=plan`). Forward stops at the current week |
 | Summary | `近 7 天完成 X/Y` (plus ` · 跳过 Z` only when non-zero). Future days are excluded; never hard-code a denominator of seven |
-| Habit row | Project colour dot, title (up to two lines), compact schedule line (`每天 · 18:40 · 20 分钟`, bell icon when reminded), weekly ratio (`5/6`), and an interactive **7-day circle strip** (`一..日`): filled circle with `✓` (done), dashed circle with `−` (skipped), soft outline (missed), crisp interactive ring (open today), faint disabled circle (future), minimal `·` dot (off day) |
+| Habit row | Project colour dot, title (up to two lines), compact schedule line (`每天 · 18:40 · 20 分钟`, bell icon when reminded), and an interactive **7-day circle strip** (`一..日`): filled circle with `✓` (done), dashed circle with `−` (skipped), soft outline (missed), crisp interactive ring (open today), faint disabled circle (future), minimal `·` dot (off day) |
 | Paused habits | Folded under a quiet `已暂停 (N)` disclosure at the bottom, preserving history instead of destructive deletion |
 | Rule editor | Expands in place as a card on web or rises as a bottom sheet on phones (never raw alert dialogs or raw `HH:MM` text inputs): title, notes, **7 horizontal weekday pills** (`一..日`), time toggle with native time picker, duration presets (`时间点`, `15 分钟`, `30 分钟`, `45 分钟`, `1 小时`, custom), `归入今晚（次日凌晨）` switch, reminder picker (`不提醒`, `准时`, `提前 5/15/30 分钟`), area-grouped project picker, and pause/resume. Rule edits apply from tomorrow |
 
-### Habits across Today, Upcoming, Project and Calendar
+### Habits across Today, Project and Calendar
 
-- **Row grammar**: Due habits in Today, Upcoming and Project pages use the exact same row layout
+- **Row grammar**: Due habits in Today and Project pages use the exact same row layout
   and rounded-square checkbox as items (tinted by project colour, falling back to purple; dashed
-  `−` when skipped; disabled when future). The subtitle shows `↻`, project dot and name (omitted on
+  `−` when skipped; disabled when future). The subtitle shows `↻`, project name (omitted on
   Project), duration and completion/skip state — never raw `YYYY-MM-DD` ISO dates. The right side
   shows only the clean wall-clock time (`18:40`, `次日 00:00` or `今天 00:00`, blank when untimed).
 - **Occurrence controls**: Clicking a habit row or day circle opens the occurrence card (web) or
   occurrence bottom sheet (phones): mark done, skip, undo, reschedule this occurrence only
   (`仅这次改期`, explicit date and time pickers within 7 days), adjust actual completion time
   (`实际完成时间`, never in the future), or jump to rule editing (`修改规则`).
-- **Calendar projections**: Timed habits appear on the calendar with `item_done` reflecting
+- **Calendar projections**: Timed habits appear on the day and week axis with `item_done` reflecting
   completion, a checkbox for direct tick/untick and a subtle `↻` mark. Clicking opens a dedicated
   habit popover (web) or occurrence sheet (phones).
 - **Isolation**: Missed habits never become overdue items, and ordinary task counts and project

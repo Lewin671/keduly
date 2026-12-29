@@ -92,7 +92,6 @@ function routes(): Record<string, unknown> {
     'GET /calendar/heat': { days: { [DAY]: 7, '2026-10-14': 3, '2026-03-02': 1 } },
     'GET /today': { date: DAY, items: [reply, caldav, weekly, checkup], habits: [], overdue: [tax], events: [events[4], events[0]], free_minutes: 210, unplanned_minutes: 30 },
     'GET /upcoming': { days: [{ date: '2026-10-14', habits: [], events: [event('e5', '客户演示', { start: at('10:00', '2026-10-14'), end: at('11:30', '2026-10-14') })], items: [item('i7', '准备演示环境', { due_date: '2026-10-14' })] }] },
-    'GET /overview': { projects: [{ project_id: 'p1', total: 6, items: [caldav, reply, item('o1', '甲'), item('o2', '乙'), item('o3', '丙')] }] },
     'GET /matrix': { quadrants: { do: quadrant([tax]), plan: quadrant([caldav]), quick: quadrant([reply]), later: quadrant([]) } },
     'GET /items': { items: [caldav, reply], next_cursor: null, total: 2 },
     'GET /projects/p1': { project: bootstrap.projects[0], headings: bootstrap.headings, habits: [], upcoming_events: [events[0]], unplanned_count: 1, focus_week_minutes: 187 },
@@ -557,12 +556,12 @@ describe('items', () => {
   it('lists today with its summary, overdue and evening sections', async () => {
     await open('#/items/today');
     expect(document.body.dataset.mode).toBe('tasks');
-    expect(document.querySelector('.summary')!.textContent).toBe('18:00 前还有 3.5 小时空闲，2 件事项未安排（30 分钟）');
+    expect(document.querySelector('.summary')!.textContent).toBe('18:00 前还有 3.5 小时空闲，还有 2 件未安排，约 30 分钟');
     expect([...document.querySelectorAll('.sec')].map(s => s.textContent)).toEqual(['逾期1', '事项3', '今晚1']);
     // Important items lead the day.
     expect([...document.querySelectorAll('.todo .tt')].map(e => e.textContent)).toEqual(['提交个税专项附加扣除', '!实现 CalDAV 同步', '回复 PR 评论', '写周报', '预约体检']);
     expect(text()).toContain('逾期 4 天');
-    expect(text()).toContain('待定 今天 14:00');
+    expect(text()).toContain('待定 14:00');
     expect(find('.nv', '收件箱').querySelector('.n')!.textContent).toBe('99+');
     expect(document.querySelector('.badge')!.textContent).toBe('2');
   });
@@ -586,7 +585,7 @@ describe('items', () => {
     const card = document.querySelector('.todo.open')!;
     expect(card.querySelector<HTMLTextAreaElement>('textarea.tt')!.value).toBe('写周报');
     expect(card.querySelector('.sg')!.textContent).toContain('Claude Code 建议：排到今天 14:00。今天 18:00 截止');
-    expect([...card.querySelectorAll('.cm .ck')].map(c => c.textContent)).toEqual(['待定 今天 14:00', '1 小时', '开始专注', '截止日期', '!标为重要', '收件箱', '']);
+    expect([...card.querySelectorAll('.cm .ck')].map(c => c.textContent)).toEqual(['今天', '1 小时', '截止日期', '!标为重要', '收件箱', '开始专注', '']);
   });
 
   it('schedules an item from its card', async () => {
@@ -633,9 +632,9 @@ describe('items', () => {
     expect(document.querySelector('.todo.open')).toBeNull();
   });
 
-  it('adds a new item from the floating button, planned for today', async () => {
+  it('adds a new item from the toolbar, planned for today', async () => {
     await open('#/items/today');
-    find('.fab', '新事项').click();
+    find('[data-new]', '新事项').click();
     await settle();
     const title = document.querySelector<HTMLTextAreaElement>('.todo.open textarea.tt')!;
     await type(title, '买牙膏');
@@ -648,7 +647,7 @@ describe('items', () => {
 
   it('discards a new item closed without a title', async () => {
     await open('#/items/inbox');
-    find('.fab', '新事项').click();
+    find('[data-new]', '新事项').click();
     await settle();
     expect(document.querySelector('.todo.open')).not.toBeNull();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -679,16 +678,9 @@ describe('items', () => {
     await open('#/items/matrix');
     expect(document.getElementById('list')!.className).toBe('list wide');
     expect([...document.querySelectorAll('.quad-h')].map(h => h.textContent)).toEqual([
-      '马上做重要 · 紧急1 件', '安排时间做重要 · 不紧急1 件', '尽快处理掉不重要 · 紧急1 件', '有空再说不重要 · 不紧急0 件',
+      '马上做重要 · 紧急1', '安排时间做重要 · 不紧急1', '尽快处理掉不重要 · 紧急1', '有空再说不重要 · 不紧急',
     ]);
     expect(document.querySelector('.quad .none')!.textContent).toBe('没有事项');
-  });
-
-  it('shows everything by project', async () => {
-    await open('#/items/all');
-    expect(document.querySelector('button.sec')!.textContent).toBe('Keduly 开发6');
-    expect(document.querySelectorAll('.todo')).toHaveLength(5);
-    expect(document.querySelector('.morebtn')!.textContent).toBe('显示其余 1 件');
   });
 
   it('groups the log by month and reports the total', async () => {
@@ -703,7 +695,7 @@ describe('items', () => {
   it('shows a project page with headings, upcoming events and the logged count', async () => {
     await open('#/items/p/p1');
     expect(document.querySelector<HTMLTextAreaElement>('.lh textarea')!.value).toBe('Keduly 开发');
-    expect(document.querySelector('.summary')!.textContent).toBe('3 件未完成，其中 1 件还没排进日历；本周已专注 3 小时 7 分钟');
+    expect(document.querySelector('.summary')!.textContent).toBe('3 件未完成 · 本周已专注 3 小时 7 分钟');
     expect(document.querySelector('.ev')!.textContent).toBe('今天 10:00设计评审');
     expect(document.querySelector('.sec.fold')!.textContent).toBe('同步1');
     expect(document.querySelector('.logged')!.textContent).toBe('显示 2 件已完成');
@@ -819,13 +811,11 @@ describe('focus', () => {
     await open('#/focus/timer');
     expect(document.body.dataset.mode).toBe('focus');
     expect(document.body.hasAttribute('data-zen')).toBe(false);
-    expect(document.querySelector('.zlab')!.textContent).toBe('第 2 个番茄');
     expect(document.querySelector('.dial b')!.textContent).toBe('25:00');
     expect(document.querySelector('.zt')!.textContent).toBe('实现 CalDAV 同步');
     expect(document.querySelector('.zs')!.textContent).toBe('Keduly 开发 · 1.5 小时 · 2/4');
     expect(document.querySelectorAll('.round .tom')).toHaveLength(4);
     expect(document.querySelectorAll('.round .tom:not(.off)')).toHaveLength(1);
-    expect(document.querySelector('.round span')!.textContent).toBe('再 3 个后长休息');
     expect(document.querySelector('.zf')!.textContent).toBe('今天 1 · 25 分钟');
     // The sidebar offers today's open items, important first, then free focus.
     const choices = [...document.querySelectorAll('#side-focus .nv')].map(b => b.textContent);
@@ -849,12 +839,14 @@ describe('focus', () => {
     expect([...document.querySelectorAll('.za .zb')].map(b => b.textContent)).toEqual(['放弃']);
   });
 
-  it('starts a tomato from an item row, takes the whole window, and collapses to a capsule', async () => {
+  it('starts a tomato from an item card, takes the whole window, and collapses to a capsule', async () => {
     await open('#/items/today');
     expect(find('.todo', '实现 CalDAV 同步').querySelector('.ts')!.textContent).toBe('Keduly 开发 · 1.5 小时 · 2/4');
     table['POST /focus/start'] = { focus: working };
     table['GET /focus'] = { focus: working };
-    find('.todo', '回复 PR 评论').querySelector<HTMLElement>('.play')!.click();
+    find('.todo .tm', '回复 PR 评论').click();
+    await settle();
+    find('.todo.open .ck', '开始专注').click();
     await settle();
     expect(callsTo('POST', '/focus/start')[0]!.body).toEqual({ item_id: 'i2' });
     expect(mod.route.route.value.mode).toBe('focus');
@@ -878,7 +870,6 @@ describe('focus', () => {
     expect(document.body.hasAttribute('data-zen')).toBe(false);
     expect(document.querySelector('.fcap')!.textContent).toBe('15:00回复 PR 评论');
     expect(find('.todo', '回复 PR 评论').querySelector('.fgo')!.textContent).toBe('15:00');
-    expect(find('.todo', '回复 PR 评论').querySelector('.play')).toBeNull();
     document.querySelector<HTMLElement>('.fcap')!.click();
     await settle();
     expect(document.body.hasAttribute('data-zen')).toBe(true);
@@ -887,14 +878,12 @@ describe('focus', () => {
   it('asks the server when the time runs out, and only then shows the tomato as earned', async () => {
     table['GET /focus'] = { focus: working };
     await open('#/focus/timer');
-    expect(document.querySelector('.zlab')!.textContent).toBe('第 2 个番茄');
 
     // The device says the time is up, the server does not yet: nothing is invented.
     vi.setSystemTime(later(25, 1));
     table['GET /focus'] = { focus: { ...working, now: stamp(later(25, 1)) } };
     await mod.focus.tickFocus();
     await settle();
-    expect(document.querySelector('.zlab')!.textContent).toBe('第 2 个番茄');
     expect(document.querySelector('.dial .tom')).toBeNull();
 
     table['GET /focus'] = { focus: over() };
@@ -976,7 +965,6 @@ describe('focus', () => {
     table['GET /focus'] = { focus: { ...over(), tomatoes_today: 4, round_done: 4, rest_minutes: 15 } };
     await open('#/focus/timer');
     expect(document.querySelectorAll('.round .tom:not(.off)')).toHaveLength(4);
-    expect(document.querySelector('.round span')!.textContent).toBe('完成一轮，该长休息了');
     expect(find('.zb.go', '长休息 15 分钟')).not.toBeNull();
   });
 
@@ -1047,7 +1035,6 @@ describe('focus', () => {
     // Without any item, free focus is what the timer offers.
     find('#side-focus .nv', '计时').click();
     await settle();
-    expect(document.querySelector('.zlab')!.textContent).toBe('第 1 个番茄');
     expect(document.querySelector('.zt')!.textContent).toBe('自由专注');
     expect(document.querySelector('.zf')).toBeNull();
   });
@@ -1214,7 +1201,7 @@ describe('habit integration', () => {
     find('.hinfo', 'Daily walk').click();
     await settle();
     expect(document.querySelector<HTMLInputElement>('form.hcard input.htitle')?.value).toBe('Daily walk');
-    find('.fab', '新建习惯').click();
+    find('[data-new]', '新建习惯').click();
     await settle();
     const name = document.querySelector<HTMLInputElement>('form.hcard input.htitle')!;
     expect(name.value).toBe('');

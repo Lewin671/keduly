@@ -70,14 +70,13 @@ function CalendarSide(): JSX.Element {
   );
 }
 
-const NAV: ReadonlyArray<{ id: string; name: MessageKey; icon: IconName; color: string }> = [
-  { id: 'matrix', name: 'nav.matrix', icon: 'grid', color: 'var(--orange)' },
-  { id: 'today', name: 'nav.today', icon: 'star', color: '#f5b400' },
-  { id: 'upcoming', name: 'nav.upcoming', icon: 'cal', color: 'var(--red)' },
-  { id: 'all', name: 'nav.all', icon: 'layers', color: 'var(--teal)' },
-  { id: 'inbox', name: 'nav.inbox', icon: 'tray', color: 'var(--blue)' },
-  { id: 'habits', name: 'habit.heading', icon: 'repeat', color: 'var(--purple)' },
-  { id: 'done', name: 'nav.done', icon: 'book', color: 'var(--green)' },
+const NAV: ReadonlyArray<{ id: string; name: MessageKey; icon: IconName }> = [
+  { id: 'matrix', name: 'nav.matrix', icon: 'grid' },
+  { id: 'today', name: 'nav.today', icon: 'star' },
+  { id: 'upcoming', name: 'nav.upcoming', icon: 'cal' },
+  { id: 'inbox', name: 'nav.inbox', icon: 'tray' },
+  { id: 'habits', name: 'habit.heading', icon: 'repeat' },
+  { id: 'done', name: 'nav.done', icon: 'book' },
 ];
 
 /** Picks a list, clears any active search, and drills into the list on phone widths. */
@@ -163,7 +162,7 @@ function ItemsSide(): JSX.Element {
       </div>
       <div class="nav">
         {NAV.map(n => (
-          <button key={n.id} class={`nv ${selected === n.id ? 'on' : ''}`} style={{ '--c': n.color }} aria-current={selected === n.id ? 'page' : undefined} onClick={() => openList(n.id)}>
+          <button key={n.id} class={`nv ${selected === n.id ? 'on' : ''}`} aria-current={selected === n.id ? 'page' : undefined} onClick={() => openList(n.id)}>
             <Icon name={n.icon} />
             <span class="nl">{t(n.name)}</span>
             {count[n.id] ? <span class="n">{cap(count[n.id]!)}</span> : null}
