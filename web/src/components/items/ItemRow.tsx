@@ -180,7 +180,9 @@ function OpenItem({ item, isDraft = false }: { item: Item; isDraft?: boolean }):
 
   useEscape(close);
   useEffect(() => {
-    if (isDraft || !item.title) titleRef.current?.focus();
+    if (isDraft || !item.title) titleRef.current?.focus({ preventScroll: true });
+    // The whole card in view, not just the line that has the focus.
+    root.current?.scrollIntoView({ block: 'nearest' });
     return () => { void flush(); };
   }, []);
 
