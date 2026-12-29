@@ -50,7 +50,6 @@ private struct RouteView: View {
         case .matrix: MatrixView()
         case .today: TodayView()
         case .upcoming: UpcomingView()
-        case .all: AllView()
         case .inbox: InboxView()
         case .done: DoneView()
         case .habits: HabitsView()
@@ -126,15 +125,20 @@ private struct BottomBar: View {
                 .overlay(Capsule().strokeBorder(Palette.label.opacity(0.06), lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
                 Spacer()
-                Button(action: add) {
-                    Image(systemName: "plus").font(.app(24, .semibold)).foregroundStyle(Palette.onTint)
-                        .frame(width: 62, height: 62)
-                        .background(Palette.tint, in: Circle())
-                        .shadow(color: Palette.tint.opacity(0.38), radius: 11, y: 8)
+                // Nothing is added from the focus tab; the space stays, so that the tabs do not move.
+                if router.tab == .focus {
+                    Color.clear.frame(width: 62, height: 62)
+                } else {
+                    Button(action: add) {
+                        Image(systemName: "plus").font(.app(24, .semibold)).foregroundStyle(Palette.onTint)
+                            .frame(width: 62, height: 62)
+                            .background(Palette.tintFill, in: Circle())
+                            .shadow(color: Palette.tintFill.opacity(0.25), radius: 11, y: 6)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(router.tab == .calendar ? L("event.new") : L("item.new"))
+                    .accessibilityIdentifier("add")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(router.tab == .calendar ? L("event.new") : L("item.new"))
-                .accessibilityIdentifier("add")
             }
         }
         .padding(.horizontal, Metrics.pageMargin)

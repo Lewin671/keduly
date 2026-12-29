@@ -45,7 +45,7 @@ struct NewItemForm: View {
                     ImportantChip(on: important) { important.toggle() }
                 }
                 Button(L("common.add"), action: add)
-                    .buttonStyle(.borderedProminent).controlSize(style == .panel ? .regular : .small)
+                    .buttonStyle(.borderedProminent).tint(Palette.tintFill).controlSize(style == .panel ? .regular : .small)
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(busy || trimmed.isEmpty)
             }

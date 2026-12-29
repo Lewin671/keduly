@@ -39,8 +39,9 @@ enum Format {
         L("day.letters").split(separator: ",").map(String.init)
     }
 
+    /// A date names its year only when it is another year and more than half a year away.
     static func monthDay(_ day: Day, today: Day) -> String {
-        day.year == today.year ? L("date.md", day.month, day.day) : L("date.ymd", day.year, day.month, day.day)
+        day.year == today.year || abs(today.days(until: day)) <= 180 ? L("date.md", day.month, day.day) : L("date.ymd", day.year, day.month, day.day)
     }
 
     /// "今天", "明天", "昨天", the weekday within the current week, otherwise the date.
@@ -56,6 +57,7 @@ enum Format {
     static func whenLabel(_ start: Date, zone: Zone, today: Day) -> String {
         let day = zone.day(of: start)
         if day == today { return zone.hhmm(start) }
+        if day < today { return slotLabel(start, zone: zone, today: today) }
         if day == today.adding(days: 1) || day.startOfWeek == today.startOfWeek { return "\(dayLabel(day, today: today)) \(zone.hhmm(start))" }
         return monthDay(day, today: today)
     }
@@ -93,61 +95,27 @@ struct TodayBudget: Equatable, Sendable {
     let unplannedMinutes: Int
     /// Open daytime items with neither a time block nor a pending suggestion.
     let unplanned: Int
-    /// How many of those are marked important.
-    let important: Int
     /// End of the working day, `HH:MM`.
     let workEnd: String
 
-    enum Part: Equatable, Sendable {
-        case plain(String)
-        case strong(String)
-        case warning(String)
-    }
-
-    init(freeMinutes: Int, unplannedMinutes: Int, unplanned: Int, important: Int, workEnd: String) {
+    init(freeMinutes: Int, unplannedMinutes: Int, unplanned: Int, workEnd: String) {
         self.freeMinutes = freeMinutes
         self.unplannedMinutes = unplannedMinutes
         self.unplanned = unplanned
-        self.important = important
         self.workEnd = workEnd
     }
 
     init(_ today: TodayResponse, workEnd: String) {
         let open = (today.items + today.overdue).filter { !$0.isDone && !$0.evening && $0.block == nil && $0.suggestion == nil }
-        self.init(freeMinutes: today.freeMinutes, unplannedMinutes: today.unplannedMinutes, unplanned: open.count,
-                  important: open.filter(\.important).count, workEnd: workEnd)
-    }
-
-    /// The sentence in parts: the free time stands out, "排不下" is a warning.
-    var parts: [Part] {
-        var out: [Part] = []
-        if freeMinutes <= 0 {
-            out.append(.plain(L("today.full", workEnd)))
-        } else {
-            out.append(.plain(L("today.freeBefore", workEnd)))
-            out.append(.strong(Format.dur(freeMinutes)))
-            out.append(.plain(L("today.freeAfter")))
-        }
-        guard unplanned > 0 else {
-            out.append(.plain(L("today.allPlanned")))
-            return out
-        }
-        guard unplannedMinutes > freeMinutes else {
-            out.append(.plain(L("today.unplanned", unplanned, Format.dur(unplannedMinutes))))
-            return out
-        }
-        let rest = unplanned - important
-        out.append(.plain(L("today.needs", unplanned, Format.dur(unplannedMinutes))))
-        out.append(.warning(L("today.noFit")))
-        out.append(.plain(important > 0 && rest > 0 ? L("today.triage", important, rest) : L("today.overflow")))
-        return out
+        self.init(freeMinutes: today.freeMinutes, unplannedMinutes: today.unplannedMinutes, unplanned: open.count, workEnd: workEnd)
     }
 
     var text: String {
-        parts.map { part in
-            switch part {
-            case .plain(let s), .strong(let s), .warning(let s): return s
-            }
-        }.joined()
+        var out = freeMinutes <= 0 ? L("today.full", workEnd) : L("today.free", workEnd, Format.dur(freeMinutes))
+        guard unplanned > 0 else { return out + L("today.allPlanned") }
+        out += L("today.unplanned", unplanned)
+        if unplannedMinutes > 0 { out += L("today.work", Format.dur(unplannedMinutes)) }
+        if unplannedMinutes > freeMinutes { out += L("today.overflow") }
+        return out
     }
 }

@@ -21,15 +21,13 @@ enum Palette {
     static let tomatoNS = dynamic(0xF25C45, 0xFF6B55)
 
     static let tint = Color(nsColor: tintNS)
+    /// The tint behind white text: in the dark, deeper than the tint of text itself.
+    static let tintFill = Color(nsColor: dynamic(0x2867D6, 0x3A76E6))
     static let red = Color(nsColor: redNS)
     static let orange = Color(nsColor: orangeNS)
     static let green = Color(nsColor: greenNS)
     static let purple = Color(nsColor: purpleNS)
-    static let indigo = Color(nsColor: indigoNS)
-    static let teal = Color(nsColor: tealNS)
-    static let blue = Color(nsColor: blueNS)
     static let tomato = Color(nsColor: tomatoNS)
-    static let star = Color(nsColor: NSColor(hex: 0xF5B400))
     static let leaf = Color(nsColor: NSColor(hex: 0x34C759))
 
     static let label = Color(nsColor: .labelColor)
@@ -43,7 +41,6 @@ enum Palette {
     static let backgroundNS = dynamic(0xFFFFFF, 0x1E1E20)
     /// A card that stands on the page: the opened item, a box of the matrix.
     static let card = Color(nsColor: dynamic(0xFFFFFF, 0x2A2A2D))
-    static let box = Color(nsColor: dynamic(0xF6F6F8, 0x26262A))
 
     static func projectNS(_ color: ProjectColor?) -> NSColor {
         switch color {

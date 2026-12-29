@@ -133,7 +133,6 @@ private struct SignedIn: View {
                 case .matrix: MatrixPage()
                 case .today: TodayPage()
                 case .upcoming: UpcomingPage()
-                case .all: AllPage()
                 case .inbox: InboxPage()
                 case .habits: HabitsPage()
                 case .done: DonePage()
@@ -171,26 +170,12 @@ extension ListRoute {
     var symbol: String {
         switch self {
         case .matrix: return "square.grid.2x2"
-        case .today: return "star.fill"
+        case .today: return "star"
         case .upcoming: return "calendar"
-        case .all: return "square.stack.3d.up"
         case .inbox: return "tray"
         case .habits: return "repeat"
         case .done: return "checkmark.square"
         case .project: return "circle"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .matrix: return Palette.orange
-        case .today: return Palette.star
-        case .upcoming: return Palette.red
-        case .all: return Palette.teal
-        case .inbox: return Palette.blue
-        case .habits: return Palette.purple
-        case .done: return Palette.green
-        case .project: return Palette.tint
         }
     }
 }

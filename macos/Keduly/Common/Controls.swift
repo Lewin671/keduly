@@ -83,13 +83,12 @@ extension PageTitle where Icon == EmptyView, Trailing == EmptyView {
     }
 }
 
-/// A heading inside a page: a bold name, a small note, a figure on the right.
+/// A heading inside a page: a bold name, a small note, a figure on the right. `icon` is for a
+/// control beside the name, such as the fold of a project's heading.
 struct SectionHeader<Icon: View, Trailing: View>: View {
     let title: String
     var note: String?
     var count: String?
-    var color: Color = Palette.label
-    var line = true
     @ViewBuilder var icon: Icon
     @ViewBuilder var trailing: Trailing
 
@@ -97,15 +96,15 @@ struct SectionHeader<Icon: View, Trailing: View>: View {
         VStack(spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 icon
-                Text(title).font(.app(15, .bold)).foregroundStyle(color).lineLimit(1).layoutPriority(1)
+                Text(title).font(.app(15, .bold)).lineLimit(1).layoutPriority(1)
                 if let note { Text(note).font(.app(12)).foregroundStyle(Palette.label2).lineLimit(1) }
                 Spacer(minLength: 8)
                 trailing
                 if let count { Text(count).font(.app(12)).monospacedDigit().foregroundStyle(Palette.label2).lineLimit(1) }
             }
-            if line { Divider() }
+            Divider()
         }
-        .padding(.top, line ? 22 : 0)
+        .padding(.top, 22)
         .padding(.bottom, 4)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isHeader)
@@ -113,14 +112,8 @@ struct SectionHeader<Icon: View, Trailing: View>: View {
 }
 
 extension SectionHeader where Icon == EmptyView, Trailing == EmptyView {
-    init(_ title: String, note: String? = nil, count: String? = nil, color: Color = Palette.label, line: Bool = true) {
-        self.init(title: title, note: note, count: count, color: color, line: line, icon: { EmptyView() }, trailing: { EmptyView() })
-    }
-}
-
-extension SectionHeader where Trailing == EmptyView {
-    init(_ title: String, count: String?, @ViewBuilder icon: () -> Icon) {
-        self.init(title: title, count: count, icon: icon, trailing: { EmptyView() })
+    init(_ title: String, note: String? = nil, count: String? = nil) {
+        self.init(title: title, note: note, count: count, icon: { EmptyView() }, trailing: { EmptyView() })
     }
 }
 

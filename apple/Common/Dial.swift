@@ -8,14 +8,17 @@ struct Dial<Center: View>: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(Palette.fill, lineWidth: 9)
-            Circle().trim(from: 0, to: max(0, min(1, fraction)))
-                .stroke(color, style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 0.5), value: fraction)
+            Circle().stroke(Palette.fill, lineWidth: 6)
+            // Nothing running: the track alone, without the dot a round cap would leave.
+            if fraction > 0 {
+                Circle().trim(from: 0, to: min(1, fraction))
+                    .stroke(color, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 0.5), value: fraction)
+            }
             center
         }
-        .padding(4.5)
+        .padding(3)
         .frame(width: 272, height: 272)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
@@ -23,18 +26,18 @@ struct Dial<Center: View>: View {
 
 struct DialFigures: View {
     let time: String
-    let caption: String
+    var caption: String?
 
     var body: some View {
         VStack(spacing: 4) {
             Text(time).font(.app(72, .ultraLight)).monospacedDigit().tracking(-2)
                 .accessibilityIdentifier("dial-time")
-            Text(caption).font(.app(13)).foregroundStyle(Palette.label2)
+            if let caption { Text(caption).font(.app(13)).foregroundStyle(Palette.label2) }
         }
     }
 }
 
-/// The round: one mark per tomato, filled as they are earned, and how far the long rest is.
+/// The round: one mark per tomato, filled as they are earned.
 struct RoundMarks: View {
     let focus: Focus
 
@@ -43,15 +46,8 @@ struct RoundMarks: View {
             ForEach(0..<max(1, focus.roundSize), id: \.self) { index in
                 TomatoMark(filled: index < focus.roundDone, size: 22)
             }
-            Text(text).font(.app(13)).foregroundStyle(Palette.label2).padding(.leading, 5)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(focus.roundDone)/\(focus.roundSize) \(text)")
-    }
-
-    private var text: String {
-        if focus.roundDone >= focus.roundSize { return L("focus.roundDone") }
-        if focus.roundDone == 0 { return L("focus.roundSize", focus.roundSize) }
-        return L("focus.roundLeft", focus.roundSize - focus.roundDone)
+        .accessibilityLabel("\(focus.roundDone)/\(focus.roundSize)")
     }
 }

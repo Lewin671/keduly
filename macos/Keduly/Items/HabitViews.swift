@@ -7,9 +7,7 @@ struct HabitSection: View {
 
     var body: some View {
         if !records.isEmpty {
-            SectionHeader(L("habit.heading"), count: "\(records.filter { $0.status == "done" }.count)/\(records.count)") {
-                Image(systemName: "repeat").font(.app(12, .semibold)).foregroundStyle(Palette.purple)
-            }
+            SectionHeader(L("habit.heading"), count: "\(records.filter { $0.status == "done" }.count)/\(records.count)")
             HabitRows(records: records, showProject: showProject)
         }
     }
@@ -42,7 +40,6 @@ private struct HabitRow: View {
                 HStack(spacing: 4) {
                     Image(systemName: "repeat").font(.app(9, .medium))
                     if showProject, let project {
-                        ColorDot(color: Palette.project(project.color), size: 7)
                         Text(project.name).lineLimit(1)
                     }
                     if record.durationMinutes > 0 { Text(Format.dur(record.durationMinutes)) }
@@ -97,7 +94,7 @@ struct HabitsPage: View {
 
     var body: some View {
         ListPage(failed: loader.failed, items: [], retry: load) {
-            PageTitle(text: L("habit.heading")) { Image(systemName: "repeat").font(.app(19)).foregroundStyle(Palette.purple) } trailing: { week }
+            PageTitle(text: L("habit.heading")) { EmptyView() } trailing: { week }
             if let content = loader.value {
                 let active = content.habits.filter { !$0.paused }, paused = content.habits.filter(\.paused)
                 if content.habits.isEmpty {
@@ -105,7 +102,7 @@ struct HabitsPage: View {
                 } else {
                     let ids = Set(active.map(\.id)), past = content.records.filter { ids.contains($0.habitId) && $0.status != "future" }
                     let skipped = past.filter { $0.status == "skipped" }.count
-                    Text(L("habit.summary7d", past.filter { $0.status == "done" }.count, past.count) + (skipped > 0 ? M("habit.skippedCount", skipped) : "")).font(.app(13)).foregroundStyle(Palette.label2).padding(.bottom, 10)
+                    Text(L("habit.summary7d", past.filter { $0.status == "done" }.count, past.count) + (skipped > 0 ? L("habit.skippedCount", skipped) : "")).font(.app(13)).foregroundStyle(Palette.label2).padding(.bottom, 10)
                     if !HabitNotifications.enabled && active.contains(where: { $0.reminderMinutes != nil }) {
                         HStack {
                             Text(L("habit.remindBanner")).foregroundStyle(Palette.label2)
@@ -123,7 +120,7 @@ struct HabitsPage: View {
                             ForEach(paused) { habit in
                                 HStack {
                                     Text(habit.title).foregroundStyle(Palette.label2)
-                                    Text(HabitFormat.summary(habit, project: nil)).font(.app(11.5)).foregroundStyle(Palette.label3)
+                                    Text(HabitFormat.summary(habit)).font(.app(11.5)).foregroundStyle(Palette.label3)
                                     Spacer()
                                     Button(L("habit.rules")) { nav.sheet = .habit(habit) }
                                     AsyncButton(L("habit.resume")) {
@@ -174,7 +171,6 @@ private struct HabitStrip: View {
 
     var body: some View {
         let project = model.project(habit.projectId), color = project.map { Palette.project($0.color) } ?? Palette.purple
-        let past = records.compactMap { $0 }.filter { $0.status != "future" }
         HStack(spacing: 12) {
             Button { nav.sheet = .habit(habit) } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 9) {
@@ -182,7 +178,7 @@ private struct HabitStrip: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(habit.title).font(.app(14, .medium)).lineLimit(2)
                         HStack(spacing: 4) {
-                            Text(HabitFormat.summary(habit, project: project)).lineLimit(1)
+                            Text(HabitFormat.summary(habit)).lineLimit(1)
                             if habit.reminderMinutes != nil { Image(systemName: "bell").font(.app(9)) }
                         }
                         .font(.app(11.5)).foregroundStyle(Palette.label2)
@@ -192,13 +188,12 @@ private struct HabitStrip: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain).help(L("habit.editRules"))
-            Text("\(past.filter { $0.status == "done" }.count)/\(past.count)").font(.app(12, .medium)).monospacedDigit().foregroundStyle(Palette.label2)
             HStack(spacing: 6) {
                 ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                     VStack(spacing: 4) {
-                        Text(Format.weekdayLetters[day.weekdayIndex]).font(.app(10, day == model.today ? .bold : .regular)).foregroundStyle(day == model.today ? Palette.tint : Palette.label3)
+                        Text(Format.weekdayLetters[day.weekdayIndex]).font(.app(10, day == model.today ? .bold : .regular)).foregroundStyle(day == model.today ? Palette.red : Palette.label3)
                         if let record = records[index] {
-                            HabitDot(record: record, color: color, title: "\(habit.title) \(Format.dayLabel(day, today: model.today))")
+                            HabitDot(record: record, color: color, isToday: day == model.today, title: "\(habit.title) \(Format.dayLabel(day, today: model.today))")
                         } else {
                             Circle().fill(Palette.label3).frame(width: 3, height: 3).frame(width: 24, height: 24)
                         }
@@ -214,11 +209,19 @@ private struct HabitDot: View {
     @Environment(AppModel.self) private var model
     let record: HabitOccurrence
     let color: Color
+    let isToday: Bool
     let title: String
     @State private var open = false
 
     var body: some View {
-        Button { open = true } label: {
+        Button {
+            // Today's open circle ticks at once, as in Today; any other asks.
+            if isToday && record.status == "open" {
+                Task { _ = await model.write { try await $0.recordHabit(record, .init(status: "done")) } }
+            } else {
+                open = true
+            }
+        } label: {
             ZStack {
                 switch record.status {
                 case "done":
@@ -273,7 +276,7 @@ struct OccurrencePopover: View {
                 } else {
                     AsyncButton(L("habit.skip")) { await save(.init(status: "skipped")) }.disabled(future)
                 }
-                if !done { AsyncButton(L("habit.markDone")) { await save(.init(status: "done")) }.buttonStyle(.borderedProminent).disabled(future) }
+                if !done { AsyncButton(L("habit.markDone")) { await save(.init(status: "done")) }.buttonStyle(.borderedProminent).tint(Palette.tintFill).disabled(future) }
             }
             Divider()
             Grid(alignment: .leading, verticalSpacing: 8) {

@@ -54,7 +54,7 @@ struct SignInView: View {
         .formStyle(.grouped).scrollDisabled(true).scrollContentBackground(.hidden).fixedSize(horizontal: false, vertical: true)
         if let error { Text(error).font(.app(12)).foregroundStyle(Palette.red).padding(.bottom, 10) }
         AsyncButton { await submit() } label: { Text(action).frame(maxWidth: .infinity) }
-            .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction)
+            .buttonStyle(.borderedProminent).tint(Palette.tintFill).controlSize(.large).keyboardShortcut(.defaultAction)
             .disabled(incomplete)
             .padding(.horizontal, 20)
         HStack(spacing: 16) {
@@ -126,7 +126,7 @@ private struct Approval: View {
             if let error {
                 Text(error).foregroundStyle(Palette.red)
                 Button { attempt += 1 } label: { Text(L("auth.authorizationRetry")).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction).padding(.top, 20)
+                    .buttonStyle(.borderedProminent).tint(Palette.tintFill).controlSize(.large).keyboardShortcut(.defaultAction).padding(.top, 20)
             } else if let request, let url = request.approvalURL(server: server) {
                 Text(M("auth.pinLead")).foregroundStyle(Palette.label2)
                 Text(request.pin).font(.system(size: 52, weight: .semibold, design: .rounded)).monospacedDigit().tracking(10).padding(.leading, 10)
@@ -134,7 +134,7 @@ private struct Approval: View {
                     // One digit at a time: it is to be typed, not a quantity.
                     .accessibilityLabel(request.pin.map(String.init).joined(separator: " "))
                 Button { NSWorkspace.shared.open(url) } label: { Text(L("auth.authorizationOpen")).frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).keyboardShortcut(.defaultAction).padding(.top, 18)
+                    .buttonStyle(.borderedProminent).tint(Palette.tintFill).controlSize(.large).keyboardShortcut(.defaultAction).padding(.top, 18)
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.mini)
                     Text(L("auth.authorizationWaiting"))

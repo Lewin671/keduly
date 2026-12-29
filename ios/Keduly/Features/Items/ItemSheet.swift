@@ -157,7 +157,7 @@ struct ItemSheet: View {
                 }
             }
             .accessibilityIdentifier("row-project")
-            GroupRow(title: L("item.important"), chevron: false, last: true, minHeight: 46) { rowIcon("exclamationmark") } accessory: {
+            GroupRow(title: L("item.important"), chevron: false, last: true, minHeight: 46) { rowIcon("exclamationmark", color: item.important ? Palette.orange : Palette.label2) } accessory: {
                 Toggle(L("item.important"), isOn: Binding(
                     get: { item.important },
                     set: { value in Task { await update(ItemPatch(important: .set(value))) } }
@@ -209,15 +209,14 @@ struct ItemSheet: View {
         }
     }
 
-    private func rowIcon(_ symbol: String) -> some View {
-        Image(systemName: symbol).font(.app(17)).foregroundStyle(Palette.label2)
+    private func rowIcon(_ symbol: String, color: Color = Palette.label2) -> some View {
+        Image(systemName: symbol).font(.app(17)).foregroundStyle(color)
     }
 
     private func whenText(_ item: Item) -> String {
-        if let suggestion = item.suggestion { return L("item.pending", Format.whenLabel(suggestion.start, zone: model.zone, today: model.today)) }
         if let block = item.block { return Format.slotLabel(block.start, zone: model.zone, today: model.today) }
         if let planned = item.plannedDate {
-            return item.evening && planned == model.today ? L("when.tonight") : Format.dayLabel(planned, today: model.today)
+            return item.evening && planned == model.today ? L("when.tonight") : Format.dayLabel(max(planned, model.today), today: model.today)
         }
         return L("when.none")
     }
@@ -226,7 +225,7 @@ struct ItemSheet: View {
         guard let due = item.dueDate else { return nil }
         let days = model.today.days(until: due)
         if days < 0 { return (L("item.overdue", -days), true) }
-        return (Format.dueLabel(date: due, time: item.dueTime, today: model.today), days <= 1)
+        return (Format.dueLabel(date: due, time: item.dueTime, today: model.today), days == 0)
     }
 
     private func estimateText(_ item: Item) -> String {
@@ -295,6 +294,8 @@ struct WhenPage: View {
 
     @State private var day: Day?
     @State private var startMinutes = 9 * 60
+    /// Until a time is chosen, the first free slot of the day is proposed.
+    @State private var timeChosen = false
     @State private var duration = 30
     @State private var slots: [FreeSlot] = []
     @State private var busy = false
@@ -353,10 +354,11 @@ struct WhenPage: View {
         .navigationTitle(L("when.title"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            if let block = item.block {
-                day = model.zone.day(of: block.start)
-                startMinutes = model.zone.minutes(of: block.start)
-                duration = max(5, Int(block.end.timeIntervalSince(block.start) / 60))
+            if let (start, end) = item.slot {
+                day = model.zone.day(of: start)
+                startMinutes = model.zone.minutes(of: start)
+                duration = max(5, Int(end.timeIntervalSince(start) / 60))
+                timeChosen = true
             } else {
                 day = item.plannedDate.map { max($0, model.today) } ?? model.today
                 duration = item.estimateMinutes ?? 30
@@ -368,6 +370,7 @@ struct WhenPage: View {
         .task(id: SlotKey(day: chosenDay, duration: duration)) {
             let day = chosenDay, duration = duration
             slots = (try? await model.api.freeSlots(on: day, minutes: duration)) ?? []
+            if !timeChosen, !Task.isCancelled, let first = slots.first { startMinutes = model.zone.minutes(of: first.start) }
         }
     }
 
@@ -385,7 +388,10 @@ struct WhenPage: View {
     }
 
     private var timeBinding: Binding<Date> {
-        Binding(get: { model.zone.date(on: chosenDay, minutes: startMinutes) }, set: { startMinutes = model.zone.minutes(of: $0) })
+        Binding(get: { model.zone.date(on: chosenDay, minutes: startMinutes) }, set: {
+            let minutes = model.zone.minutes(of: $0)
+            if minutes != startMinutes { (startMinutes, timeChosen) = (minutes, true) }
+        })
     }
 
     private func planButton(_ title: String, _ day: Day, evening: Bool) -> some View {

@@ -33,9 +33,9 @@ struct HabitsView: View {
 
     private var activeHabitIds: Set<String> { Set(activeHabits.map(\.id)) }
 
-    private var weekStats: (done: Int, total: Int) {
+    private var weekStats: (done: Int, total: Int, skipped: Int) {
         let relevant = records.filter { activeHabitIds.contains($0.habitId) && $0.status != "future" }
-        return (relevant.filter { $0.status == "done" }.count, relevant.count)
+        return (relevant.filter { $0.status == "done" }.count, relevant.count, relevant.filter { $0.status == "skipped" }.count)
     }
 
     private var needsReminderNotice: Bool {
@@ -53,9 +53,8 @@ struct HabitsView: View {
             }
 
             if !habits.isEmpty {
-                let days = weekDays
                 let stats = weekStats
-                Text("\(rangeLabel(days)) · \(L("habit.summary7d", stats.done, stats.total))")
+                Text(L("habit.summary7d", stats.done, stats.total) + (stats.skipped > 0 ? L("habit.skippedCount", stats.skipped) : ""))
                     .font(.app(13))
                     .foregroundStyle(Palette.label2)
                     .padding(.bottom, 14)
@@ -67,7 +66,7 @@ struct HabitsView: View {
                         HStack(spacing: 10) {
                             Image(systemName: "bell.slash")
                                 .font(.app(15))
-                                .foregroundStyle(Palette.orange)
+                                .foregroundStyle(Palette.label2)
                             Text(L("habit.remindBanner"))
                                 .font(.app(14))
                                 .foregroundStyle(Palette.label)
@@ -101,7 +100,16 @@ struct HabitsView: View {
                                 lookup: lookup,
                                 last: index == activeHabits.count - 1,
                                 onEdit: { editor = habit },
-                                onSelect: { selectedOccurrence = $0 }
+                                onSelect: { occurrence, day in
+                                    // Today's open circle ticks at once, as in Today; any other asks.
+                                    if day == model.today && occurrence.status == "open" {
+                                        Task {
+                                            _ = await model.write { try await $0.recordHabit(occurrence, .init(status: "done")) }
+                                        }
+                                    } else {
+                                        selectedOccurrence = occurrence
+                                    }
+                                }
                             )
                         }
                     }
@@ -185,23 +193,16 @@ struct HabitsView: View {
             Button { weekOffset += 1 } label: {
                 Image(systemName: "chevron.right")
                     .font(.app(12, .semibold))
-                    .foregroundStyle(Palette.label)
+                    .foregroundStyle(weekOffset < 0 ? Palette.label : Palette.label3)
                     .frame(width: 30, height: 30)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(weekOffset >= 0)
             .accessibilityLabel(L("habit.nextWeek"))
         }
         .padding(.horizontal, 2)
         .background(Palette.fill, in: Capsule())
-    }
-
-    private func rangeLabel(_ days: [Day]) -> String {
-        guard let first = days.first, let last = days.last else { return "" }
-        if first.month == last.month {
-            return "\(first.month)月\(first.day)日–\(last.day)日"
-        }
-        return "\(first.month)月\(first.day)日–\(last.month)月\(last.day)日"
     }
 
     private func shortRangeLabel(_ days: [Day]) -> String {
@@ -239,16 +240,11 @@ private struct HabitCardRow: View {
     let lookup: [String: HabitOccurrence]
     let last: Bool
     let onEdit: () -> Void
-    let onSelect: (HabitOccurrence) -> Void
+    let onSelect: (HabitOccurrence, Day) -> Void
 
     private var project: Project? { model.project(habit.projectId) }
     private var accentColor: Color {
         project.map { Palette.project($0.color) } ?? Palette.purple
-    }
-
-    private var stats: (done: Int, total: Int) {
-        let list = days.compactMap { lookup["\(habit.id)|\($0.description)"] }.filter { $0.status != "future" }
-        return (list.filter { $0.status == "done" }.count, list.count)
     }
 
     var body: some View {
@@ -263,22 +259,18 @@ private struct HabitCardRow: View {
                             .foregroundStyle(Palette.label)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
-                        Text(HabitFormat.summary(habit, project: project))
-                            .font(.app(13))
-                            .foregroundStyle(Palette.label2)
-                            .lineLimit(1)
+                        HStack(spacing: 4) {
+                            Text(HabitFormat.summary(habit)).lineLimit(1)
+                            if habit.reminderMinutes != nil { Image(systemName: "bell").font(.app(11)) }
+                        }
+                        .font(.app(13))
+                        .foregroundStyle(Palette.label2)
                     }
                     Spacer(minLength: 8)
-                    HStack(spacing: 5) {
-                        Text("\(stats.done)/\(stats.total)")
-                            .font(.app(13, .medium))
-                            .monospacedDigit()
-                            .foregroundStyle(Palette.label2)
-                        Image(systemName: "chevron.right")
-                            .font(.app(12, .semibold))
-                            .foregroundStyle(Palette.label3)
-                    }
-                    .padding(.top, 3)
+                    Image(systemName: "chevron.right")
+                        .font(.app(12, .semibold))
+                        .foregroundStyle(Palette.label3)
+                        .padding(.top, 3)
                 }
                 .contentShape(Rectangle())
             }
@@ -292,9 +284,9 @@ private struct HabitCardRow: View {
                     VStack(spacing: 5) {
                         Text(letters[day.weekdayIndex])
                             .font(.app(11, isToday ? .semibold : .regular))
-                            .foregroundStyle(isToday ? Palette.tint : Palette.label3)
+                            .foregroundStyle(isToday ? Palette.red : Palette.label3)
                         if let occ {
-                            Button { onSelect(occ) } label: {
+                            Button { onSelect(occ, day) } label: {
                                 HabitDot(status: occ.status, color: accentColor, isToday: isToday)
                             }
                             .buttonStyle(.plain)
@@ -360,7 +352,6 @@ private struct PausedHabitRow: View {
     let onResume: () async -> Void
 
     var body: some View {
-        let project = model.project(habit.projectId)
         HStack(spacing: 10) {
             Button(action: onEdit) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -368,7 +359,7 @@ private struct PausedHabitRow: View {
                         .font(.app(15, .medium))
                         .foregroundStyle(Palette.label2)
                         .lineLimit(1)
-                    Text(HabitFormat.summary(habit, project: project))
+                    Text(HabitFormat.summary(habit))
                         .font(.app(12))
                         .foregroundStyle(Palette.label3)
                         .lineLimit(1)
@@ -464,7 +455,6 @@ struct HabitOccurrenceRows: View {
                 .foregroundStyle(Palette.label2)
             if showProject, let project {
                 Text("·").foregroundStyle(Palette.label3)
-                ColorDot(color: Palette.project(project.color), size: 7)
                 Text(project.name).lineLimit(1)
             }
             ForEach(Array(parts.enumerated()), id: \.offset) { _, text in
@@ -568,7 +558,7 @@ struct HabitEditor: View {
                                         .font(.app(15, selected ? .semibold : .regular))
                                         .foregroundStyle(selected ? Palette.onTint : Palette.label)
                                         .frame(width: 36, height: 36)
-                                        .background(selected ? Palette.tint : Palette.cell, in: Circle())
+                                        .background(selected ? Palette.tintFill : Palette.cell, in: Circle())
                                         .overlay {
                                             if !selected {
                                                 Circle().strokeBorder(Palette.separator.opacity(0.45), lineWidth: 0.75)
@@ -819,41 +809,19 @@ struct HabitOccurrenceEditor: View {
 
                     GroupCard {
                         VStack(spacing: 0) {
-                            HStack {
+                            dateRow(L("habit.move")) {
                                 DatePicker(L("habit.move"), selection: $at)
-                                    .font(.app(15))
-                                    .environment(\.timeZone, model.zone.timeZone)
-                                AsyncButton {
-                                    await save(.init(scheduledAt: at))
-                                } label: {
-                                    Text(L("common.save"))
-                                        .font(.app(14, .semibold))
-                                        .foregroundStyle(Palette.tint)
-                                }
-                                .buttonStyle(.plain)
-                                .padding(.leading, 8)
+                            } save: {
+                                await save(.init(scheduledAt: at))
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
 
                             if !isFuture {
                                 Divider().padding(.leading, 16)
-                                HStack {
+                                dateRow(L("habit.actual")) {
                                     DatePicker(L("habit.actual"), selection: $actual, in: ...Date())
-                                        .font(.app(15))
-                                        .environment(\.timeZone, model.zone.timeZone)
-                                    AsyncButton {
-                                        await save(.init(status: "done", completedAt: actual))
-                                    } label: {
-                                        Text(L("common.save"))
-                                            .font(.app(14, .semibold))
-                                            .foregroundStyle(Palette.tint)
-                                    }
-                                    .buttonStyle(.plain)
-                                    .padding(.leading, 8)
+                                } save: {
+                                    await save(.init(status: "done", completedAt: actual))
                                 }
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 10)
                             }
                         }
                     }
@@ -868,7 +836,7 @@ struct HabitOccurrenceEditor: View {
                             GroupRow(title: L("habit.editRules"), chevron: true, last: true) {
                                 Image(systemName: "repeat")
                                     .font(.app(16, .medium))
-                                    .foregroundStyle(Palette.purple)
+                                    .foregroundStyle(Palette.label2)
                             }
                         }
                         .buttonStyle(.plain)
@@ -890,6 +858,27 @@ struct HabitOccurrenceEditor: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+    }
+
+    /// The words stand above the pickers: beside them a phone has no room for both.
+    private func dateRow(_ title: String, @ViewBuilder picker: () -> some View, save: @escaping () async -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.app(15)).foregroundStyle(Palette.label).accessibilityHidden(true)
+            HStack {
+                picker()
+                    .labelsHidden()
+                    .environment(\.timeZone, model.zone.timeZone)
+                Spacer(minLength: 8)
+                AsyncButton(action: save) {
+                    Text(L("common.save"))
+                        .font(.app(14, .semibold))
+                        .foregroundStyle(Palette.tint)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
 
     @ViewBuilder private var actionButtons: some View {

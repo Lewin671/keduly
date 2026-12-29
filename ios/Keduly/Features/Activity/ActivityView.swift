@@ -20,23 +20,10 @@ struct ActivityView: View {
                     Blank(title: L("activity.empty"), text: L("activity.emptyTip"))
                 }
                 if !content.suggestions.isEmpty {
-                    SectionHeader(L("activity.todo"), trailing: String(content.suggestions.count))
-                    if content.suggestions.count > 1 {
-                        AsyncButton(L("activity.acceptAll")) {
-                            _ = await model.write { try await $0.acceptAllSuggestions() }
-                        }
-                        .font(.app(15))
-                        .frame(minHeight: 44)
-                        .accessibilityIdentifier("accept-all")
-                    }
-                    ForEach(content.suggestions) { suggestion in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(suggestion.title).font(.app(17)).padding(.top, 10)
-                            SuggestionCard(title: SuggestionText.what(suggestion, zone: model.zone, today: model.today), reason: suggestion.reason,
-                                           actor: "\(suggestion.actor.name) · \(Format.stamp(suggestion.createdAt, zone: model.zone, today: model.today))",
-                                           id: suggestion.id)
-                        }
-                        .padding(.bottom, 4)
+                    waitingHeader(content.suggestions)
+                    let waiting = content.suggestions.filter(\.isDeletion) + content.suggestions.filter { !$0.isDeletion }
+                    ForEach(Array(waiting.enumerated()), id: \.element.id) { index, suggestion in
+                        waitingRow(suggestion, last: index == waiting.count - 1)
                     }
                 }
                 if !content.activities.isEmpty {
@@ -54,6 +41,46 @@ struct ActivityView: View {
         }
         .navigationTitle(L("activity.title"))
         .task(id: model.dataVersion) { await load() }
+    }
+
+    private func waitingHeader(_ waiting: [Suggestion]) -> some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(L("activity.todo")).font(.app(20, .bold)).tracking(-0.4).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if waiting.filter({ !$0.isDeletion }).count > 1 {
+                    AsyncButton(L("activity.acceptAll")) {
+                        _ = await model.write { try await $0.acceptPlans(waiting) }
+                    }
+                    .font(.app(15))
+                    .accessibilityIdentifier("accept-all")
+                }
+            }
+            .padding(.top, 22)
+            .padding(.bottom, 7)
+            Divider()
+        }
+    }
+
+    private func waitingRow(_ suggestion: Suggestion, last: Bool) -> some View {
+        let id = suggestion.id
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(suggestion.isDeletion ? L("activity.wantsDelete", suggestion.title) : suggestion.title).font(.app(17))
+            Text(SuggestionText.detail(suggestion, zone: model.zone, today: model.today))
+                .font(.app(13)).foregroundStyle(Palette.label2)
+            HStack(spacing: 8) {
+                AsyncButton(L("suggest.reject")) { _ = await model.write { try await $0.rejectSuggestion(id) } }
+                    .buttonStyle(CapsuleButtonStyle(height: 34))
+                    .accessibilityIdentifier("suggestion-reject")
+                AsyncButton(L(suggestion.isDeletion ? "activity.allow" : "suggest.accept")) { _ = await model.write { try await $0.acceptSuggestion(id) } }
+                    .buttonStyle(CapsuleButtonStyle(primary: true, height: 34))
+                    .accessibilityIdentifier("suggestion-accept")
+            }
+            .padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { if !last { Divider() } }
     }
 
     private func row(_ activity: Activity, last: Bool) -> some View {

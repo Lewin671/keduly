@@ -207,6 +207,8 @@ struct Suggestion: Codable, Hashable, Identifiable, Sendable {
     let event: SuggestedEvent?
     let createdAt: Date
     let decidedAt: Date?
+
+    var isDeletion: Bool { kind == .deleteEvent || kind == .deleteItem }
 }
 
 struct Activity: Codable, Hashable, Identifiable, Sendable {
@@ -286,15 +288,8 @@ struct TodayResponse: Codable, Sendable {
 }
 
 struct UpcomingDay: Codable, Hashable, Sendable {
- var habits: [HabitOccurrence] = []
     let date: Day
     let events: [Event]
-    let items: [Item]
-}
-
-struct OverviewProject: Codable, Sendable {
-    let projectId: String
-    let total: Int
     let items: [Item]
 }
 

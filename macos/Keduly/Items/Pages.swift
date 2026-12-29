@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Every open item by importance and urgency: four boxes, two by two where there is room.
+/// Every open item by importance and urgency: four lists, two by two where there is room.
 struct MatrixPage: View {
     @Environment(AppModel.self) private var model
     @State private var loader = Loader<Quadrants>()
@@ -10,15 +10,15 @@ struct MatrixPage: View {
 
     var body: some View {
         ListPage(failed: loader.failed, width: 1240, items: loader.value.map { q in QuadrantKey.allCases.flatMap { shown($0, q) } } ?? [], retry: load) {
-            PageTitle(text: L("nav.matrix")) { Image(systemName: "square.grid.2x2").font(.app(20)).foregroundStyle(Palette.orange) } trailing: { EmptyView() }
+            PageTitle(L("nav.matrix"))
             DraftSlot()
             if let quadrants = loader.value {
                 if QuadrantKey.allCases.allSatisfy({ quadrants[$0].total == 0 }) {
                     Blank(title: L("all.empty"), text: M("matrix.emptyTip"))
                 } else {
-                    let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(spacing: 12))
-                    layout { box(.do, quadrants); box(.plan, quadrants) }.padding(.bottom, 12)
-                    layout { box(.quick, quadrants); box(.later, quadrants) }
+                    let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 48)) : AnyLayout(VStackLayout(spacing: 0))
+                    layout { quadrant(.do, quadrants); quadrant(.plan, quadrants) }
+                    layout { quadrant(.quick, quadrants); quadrant(.later, quadrants) }.padding(.top, wide ? 14 : 0)
                 }
             } else if !loader.failed {
                 Waiting()
@@ -30,32 +30,19 @@ struct MatrixPage: View {
 
     private func shown(_ key: QuadrantKey, _ quadrants: Quadrants) -> [Item] { full[key] ?? quadrants[key].items }
 
-    private func box(_ key: QuadrantKey, _ quadrants: Quadrants) -> some View {
+    private func quadrant(_ key: QuadrantKey, _ quadrants: Quadrants) -> some View {
         let quadrant = quadrants[key], items = shown(key, quadrants)
         return VStack(alignment: .leading, spacing: 0) {
-            SectionHeader(L("matrix." + key.rawValue), note: L("matrix.\(key.rawValue)Label"),
-                          count: key == .plan && quadrant.unplanned > 0 ? L("matrix.unplanned", quadrant.unplanned) : String(quadrant.total), color: color(key), line: false)
-                .padding(.horizontal, 8).padding(.bottom, 2)
+            SectionHeader(L("matrix." + key.rawValue), note: L("matrix.\(key.rawValue)Label"), count: quadrant.total > 0 ? String(quadrant.total) : nil)
             if items.isEmpty {
                 Text(L("matrix.none")).font(.app(13)).foregroundStyle(Palette.label3).padding(.horizontal, 8).padding(.vertical, 6)
             }
-            ItemRows(items: items)
+            ItemRows(items: items, options: .init(important: false))
             if quadrant.total > items.count {
                 MoreLink(title: L("list.rest", quadrant.total - items.count)) { await expand(key) }
             }
         }
-        .padding(.horizontal, 8).padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Palette.box, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-    }
-
-    private func color(_ key: QuadrantKey) -> Color {
-        switch key {
-        case .do: return Palette.red
-        case .plan: return Palette.blue
-        case .quick: return Palette.orange
-        case .later: return Palette.label2
-        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private func load() async {
@@ -90,9 +77,7 @@ struct TodayPage: View {
         let groups = loader.value.map(Groups.init)
         ListPage(failed: loader.failed, items: groups.map { $0.late + $0.daytime + $0.evening } ?? [], retry: load) {
             let day = loader.value?.date ?? model.today
-            PageTitle(text: L("nav.today"), detail: "\(L("date.md", day.month, day.day)) \(Format.weekdayLong(day))") {
-                Image(systemName: "star.fill").font(.app(19)).foregroundStyle(Palette.star)
-            } trailing: { EmptyView() }
+            PageTitle(L("nav.today"), detail: "\(L("date.md", day.month, day.day)) \(Format.weekdayLong(day))")
             if let today = loader.value, let groups {
                 if today.habits.isEmpty && today.items.isEmpty && today.overdue.isEmpty && today.events.isEmpty && nav.draft == nil {
                     Blank(title: L("today.empty"), text: M("today.emptyTip"))
@@ -116,45 +101,29 @@ struct TodayPage: View {
     private func load() async { await loader.load(model) { try await $0.today() } }
 
     @ViewBuilder private func content(_ today: TodayResponse, _ groups: Groups) -> some View {
-        BudgetLine(budget: TodayBudget(today, workEnd: model.user?.workEnd ?? "")).padding(.bottom, 10)
-        // What is over gives way first when not everything fits.
-        let events = today.events.count <= 5 ? today.events : today.events.filter { ($0.end ?? .distantFuture) > model.serverNow }
-        ForEach(events.prefix(5), id: \.entryKey) { EventLine(event: $0, on: today.date) }
-        if today.events.count > min(5, events.count) {
-            Button(L("list.moreEvents", today.events.count - min(5, events.count))) { nav.show(day: today.date, .day) }
+        Text(TodayBudget(today, workEnd: model.user?.workEnd ?? "").text)
+            .font(.app(13)).foregroundStyle(Palette.label2).fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 10)
+        // What is over no longer needs attention; the calendar keeps it.
+        let ahead = today.events.filter { $0.allDay || ($0.end ?? .distantPast) > model.serverNow }
+        ForEach(ahead.prefix(5), id: \.entryKey) { EventLine(event: $0, on: today.date) }
+        if ahead.count > 5 {
+            Button(L("list.moreEvents", ahead.count - 5)) { nav.show(day: today.date, .day) }
                 .buttonStyle(.link).font(.app(12)).padding(.leading, 56).padding(.vertical, 4)
         }
         DraftSlot()
         if !groups.late.isEmpty {
-            SectionHeader(L("today.overdue"), count: String(groups.late.count), color: Palette.red)
+            SectionHeader(L("today.overdue"), count: String(groups.late.filter { !model.current($0).isDone }.count))
             ItemRows(items: groups.late, options: .init(plan: false))
         }
         SectionHeader(L("today.items"), count: String(groups.daytime.filter { !model.current($0).isDone }.count))
         if groups.daytime.isEmpty { Text(L("matrix.none")).font(.app(13)).foregroundStyle(Palette.label3).padding(.leading, 34).padding(.vertical, 6) }
         ItemRows(items: groups.daytime, options: .init(plan: false))
         if !groups.evening.isEmpty {
-            SectionHeader(L("when.tonight"), count: String(groups.evening.filter { !model.current($0).isDone }.count)) {
-                Image(systemName: "moon.fill").font(.app(12)).foregroundStyle(Palette.indigo)
-            }
+            SectionHeader(L("when.tonight"), count: String(groups.evening.filter { !model.current($0).isDone }.count))
             ItemRows(items: groups.evening, options: .init(plan: false))
         }
         HabitSection(records: today.habits)
-    }
-}
-
-/// "18:00 前还有 3 小时空闲，4 件事项要 5 小时，排不下。…"
-struct BudgetLine: View {
-    let budget: TodayBudget
-
-    var body: some View {
-        budget.parts.reduce(Text("")) { text, part in
-            switch part {
-            case .plain(let s): return Text("\(text)\(Text(s).foregroundStyle(Palette.label2))")
-            case .strong(let s): return Text("\(text)\(Text(s).foregroundStyle(Palette.label).fontWeight(.semibold))")
-            case .warning(let s): return Text("\(text)\(Text(s).foregroundStyle(Palette.red).fontWeight(.semibold))")
-            }
-        }
-        .font(.app(13)).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -186,10 +155,8 @@ struct EventLine: View {
     }
 
     private var time: String {
+        if let on { return EventText.time(event, on: on, zone: model.zone) }
         let clock = event.allDay ? L("cal.allDay") : event.start.map(model.zone.hhmm) ?? ""
-        if let on, !event.allDay, let start = event.start, let end = event.end, model.zone.day(of: start) < on {
-            return model.zone.day(of: end) > on ? L("cal.allDay") : L("focus.until", model.zone.hhmm(end))
-        }
         guard showDay else { return clock }
         let day = event.allDay ? event.startDate : event.start.map(model.zone.day)
         return [day.map { Format.dayLabel($0, today: model.today) } ?? "", clock].joined(separator: " ")
@@ -204,15 +171,14 @@ struct UpcomingPage: View {
 
     var body: some View {
         ListPage(failed: loader.failed, items: loader.value?.flatMap(\.items) ?? [], retry: load) {
-            PageTitle(text: L("nav.upcoming")) { Image(systemName: "calendar").font(.app(20)).foregroundStyle(Palette.red) } trailing: { EmptyView() }
+            PageTitle(L("nav.upcoming"))
             if let days = loader.value {
                 if days.isEmpty { Blank(title: L("upcoming.empty"), text: L("upcoming.emptyTip")) }
                 ForEach(days, id: \.date) { day in
-                    SectionHeader(title: String(day.date.day), note: day.date == firstDay ? "\(L("day.tomorrow")) · \(Format.weekdayLong(day.date))" : Format.weekdayLong(day.date),
-                                  count: day.date.month != model.today.month ? L("date.m", day.date.month) : nil) { EmptyView() } trailing: { EmptyView() }
+                    SectionHeader(String(day.date.day), note: day.date == firstDay ? "\(L("day.tomorrow")) · \(Format.weekdayLong(day.date))" : Format.weekdayLong(day.date),
+                                  count: day.date.month != model.today.month ? L("date.m", day.date.month) : nil)
                     ForEach(day.events, id: \.entryKey) { EventLine(event: $0, on: day.date) }
                     ItemRows(items: day.items, options: .init(plan: false))
-                    HabitRows(records: day.habits)
                 }
                 MoreLink(title: L("upcoming.load", L("date.m", lastDay.adding(days: 1).month)), indent: 0) {
                     extraMonths += 1
@@ -242,55 +208,9 @@ struct UpcomingPage: View {
         await loader.load(model) { api in
             var days: [UpcomingDay] = []
             for (from, to) in chunks { days += try await api.upcoming(from: from, to: to) }
-            return days
+            // Habits are not listed here, so neither is a day that only has them.
+            return days.filter { !$0.events.isEmpty || !$0.items.isEmpty }
         }
-    }
-}
-
-/// Every open item, one section per project.
-struct AllPage: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Navigator.self) private var nav
-    @State private var loader = Loader<[OverviewProject]>()
-    @State private var limits: [String: Int] = [:]
-    @State private var more: [String: [Item]] = [:]
-    private static let step = 15
-
-    var body: some View {
-        ListPage(failed: loader.failed, items: loader.value?.flatMap { more[$0.projectId] ?? $0.items } ?? [], retry: load) {
-            PageTitle(text: L("nav.all")) { Image(systemName: "square.stack.3d.up").font(.app(20)).foregroundStyle(Palette.teal) } trailing: { EmptyView() }
-            DraftSlot()
-            if let projects = loader.value {
-                if projects.isEmpty { Blank(title: L("all.empty"), text: L("all.emptyTip")) }
-                ForEach(projects, id: \.projectId) { entry in
-                    let project = model.project(entry.projectId), items = more[entry.projectId] ?? entry.items
-                    Button { nav.list = .project(entry.projectId) } label: {
-                        SectionHeader(project?.name ?? "", count: String(entry.total), color: Palette.project(project?.color)).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    ItemRows(items: items, options: .init(project: false, star: true))
-                    if entry.total > items.count {
-                        MoreLink(title: L("list.more", min(Self.step, entry.total - items.count), entry.total - items.count)) {
-                            limits[entry.projectId] = items.count + Self.step
-                            await expand(entry.projectId)
-                        }
-                    }
-                }
-            } else if !loader.failed {
-                Waiting()
-            }
-        }
-        .task(id: model.dataVersion) { await load() }
-    }
-
-    private func load() async {
-        await loader.load(model) { try await $0.overview() }
-        for id in limits.keys { await expand(id) }
-    }
-
-    private func expand(_ id: String) async {
-        guard let limit = limits[id] else { return }
-        if let page = try? await model.api.items(.init(projectId: id), upTo: limit) { more[id] = page.items }
     }
 }
 
@@ -303,7 +223,7 @@ struct InboxPage: View {
 
     var body: some View {
         ListPage(failed: list.failed, items: list.items ?? [], retry: load) {
-            PageTitle(text: L("nav.inbox")) { Image(systemName: "tray").font(.app(20)).foregroundStyle(Palette.blue) } trailing: { EmptyView() }
+            PageTitle(L("nav.inbox"))
             DraftSlot()
             if let items = list.items {
                 if items.isEmpty && nav.draft == nil { Blank(title: L("inbox.empty"), text: L("inbox.emptyTip")) }
@@ -329,9 +249,7 @@ struct DonePage: View {
 
     var body: some View {
         ListPage(failed: list.failed, items: list.items ?? [], retry: load) {
-            PageTitle(text: L("nav.done"), detail: list.items.map { _ in L("done.total", list.total) }) {
-                Image(systemName: "checkmark.square").font(.app(20)).foregroundStyle(Palette.green)
-            } trailing: { EmptyView() }
+            PageTitle(L("nav.done"), detail: list.items.map { _ in L("done.total", list.total) })
             if let items = list.items {
                 if items.isEmpty {
                     Blank(title: L("done.empty"), text: L("done.emptyTip"))
@@ -428,7 +346,7 @@ struct ProjectPage: View {
                 if content.items.isEmpty && headings.isEmpty && nav.draft == nil {
                     Blank(title: L("project.empty"), text: M("project.emptyTip"), top: 60).padding(.bottom, 24)
                 }
-                ItemRows(items: loose, options: .init(project: false, star: true))
+                ItemRows(items: loose, options: .init(project: false, today: true))
                 ForEach(filed, id: \.0.id) { heading, items in section(heading, items) }
                 HabitSection(records: content.detail.habits, showProject: false)
                 finished(content.detail.project)
@@ -463,7 +381,7 @@ struct ProjectPage: View {
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel(L("project.menu"))
         }
         if !project.notes.isEmpty { Text(project.notes).font(.app(13)).foregroundStyle(Palette.label2).textSelection(.enabled).padding(.bottom, 8) }
-        if let summary = ProjectSummary.text(open: project.openCount, unplanned: detail.unplannedCount, focusWeekMinutes: detail.focusWeekMinutes) {
+        if let summary = ProjectSummary.text(open: project.openCount, focusWeekMinutes: detail.focusWeekMinutes) {
             Text(summary).font(.app(13)).foregroundStyle(Palette.label2).padding(.bottom, 6)
         }
         ForEach(detail.upcomingEvents.prefix(3), id: \.entryKey) { EventLine(event: $0, showDay: true) }
@@ -491,7 +409,7 @@ struct ProjectPage: View {
         }
         if !shut {
             DraftSlot(heading: heading.id)
-            ItemRows(items: items, options: .init(project: false, star: true))
+            ItemRows(items: items, options: .init(project: false, today: true))
         }
     }
 

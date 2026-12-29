@@ -33,19 +33,17 @@
 "project.emptyTip" = "按 ⌘N 添加，新事项会直接归到这里。";
 "habit.emptyTip" = "按 ⌘N 建立第一个习惯，\n支持按星期重复、单次改期与跳过。";
 
-"habit.skippedCount" = " · 跳过 %ld";
-
 "area.new" = "新建领域";
 "area.rename" = "重命名领域";
 "area.delete" = "删除领域…";
 "area.deleteAsk" = "删除领域「%@」？";
 "area.deleteText" = "里面的项目会保留，只是不再属于这个领域。";
-"heading.new" = "新建标题";
-"heading.rename" = "重命名标题";
-"heading.addItem" = "在这里添加事项";
-"heading.delete" = "删除标题…";
-"heading.deleteAsk" = "删除标题「%@」？";
-"heading.deleteText" = "下面的事项会保留在项目里。";
+"heading.new" = "新建分组";
+"heading.rename" = "重命名分组";
+"heading.addItem" = "在这个分组里新建事项";
+"heading.delete" = "删除分组…";
+"heading.deleteAsk" = "删除分组「%@」？";
+"heading.deleteText" = "分组里的事项会留在项目里。";
 "project.archive" = "归档项目";
 "project.archived" = "已归档「%@」";
 "project.delete" = "删除项目…";

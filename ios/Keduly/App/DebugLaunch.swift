@@ -5,7 +5,7 @@ import Foundation
 /// can be looked at screen by screen from the command line. None of this exists in a release build.
 ///
 ///     KEDULY_SERVER, KEDULY_EMAIL, KEDULY_PASSWORD   sign in with these instead of the kept session
-///     KEDULY_SCREEN                                  lists, matrix, today, upcoming, all, inbox, done, project, item,
+///     KEDULY_SCREEN                                  lists, matrix, today, upcoming, inbox, done, project, item,
 ///                                                    new-item, month, day, new-event, focus, timer, picker, stats,
 ///                                                    activity, settings, approve
 @MainActor
@@ -39,7 +39,6 @@ enum DebugLaunch {
         case "matrix": router.itemsPath = [.matrix]
         case "today": router.itemsPath = [.today]
         case "upcoming": router.itemsPath = [.upcoming]
-        case "all": router.itemsPath = [.all]
         case "inbox": router.itemsPath = [.inbox]
         case "habits": router.itemsPath = [.habits]
         case "habit-rule":
