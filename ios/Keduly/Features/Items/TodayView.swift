@@ -11,7 +11,7 @@ struct TodayView: View {
             let day = loader.value?.date ?? model.today
             LargeTitle(L("nav.today"), detail: "\(L("date.md", day.month, day.day)) \(Format.weekdayLong(day))")
             if let today = loader.value {
-                if today.habits.isEmpty && today.items.isEmpty && today.overdue.isEmpty && today.events.isEmpty {
+                if today.habits.isEmpty && today.items.isEmpty && today.overdue.isEmpty && today.ahead(of: model.serverNow).isEmpty {
                     Blank(title: L("today.empty"), text: L("today.emptyTip"))
                 } else {
                     content(today)
@@ -45,7 +45,7 @@ struct TodayView: View {
             .accessibilityIdentifier("today-summary")
 
         // What is over no longer needs attention; the calendar keeps it.
-        let ahead = today.events.filter { $0.allDay || ($0.end ?? .distantPast) > model.serverNow }
+        let ahead = today.ahead(of: model.serverNow)
         VStack(spacing: 0) {
             ForEach(ahead.prefix(5), id: \.entryKey) { EventLine(event: $0, on: today.date) }
         }

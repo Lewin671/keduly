@@ -109,10 +109,7 @@ fun ActivityScreen() {
                         first = true,
                         action = if (plans.size > 1) ({
                             TextButton(enabled = !busy, onClick = {
-                                app.act { api ->
-                                    if (deletions.isEmpty()) api.acceptAllSuggestions()
-                                    else for (plan in plans) api.acceptSuggestion(plan.id)
-                                }
+                                app.act { it.acceptAllSuggestions() }
                             }) { Text(stringResource(R.string.activity_accept_all), fontSize = 15.sp, color = K.tint) }
                         }) else null,
                     )

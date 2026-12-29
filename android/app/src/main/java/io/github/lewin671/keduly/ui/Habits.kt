@@ -130,7 +130,7 @@ fun HabitsScreen() {
                             Modifier.fillMaxWidth().clickable { nav.go("settings") }.padding(horizontal = 14.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(KIcons.Bell, null, tint = K.orange, modifier = Modifier.size(18.dp))
+                            Icon(KIcons.Bell, null, tint = K.label2, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 stringResource(R.string.habit_remind_banner),
@@ -288,7 +288,7 @@ private fun HabitCardRow(
                     )
                     if (habit.reminderMinutes != null) {
                         Spacer(Modifier.width(5.dp))
-                        Icon(KIcons.Bell, null, tint = K.label2, modifier = Modifier.size(12.dp))
+                        Icon(KIcons.Bell, stringResource(R.string.habit_reminder), tint = K.label2, modifier = Modifier.size(12.dp))
                     }
                 }
             }
@@ -314,7 +314,7 @@ private fun HabitCardRow(
                         f.weekdayLetter(day),
                         fontSize = 11.sp,
                         fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (isToday) K.tint else K.label3,
+                        color = if (isToday) K.red else K.label3,
                     )
                     Spacer(Modifier.height(5.dp))
                     if (occ != null) {
@@ -557,7 +557,7 @@ fun HabitRuleSheet(habit: Habit?, close: () -> Unit) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.size(36.dp).clip(CircleShape)
-                        .background(if (selected) K.tint else K.sheetCell)
+                        .background(if (selected) K.tintFill else K.sheetCell)
                         .then(if (selected) Modifier else Modifier.border(0.75.dp, K.sep, CircleShape))
                         .clickable(role = Role.Checkbox) {
                             days = if (selected) {
@@ -572,7 +572,7 @@ fun HabitRuleSheet(habit: Habit?, close: () -> Unit) {
                         letters[d - 1],
                         fontSize = 15.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (selected) K.onTint else K.label,
+                        color = if (selected) Color.White else K.label,
                     )
                 }
             }

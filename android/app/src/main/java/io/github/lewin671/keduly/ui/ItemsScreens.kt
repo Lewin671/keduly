@@ -186,29 +186,35 @@ fun TodayScreen() {
     }
     Screen(stringResource(R.string.nav_today), small = "${f.md(f.today)} ${f.weekdayLong(f.today)}", bell = true) {
         PageBody(page) { view ->
-            if (view.habits.isEmpty() && view.items.isEmpty() && view.overdue.isEmpty() && view.events.isEmpty()) {
+            // The page is asked for once a minute, but an event that ends may change nothing else in it.
+            val now by produceState(app.serverNow(), view) {
+                while (true) {
+                    value = app.serverNow()
+                    delay(TODAY_RELOAD_MILLIS)
+                }
+            }
+            // What is over no longer needs attention; the calendar keeps it.
+            val ahead = view.events.filter { it.allDay || (it.end != null && Times.instant(it.end).toEpochMilli() > now) }
+            if (view.habits.isEmpty() && view.items.isEmpty() && view.overdue.isEmpty() && ahead.isEmpty()) {
                 Blank(stringResource(R.string.today_empty), stringResource(R.string.today_empty_tip))
                 return@PageBody
             }
-            val now = app.serverNow()
-            // What is over no longer needs attention; the calendar keeps it.
-            val ahead = view.events.filter { it.allDay || (it.end != null && Times.instant(it.end).toEpochMilli() > now) }
             val buckets = splitTodayItems(view, f.today, app.sticky.keys)
             Scroll {
                 TodaySummary(view)
                 ahead.take(5).forEach { event -> EventLine(event, day = f.today) { nav.calendarDay(null) } }
                 if (ahead.size > 5) MoreLink(stringResource(R.string.list_more_events, ahead.size - 5), onClick = { nav.calendarDay(null) })
                 if (buckets.overdue.isNotEmpty()) {
-                    Sec(stringResource(R.string.today_overdue), buckets.overdue.size.toString())
+                    Sec(stringResource(R.string.today_overdue), buckets.overdue.count { !it.done }.toString())
                     ItemRows(buckets.overdue, showPlan = false)
                 }
                 if (buckets.day.isNotEmpty() || (buckets.overdue.isEmpty() && buckets.evening.isEmpty() && view.habits.isEmpty())) {
-                    Sec(stringResource(R.string.mode_items), buckets.day.size.toString())
+                    Sec(stringResource(R.string.mode_items), buckets.day.count { !it.done }.toString())
                     if (buckets.day.isEmpty()) NoneLine(stringResource(R.string.matrix_none))
                     ItemRows(buckets.day, showPlan = false)
                 }
                 if (buckets.evening.isNotEmpty()) {
-                    Sec(stringResource(R.string.when_tonight), buckets.evening.size.toString())
+                    Sec(stringResource(R.string.when_tonight), buckets.evening.count { !it.done }.toString())
                     ItemRows(buckets.evening, showPlan = false)
                 }
                 if (view.habits.isNotEmpty()) {

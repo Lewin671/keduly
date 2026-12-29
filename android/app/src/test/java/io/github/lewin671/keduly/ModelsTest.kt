@@ -197,7 +197,7 @@ class ModelsTest {
         assertEquals(today, effectivePlannedDay(pastPlan, today, zone))
         assertFalse(showRowBlock(pastBlock, today, zone))
         assertEquals(today, effectivePlannedDay(pastBlock, today, zone))
-        assertTrue(showRowBlock(donePastBlock, today, zone))
+        assertFalse(showRowBlock(donePastBlock, today, zone))
         assertTrue(showRowBlock(futureBlock, today, zone))
         assertEquals(today, defaultScheduleDate(pastPlan, today, zone))
         assertEquals(today, defaultScheduleDate(pastBlock, today, zone))

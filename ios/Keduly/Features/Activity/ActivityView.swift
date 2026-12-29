@@ -50,14 +50,15 @@ struct ActivityView: View {
                 Spacer(minLength: 8)
                 if waiting.filter({ !$0.isDeletion }).count > 1 {
                     AsyncButton(L("activity.acceptAll")) {
-                        _ = await model.write { try await $0.acceptPlans(waiting) }
+                        _ = await model.write { try await $0.acceptAllSuggestions() }
                     }
                     .font(.app(15))
+                    .frame(minHeight: 44)
                     .accessibilityIdentifier("accept-all")
                 }
             }
-            .padding(.top, 22)
-            .padding(.bottom, 7)
+            .frame(minHeight: 44)
+            .padding(.top, 10)
             Divider()
         }
     }
@@ -70,10 +71,10 @@ struct ActivityView: View {
                 .font(.app(13)).foregroundStyle(Palette.label2)
             HStack(spacing: 8) {
                 AsyncButton(L("suggest.reject")) { _ = await model.write { try await $0.rejectSuggestion(id) } }
-                    .buttonStyle(CapsuleButtonStyle(height: 34))
+                    .buttonStyle(CapsuleButtonStyle(height: 44))
                     .accessibilityIdentifier("suggestion-reject")
                 AsyncButton(L(suggestion.isDeletion ? "activity.allow" : "suggest.accept")) { _ = await model.write { try await $0.acceptSuggestion(id) } }
-                    .buttonStyle(CapsuleButtonStyle(primary: true, height: 34))
+                    .buttonStyle(CapsuleButtonStyle(primary: true, height: 44))
                     .accessibilityIdentifier("suggestion-accept")
             }
             .padding(.top, 6)

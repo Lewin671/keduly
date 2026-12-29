@@ -125,8 +125,9 @@ private struct BottomBar: View {
                 .overlay(Capsule().strokeBorder(Palette.label.opacity(0.06), lineWidth: 0.5))
                 .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
                 Spacer()
-                // Nothing is added from the focus tab; the space stays, so that the tabs do not move.
-                if router.tab == .focus {
+                // The focus tab, the activity log and the settings have nothing to add; the space stays, so
+                // that the tabs do not move.
+                if !router.canAdd {
                     Color.clear.frame(width: 62, height: 62)
                 } else {
                     Button(action: add) {

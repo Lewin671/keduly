@@ -50,8 +50,8 @@ function RightSide({ item, opts }: { item: Item; opts: RowOptions }): JSX.Elemen
   }
   if (item.suggestion && !done) {
     const start = wall(item.suggestion.start);
-    parts.push(<span class="chip-t">{t('item.pending', { slot: opts.timeOnly ? hhmm(start) : whenLabel(start, day) })}</span>);
-  } else if (item.block && (done || ymd(wall(item.block.start)) >= day)) {
+    parts.push(<span class="chip-t">{t('item.pending', { slot: whenLabel(start, day) })}</span>);
+  } else if (item.block && !done && ymd(wall(item.block.start)) >= day) {
     const start = wall(item.block.start);
     parts.push(<span>{opts.timeOnly ? hhmm(start) : whenLabel(start, day)}</span>);
   } else if (!done && !opts.timeOnly) {
@@ -72,7 +72,7 @@ export function ItemRow({ item: raw, opts = {} }: { item: Item; opts?: RowOption
   const spent = item.focus.minutes;
   // Tomatoes earned sit next to the estimate: "1.5 小时 · 2/4"; once done, the time it took.
   const facts: JSX.Element[] = [];
-  if (opts.sub && project) facts.push(<span>{project.name}</span>);
+  if (opts.sub && project) facts.push(<span class="proj">{project.name}</span>);
   if (done && spent) facts.push(<span>{t('focus.took', { dur: span(spent) })}</span>);
   else if (item.estimate_minutes) facts.push(<span>{dur(item.estimate_minutes)}</span>);
   if (item.focus.tomatoes) facts.push(<span><TomCount item={item} /></span>);

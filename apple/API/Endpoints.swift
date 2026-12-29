@@ -301,14 +301,7 @@ extension APIClient {
         try await send("POST", "/activity/\(id)/redo", key: "activity")
     }
 
-    /// Accepts every pending suggestion at once.
-    /// Accepts every pending plan. A deletion is never swept up: while one waits, the plans are
-    /// accepted one by one.
-    func acceptPlans(_ waiting: [Suggestion]) async throws {
-        guard waiting.contains(where: \.isDeletion) else { return try await acceptAllSuggestions() }
-        for suggestion in waiting where !suggestion.isDeletion { try await acceptSuggestion(suggestion.id) }
-    }
-
+    /// Accepts every pending suggestion but the deletions, which the server leaves out.
     func acceptAllSuggestions() async throws {
         try await sendDiscarding("POST", "/suggestions/accept-all")
     }

@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -159,8 +160,8 @@ fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onPick: (LocalTime) ->
                 TimePicker(
                     state,
                     colors = TimePickerDefaults.colors(
-                        clockDialColor = K.wash(K.label, 0.07f, K.sheet), selectorColor = K.tint, containerColor = K.sheet,
-                        clockDialSelectedContentColor = K.onTint, clockDialUnselectedContentColor = K.label,
+                        clockDialColor = K.wash(K.label, 0.07f, K.sheet), selectorColor = K.tintFill, containerColor = K.sheet,
+                        clockDialSelectedContentColor = Color.White, clockDialUnselectedContentColor = K.label,
                         timeSelectorSelectedContainerColor = K.wash(K.tint, 0.2f, K.sheet), timeSelectorUnselectedContainerColor = K.wash(K.label, 0.07f, K.sheet),
                         timeSelectorSelectedContentColor = K.label, timeSelectorUnselectedContentColor = K.label,
                     ),

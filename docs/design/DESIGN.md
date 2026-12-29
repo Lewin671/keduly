@@ -287,7 +287,7 @@ stacking navigation above every page.
 | Items tab | A navigation stack whose root is the list of lists (Matrix, Today, Upcoming, Inbox, Habits, Done, then projects by area). The app opens with Matrix already pushed, so the back button reads "事项" |
 | Bell | On the first page of each tab, with the number of things waiting. Not inside activity or settings |
 | Gear | Only on the items root |
-| Add | One round button beside the tab bar, on every page of the items and calendar tabs that has the tab bar; the focus tab has nothing to add. It never floats over the list. In the calendar it creates an event, elsewhere an item |
+| Add | One round button beside the tab bar, on every page of the items and calendar tabs that has the tab bar; the focus tab, activity and settings have nothing to add. It never floats over the list. In the calendar it creates an event, elsewhere an item |
 | Running timer | Away from the timer page, a strip above the tab bar shows the ring, the time left and the item; tapping it returns to the timer |
 | Sheets | Item detail, new item, new event, scheduling and filing rise from the bottom. Activity and settings are pushed pages |
 

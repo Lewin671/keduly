@@ -465,7 +465,8 @@ with `GET /items?quadrant=…`.
 day. Days with nothing are omitted.
 
 `GET /free` returns the gaps of at least `duration` minutes between `work_start` and `work_end`
-on that day.
+on that day. What has passed is not free: a gap that has already begun starts at the next quarter of
+an hour.
 
 ### Focus
 
@@ -517,7 +518,7 @@ without a tomato yet does not break it.
 | `POST /suggestions` | `kind`, `reason`, and the inputs that kind requires | `201 { suggestion }` |
 | `POST /suggestions/{id}/accept` | | `{ suggestion, activity }` |
 | `POST /suggestions/{id}/reject` | | `{ suggestion }` |
-| `POST /suggestions/accept-all` | | `{ accepted, activity_ids }` |
+| `POST /suggestions/accept-all` | | `{ accepted, activity_ids }`. Accepts everything pending except deletions, which are only accepted one by one |
 | `DELETE /suggestions/{id}` | | `204`. Withdraws a pending suggestion |
 
 Deciding a suggestion requires a session cookie: an agent cannot accept its own proposals.

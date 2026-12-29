@@ -3,7 +3,7 @@ import * as api from '../api/client';
 import type { Suggestion } from '../api/types';
 import { t } from '../i18n';
 import { hhmm, wall } from '../lib/dates';
-import { slotLabel } from '../lib/format';
+import { dayLabel, slotLabel } from '../lib/format';
 import { attempt, refresh, suggestions, today, write } from './store';
 import { showHud } from './ui';
 
@@ -24,28 +24,17 @@ export const pendingDeletions = () => suggestions.value.filter(isDeletion);
 /** Pending suggestions that schedule, create or move. */
 export const pendingPlans = () => suggestions.value.filter(s => !isDeletion(s));
 
-/**
- * Accepts every pending scheduling suggestion. Deletions are never swept up by this: while one
- * is waiting, the others are accepted one by one instead of through the accept-all endpoint.
- */
+/** Accepts every pending suggestion but the deletions; the server leaves those out. */
 export async function acceptAllPlans(): Promise<void> {
-  const plans = pendingPlans();
-  let ids: string[] = [];
-  if (pendingDeletions().length) {
-    for (const s of plans) {
-      const res = await attempt(api.acceptSuggestion(s.id));
-      if (res) ids.push(res.activity.id);
-    }
-  } else {
-    ids = (await attempt(api.acceptAllSuggestions()))?.activity_ids ?? [];
-  }
+  const ids = (await attempt(api.acceptAllSuggestions()))?.activity_ids ?? [];
   void refresh();
   if (ids.length) showHud(t('hud.acceptedAll', { n: ids.length }), () => { void write(api.undoActivities(ids)); });
 }
 
 /** What a suggestion would do, in a few words. */
 export function describe(s: Pick<Suggestion, 'kind' | 'start' | 'end' | 'event'>): string {
-  const slot = s.start ? slotLabel(wall(s.start), today.value) : '';
+  const allDay = s.event?.all_day && s.event.start_date;
+  const slot = s.start ? slotLabel(wall(s.start), today.value) : allDay ? dayLabel(allDay, today.value) : '';
   switch (s.kind) {
     case 'schedule_item': return t('suggest.schedule', { slot });
     case 'create_item': return slot ? t('suggest.createItemAt', { slot }) : t('suggest.createItem');

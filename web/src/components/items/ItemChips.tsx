@@ -123,7 +123,9 @@ function nextSlot(): string {
 }
 
 function WhenPop({ item, apply, onClose }: { item: Item; apply: Apply; onClose: () => void }): JSX.Element {
-  const slot = item.block ?? item.suggestion;
+  // A time on a day that has passed is no use any more: the item is planned anew.
+  const held = item.block ?? item.suggestion;
+  const slot = held && ymd(wall(held.start)) >= today.value ? held : null;
   const [date, setDate] = useState(slot ? ymd(wall(slot.start)) : (item.planned_date && item.planned_date > today.value ? item.planned_date : today.value));
   const [time, setTime] = useState(slot ? hhmm(wall(slot.start)) : nextSlot());
   const [minutes, setMinutes] = useState(

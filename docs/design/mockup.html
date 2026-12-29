@@ -114,7 +114,7 @@ button.sec { width: 100%; text-align: left; }
 .todo .ts { color: var(--label-2); font-size: 12.5px; display: flex; align-items: center; margin-top: 2px; white-space: nowrap; }
 /* The project's name gives way first when the line is too long. */
 .todo .ts > span { flex: none; }
-.todo .ts > span:first-child:not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.todo .ts > .proj { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .todo .ts .ts-sep { margin: 0 5px; color: var(--label-3); }
 .pdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; flex: none; vertical-align: 1px; }
 .todo .ts .rep { font-size: 12px; color: var(--label-2); }
@@ -1565,13 +1565,13 @@ const blank = (title, tip) => `<div class="blank"><b>${title}</b><span>${tip}</s
 
 // Unified item row: project-coloured checkbox, project colour dot in facts, clean trailing delete in card.
 // The line under a title: what comes first gives way when it is too long.
-const factsHTML = list => list.length ? `<div class="ts">${list.map(x => `<span>${x}</span>`).join('<span class="ts-sep"> · </span>')}</div>` : '';
+const factsHTML = list => list.length ? `<div class="ts">${list.map(x => x.startsWith('<span class="proj"') ? x : `<span>${x}</span>`).join('<span class="ts-sep"> · </span>')}</div>` : '';
 function todoHTML(t, o = {}) {
   const isDone = done.has(t.id), isOpen = expanded === t.id, when = taskWhen(t), pend = tentative(t);
   const used = usedMin(t.id), on = focusing(t.id), c = chkColorOf(t), p = t.p && PROJECTS[t.p];
   const time = isDone && used ? `用了 ${span(used)}` : t.est ? dur(t.est) : '';
   const subParts = [];
-  if (o.sub && p) subParts.push(esc(p.name));
+  if (o.sub && p) subParts.push(`<span class="proj">${esc(p.name)}</span>`);
   if (time) subParts.push(time);
   const tc = tomCount(t) || (used && !isDone ? `已用 ${span(used)}` : '');
   if (tc) subParts.push(tc);

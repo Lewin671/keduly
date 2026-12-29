@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -187,8 +188,8 @@ private fun Shell(startRoute: String?) {
                     }
                 },
                 floatingActionButton = {
-                    // The focus tab has nothing to add; settings and approving a device are pages of values to edit.
-                    if (tab !== TABS[2] && route != "settings" && route != "approve") FloatingActionButton(
+                    // The focus tab, the activity log and the settings have nothing to add.
+                    if (tab !== TABS[2] && route?.endsWith("activity") != true && route != "settings" && route != "approve") FloatingActionButton(
                         onClick = {
                             app.sheet.value = when {
                                 tab === TABS[1] -> Sheet.EventForm(null, app.calendarDate.value ?: day)
@@ -198,7 +199,7 @@ private fun Shell(startRoute: String?) {
                                 else -> Sheet.NewItem()
                             }
                         },
-                        containerColor = K.tint, contentColor = K.onTint,
+                        containerColor = K.tintFill, contentColor = Color.White,
                     ) { Icon(KIcons.Plus, stringResource(if (tab === TABS[1]) R.string.event_new else R.string.item_new), Modifier.size(27.dp)) }
                 },
             ) { padding ->

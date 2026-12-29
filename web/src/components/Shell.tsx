@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { stepDate, weekTitle, type CalView } from '../lib/calendar';
 import { atMinutes, hhmm, minutesOfDay } from '../lib/dates';
-import { cap, weekdayLong } from '../lib/format';
+import { cap, monthDay, weekdayLong } from '../lib/format';
 import { calPop } from '../state/calendar';
 import { focus, focusColor, zen } from '../state/focus';
 import { mobileNav, searchQuery } from '../state/items';
@@ -29,10 +29,9 @@ const VIEWS: ReadonlyArray<[CalView, 'view.day' | 'view.week' | 'view.month' | '
 
 /** The calendar title: the bold part names the period, the light part adds to it. */
 function Title({ view, date }: { view: CalView; date: string }): JSX.Element {
-  const [y, m, d] = date.split('-').map(Number);
+  const [y, m] = date.split('-').map(Number);
   if (view === 'day') {
-    const sameYear = date.slice(0, 4) === today.value.slice(0, 4);
-    return <><b>{sameYear ? t('date.md', { m: m!, d: d! }) : t('date.ymd', { y: y!, m: m!, d: d! })}</b>{weekdayLong(date)}</>;
+    return <><b>{monthDay(date, today.value)}</b>{weekdayLong(date)}</>;
   }
   if (view === 'week') {
     const w = weekTitle(date);
@@ -161,6 +160,7 @@ export function Shell(): JSX.Element {
             class={mode === 'items' ? 'on' : ''}
             aria-pressed={mode === 'items'}
             onClick={() => {
+              searchQuery.value = '';
               if (mode === 'items') mobileNav.value = 'root';
               else setMode('items');
             }}

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import * as api from '../../api/client';
 import type { Item, ItemPage, Quadrant, QuadrantKey } from '../../api/types';
 import { t, type MessageKey } from '../../i18n';
-import { addDays, addMonths, daysBetween, monthEnd, monthStart } from '../../lib/dates';
+import { addDays, addMonths, daysBetween, monthEnd, monthStart, wall } from '../../lib/dates';
 import { groupByMonth } from '../../lib/done';
 import { dayLabel, weekdayLong, weekdayShort } from '../../lib/format';
 import { todaySummary } from '../../lib/summary';
@@ -53,13 +53,15 @@ export function Today(): JSX.Element {
   const items = data.items.map(current);
   const open = (item: Item) => item.status === 'open';
   // Whatever its deadline has passed is overdue, planned for today or not. Ticked, it stays where it was.
-  const isLate = (i: Item) => i.due_date !== null && i.due_date < today.value && (open(i) || i.id in held.value);
+  const isLate = (i: Item) => i.due_date !== null && i.due_date < data.date && (open(i) || i.id in held.value);
   const late = [...data.overdue.map(current), ...items.filter(i => isLate(i) && !data.overdue.some(o => o.id === i.id))];
   const rest = items.filter(i => !isLate(i));
   // Important items lead the day.
   const day = rest.filter(i => !i.evening).sort((a, b) => Number(b.important) - Number(a.important));
   const night = rest.filter(i => i.evening);
-  if (!data.habits.length && !items.length && !data.overdue.length && !data.events.length && !draft.value) {
+  // What is over no longer needs attention; the calendar keeps it.
+  const ahead = data.events.filter(e => e.all_day || wall(e.end!) > now.value);
+  if (!data.habits.length && !items.length && !data.overdue.length && !ahead.length && !draft.value) {
     return <>{head}<Blank title={t('today.empty')} tip={t('today.emptyTip')} /></>;
   }
   // Overdue items are part of the day's work too, as in the server's unplanned_minutes.
@@ -70,8 +72,6 @@ export function Today(): JSX.Element {
     unplanned: gaps.length,
     workEnd: user.value?.work_end ?? '18:00',
   });
-  // What is over no longer needs attention; the calendar keeps it.
-  const ahead = data.events.filter(e => e.all_day || Date.parse(e.end!) > now.value.getTime());
   const showItemsHeading = day.length > 0 || late.length > 0 || night.length > 0 || data.habits.length > 0;
   const doneHabits = data.habits.filter(h => h.status === 'done').length;
   return (

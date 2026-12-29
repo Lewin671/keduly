@@ -346,7 +346,7 @@ fun EventLine(event: Event, day: LocalDate? = null, onClick: (() -> Unit)? = nul
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 2.5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(f.eventTime(event, day), fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.widthIn(min = 43.dp))
+        Text(f.eventTime(event, day), fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.widthIn(min = if (day == null) 43.dp else 58.dp))
         Spacer(Modifier.width(9.dp))
         Box(Modifier.size(3.dp, 16.dp).clip(RoundedCornerShape(2.dp)).background(color).drawBehind {
             if (event.tentative) for (k in 1..2) drawRect(dash, Offset(0f, size.height * k / 3f - 1.dp.toPx()), Size(size.width, 2.dp.toPx()))
@@ -372,9 +372,9 @@ fun TomatoCount(item: Item) {
     }
 }
 
-/** Whether an item's time block should show on the right of a row: done items keep theirs, open items only from today on. */
+/** Whether an item's time block shows on the right of its row: only while it is still to come, today included. */
 fun showRowBlock(item: Item, today: LocalDate, zone: ZoneId): Boolean =
-    item.block != null && (item.done || !Times.wall(item.block.start, zone).toLocalDate().isBefore(today))
+    item.block != null && !item.done && !Times.wall(item.block.start, zone).toLocalDate().isBefore(today)
 
 /** Effective planned day of an open item: a past planned day or past time block counts as today. */
 fun effectivePlannedDay(item: Item, today: LocalDate, zone: ZoneId): LocalDate? {
@@ -563,8 +563,8 @@ fun RowIcon(icon: ImageVector, tint: Color = K.tint, size: Dp = 23.dp) {
 /** The capsule button of the mockup: grey, or the tint for the main action. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, primary: Boolean = false, enabled: Boolean = true, height: Dp = 50.dp, icon: ImageVector? = null, onClick: () -> Unit) {
-    val bg = if (primary) K.tint else K.fill
-    val fg = if (primary) K.onTint else K.label
+    val bg = if (primary) K.tintFill else K.fill
+    val fg = if (primary) Color.White else K.label
     Row(
         modifier.heightIn(min = maxOf(height, 48.dp)).clip(RoundedCornerShape(50)).background(if (enabled) bg else bg.copy(alpha = bg.alpha * 0.45f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),

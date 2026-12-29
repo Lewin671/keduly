@@ -162,7 +162,7 @@ func TestItemsAndProjects(t *testing.T) {
 
 	wantIn(t, h.ok("item", "schedule", prefix, "--start", "14:00", "--duration", "1h"), "已安排时间", "已排 10-13 周二 14:00-15:00")
 	wantIn(t, h.ok("agenda"), "2026-10-13 周二", "14:00-15:00", "写本周周报", "时间块")
-	wantIn(t, h.ok("free", "--date", "today", "--duration", "60m"), "09:00-14:00", "15:00-18:00")
+	wantIn(t, h.ok("free", "--date", "today", "--duration", "60m"), "10:00-14:00", "15:00-18:00")
 	wantIn(t, h.ok("item", "unschedule", prefix), "已取消时间安排")
 
 	// This token must have its deletions confirmed.

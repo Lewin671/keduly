@@ -22,7 +22,7 @@ button.sec { width: 100%; text-align: left; }
 .todo .ts { color: var(--label-2); font-size: 12.5px; display: flex; align-items: center; margin-top: 2px; white-space: nowrap; }
 /* The project's name gives way first when the line is too long. */
 .todo .ts > span { flex: none; }
-.todo .ts > span:first-child:not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.todo .ts > .proj { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .todo .ts .ts-sep { margin: 0 5px; color: var(--label-3); }
 .pdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; flex: none; vertical-align: 1px; }
 .todo .ts .rep { font-size: 12px; color: var(--label-2); }

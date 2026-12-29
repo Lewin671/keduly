@@ -140,8 +140,9 @@ struct MonthView: View {
 
     private func dayCell(_ cell: Day) -> some View {
         let today = cell == model.today, selected = cell == day
-        // Up to three dots in project colours; a hollow one is tentative. An event about to move away has none.
-        let dots = index.entries(on: cell).filter { $0.status != .leaving }.prefix(3)
+        // Up to three dots in project colours; a hollow one is tentative. An event about to move away has none,
+        // nor do habits: what comes round every day would bury what does not.
+        let dots = index.entries(on: cell).filter { $0.status != .leaving && $0.habitId == nil }.prefix(3)
         return VStack(spacing: 3) {
             Text(String(cell.day))
                 .font(.system(size: 19, weight: today || selected ? .semibold : .regular))

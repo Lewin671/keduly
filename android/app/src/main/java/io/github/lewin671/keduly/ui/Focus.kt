@@ -97,7 +97,7 @@ private fun Round(f: Focus) {
     }
 }
 
-/** "● project · 已得 2/4" for an item; what free focus is filed under otherwise. */
+/** "● project · 1.5 小时 · 已得 2/4" for an item; what free focus is filed under otherwise. */
 @Composable
 private fun SubjectFacts(item: Item?, projectId: String?, free: FocusSession? = null) {
     val app = LocalApp.current
@@ -108,15 +108,16 @@ private fun SubjectFacts(item: Item?, projectId: String?, free: FocusSession? = 
             Dot(K.project(project.color))
             Spacer(Modifier.width(5.dp))
         }
-        val need = FocusMath.tomatoesNeeded(item?.estimateMinutes, f.focusMinutes)
         Text(
             project?.name ?: stringResource(if (item != null) R.string.nav_inbox else R.string.focus_free_note),
             fontSize = 15.sp, lineHeight = 20.sp, color = K.label2, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
         )
-        // The project name gives way first; the count always shows in full.
-        if (item != null && (item.focus.tomatoes > 0 || need > 0)) {
+        // The project name gives way first; the estimate and the count always show in full.
+        if (item != null && (item.focus.tomatoes > 0 || item.estimateMinutes != null)) {
+            val need = FocusMath.tomatoesNeeded(item.estimateMinutes, f.focusMinutes)
+            val earned = if (item.focus.tomatoes > 0) stringResource(R.string.focus_earned_count, item.focus.tomatoes.toString() + if (need > 0) "/$need" else "") else null
             Text(
-                " · " + stringResource(R.string.focus_earned_count, item.focus.tomatoes.toString() + if (need > 0) "/$need" else ""),
+                listOfNotNull("", item.estimateMinutes?.let(f::dur), earned).joinToString(" · "),
                 fontSize = 15.sp, lineHeight = 20.sp, color = K.label2, maxLines = 1, softWrap = false,
             )
         }

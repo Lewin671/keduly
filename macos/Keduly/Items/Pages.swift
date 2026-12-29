@@ -79,7 +79,7 @@ struct TodayPage: View {
             let day = loader.value?.date ?? model.today
             PageTitle(L("nav.today"), detail: "\(L("date.md", day.month, day.day)) \(Format.weekdayLong(day))")
             if let today = loader.value, let groups {
-                if today.habits.isEmpty && today.items.isEmpty && today.overdue.isEmpty && today.events.isEmpty && nav.draft == nil {
+                if today.habits.isEmpty && today.items.isEmpty && today.overdue.isEmpty && today.ahead(of: model.serverNow).isEmpty && nav.draft == nil {
                     Blank(title: L("today.empty"), text: M("today.emptyTip"))
                 } else {
                     content(today, groups)
@@ -105,7 +105,7 @@ struct TodayPage: View {
             .font(.app(13)).foregroundStyle(Palette.label2).fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 10)
         // What is over no longer needs attention; the calendar keeps it.
-        let ahead = today.events.filter { $0.allDay || ($0.end ?? .distantPast) > model.serverNow }
+        let ahead = today.ahead(of: model.serverNow)
         ForEach(ahead.prefix(5), id: \.entryKey) { EventLine(event: $0, on: today.date) }
         if ahead.count > 5 {
             Button(L("list.moreEvents", ahead.count - 5)) { nav.show(day: today.date, .day) }

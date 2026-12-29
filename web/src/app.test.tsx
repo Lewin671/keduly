@@ -735,36 +735,19 @@ describe('bell and settings', () => {
     expect(find('.panel .tb', '恢复')).toBeTruthy();
   });
 
-  it('accepts the scheduling suggestions one by one while a deletion is waiting, then undoes them together', async () => {
-    const second: Suggestion = { ...suggestion, id: 's3', title: '写招聘 JD' };
-    table['GET /suggestions'] = { suggestions: [suggestion, deletion, second] };
-    await open('#/items/today');
-    find('.rbtn', '动态').click();
-    await settle();
-    table['POST /suggestions/s1/accept'] = { suggestion, activity };
-    table['POST /suggestions/s3/accept'] = { suggestion: second, activity: { ...activity, id: 'act2' } };
-    table['POST /activity/undo'] = { activities: [] };
-    find('.panel .tb', '全部接受').click();
-    await settle();
-    expect(callsTo('POST', '/suggestions/accept-all')).toHaveLength(0);
-    expect(callsTo('POST', '/suggestions/s1/accept')).toHaveLength(1);
-    expect(callsTo('POST', '/suggestions/s3/accept')).toHaveLength(1);
-    expect(document.querySelector('.hud')!.textContent).toContain('已接受 2 项安排');
-    find('.hud button', '撤销').click();
-    await settle();
-    expect(callsTo('POST', '/activity/undo')[0]!.body).toEqual({ ids: ['act1', 'act2'] });
-  });
-
-  it('uses accept-all when no deletion is waiting', async () => {
-    table['GET /suggestions'] = { suggestions: [suggestion, { ...suggestion, id: 's3', title: '写招聘 JD' }] };
+  it('accepts all plans at once and undoes them together', async () => {
+    table['GET /suggestions'] = { suggestions: [suggestion, deletion, { ...suggestion, id: 's3', title: '写招聘 JD' }] };
     await open('#/items/today');
     find('.rbtn', '动态').click();
     await settle();
     table['POST /suggestions/accept-all'] = { accepted: 2, activity_ids: ['act1', 'act2'] };
+    table['POST /activity/undo'] = { activities: [] };
     find('.panel .tb', '全部接受').click();
     await settle();
-    expect(callsTo('POST', '/suggestions/accept-all')).toHaveLength(1);
     expect(document.querySelector('.hud')!.textContent).toContain('已接受 2 项安排');
+    find('.hud button', '撤销').click();
+    await settle();
+    expect(callsTo('POST', '/activity/undo')[0]!.body).toEqual({ ids: ['act1', 'act2'] });
   });
 
   it('opens settings with the server address and the CLI snippet', async () => {

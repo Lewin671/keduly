@@ -105,7 +105,7 @@ export function HabitRows({ occurrences, hideProject = false }: { occurrences: r
         const rightTime = occurrenceWallTime(o);
         const facts: JSX.Element[] = [<span class="rep">↻</span>];
         if (!hideProject && project) {
-          facts.push(<span>{project.name}</span>);
+          facts.push(<span class="proj">{project.name}</span>);
         }
         if (o.duration_minutes > 0) facts.push(<span>{dur(o.duration_minutes)}</span>);
         if (isDone) facts.push(<span>{statusLabel(o)}</span>);

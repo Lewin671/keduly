@@ -24,7 +24,7 @@ struct ActivityPanel: View {
                             Text(L("activity.todo")).font(.app(15, .bold)).accessibilityAddTraits(.isHeader)
                             Spacer()
                             if plans.count > 1 {
-                                AsyncButton(L("activity.acceptAll")) { _ = await model.write { try await $0.acceptPlans(content.suggestions) } }.buttonStyle(.link).font(.app(12))
+                                AsyncButton(L("activity.acceptAll")) { _ = await model.write { try await $0.acceptAllSuggestions() } }.buttonStyle(.link).font(.app(12))
                             }
                         }
                         .padding(.bottom, 4)

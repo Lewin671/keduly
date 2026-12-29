@@ -83,6 +83,13 @@ final class Router {
     var calendarDay: Day?
     var focusPick: FocusPick = .automatic
 
+    var canAdd: Bool {
+        switch (tab == .items ? itemsPath : calendarPath).last {
+        case .activity, .settings, .approve: return false
+        default: return tab != .focus
+        }
+    }
+
     /// Tapping the current tab returns to its first page.
     func select(_ tab: AppTab) {
         if tab == self.tab {

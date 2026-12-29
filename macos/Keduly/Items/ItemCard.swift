@@ -234,8 +234,10 @@ struct WhenPopover: View {
     init(item: Item) {
         self.item = item
         let model = Services.shared.model
-        _timeChosen = State(initialValue: item.slot != nil)
-        if let (start, end) = item.slot {
+        // A time on a day that has passed is no use any more: the item is planned anew.
+        let slot = item.slot.flatMap { model.zone.day(of: $0.0) >= model.today ? $0 : nil }
+        _timeChosen = State(initialValue: slot != nil)
+        if let (start, end) = slot {
             _day = State(initialValue: model.zone.day(of: start))
             _minutes = State(initialValue: model.zone.minutes(of: start))
             _duration = State(initialValue: max(5, Int(end.timeIntervalSince(start) / 60)))

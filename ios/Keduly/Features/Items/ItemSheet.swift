@@ -354,7 +354,8 @@ struct WhenPage: View {
         .navigationTitle(L("when.title"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            if let (start, end) = item.slot {
+            // A time on a day that has passed is no use any more: the item is planned anew.
+            if let (start, end) = item.slot, model.zone.day(of: start) >= model.today {
                 day = model.zone.day(of: start)
                 startMinutes = model.zone.minutes(of: start)
                 duration = max(5, Int(end.timeIntervalSince(start) / 60))

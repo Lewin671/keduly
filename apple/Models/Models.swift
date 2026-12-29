@@ -285,6 +285,9 @@ struct TodayResponse: Codable, Sendable {
     let events: [Event]
     let freeMinutes: Int
     let unplannedMinutes: Int
+
+    /// The events that are not over yet. What is over no longer needs attention; the calendar keeps it.
+    func ahead(of now: Date) -> [Event] { events.filter { $0.allDay || ($0.end ?? .distantPast) > now } }
 }
 
 struct UpcomingDay: Codable, Hashable, Sendable {
