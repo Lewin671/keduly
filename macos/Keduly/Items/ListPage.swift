@@ -41,7 +41,8 @@ struct ListPage<Content: View>: View {
             .onChange(of: nav.openItem == nil && nav.draft == nil) { _, closed in if closed { focused = true } }
             .onChange(of: nav.draft) { _, draft in if draft != nil { withAnimation { proxy.scrollTo("draft") } } }
         }
-        .onAppear { focused = nav.search.isEmpty }
+        .onAppear { focused = nav.search.isEmpty && !nav.searching }
+        .onChange(of: nav.searching) { _, searching in if !searching { focused = true } }
         .onDisappear { nav.listFocused = false; nav.visible = [] }
         .onChange(of: items, initial: true) { _, new in
             nav.nowShows(new)

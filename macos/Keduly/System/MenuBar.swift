@@ -97,8 +97,6 @@ struct MenuBarPanel: View {
         }
         .frame(width: 300)
         .task(id: model.dataVersion) { if model.phase == .signedIn { await today.load(model) { try await $0.today() } } }
-        // The panel outlives the session, which must not leave its day to the next one.
-        .onChange(of: model.user?.id) { today = Loader() }
         // Opening it is a wish to see how things stand now.
         .onAppear { if model.phase == .signedIn { Task { await model.poll() } } }
     }

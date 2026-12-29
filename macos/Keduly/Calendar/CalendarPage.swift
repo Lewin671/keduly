@@ -27,10 +27,12 @@ struct CalendarPage: View {
         .focusable().focusEffectDisabled().focused($focused)
         .task {
             // The window gives the keyboard to its first field once the page is in, so ask after that.
-            focused = true
+            // A search being typed keeps it: emptying the field brings this page back too.
+            if !nav.searching { focused = true }
             try? await Task.sleep(for: .milliseconds(120))
             if !nav.searching { focused = true }
         }
+        .onChange(of: nav.searching) { _, searching in if !searching { focused = true } }
         .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
             nav.day = nav.span.step(day, press.key == .leftArrow ? -1 : 1)
             return .handled

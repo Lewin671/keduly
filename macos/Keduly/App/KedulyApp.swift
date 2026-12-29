@@ -22,7 +22,9 @@ struct KedulyApp: App {
         }
 
         MenuBarExtra(isInserted: $menuBar) {
+            // One per account: the panel outlives a session and must not carry its day to the next.
             MenuBarPanel()
+                .id(app.model.user?.id)
                 .accountEnvironment(app.model)
         } label: {
             MenuBarLabel(clock: app.clock)
