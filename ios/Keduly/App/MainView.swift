@@ -132,8 +132,8 @@ private struct BottomBar: View {
                     Button(action: add) {
                         Image(systemName: "plus").font(.app(24, .semibold)).foregroundStyle(Palette.onTint)
                             .frame(width: 62, height: 62)
-                            .background(Palette.tint, in: Circle())
-                            .shadow(color: Palette.tint.opacity(0.38), radius: 11, y: 8)
+                            .background(Palette.tintFill, in: Circle())
+                            .shadow(color: Palette.tintFill.opacity(0.25), radius: 11, y: 6)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(router.tab == .calendar ? L("event.new") : L("item.new"))

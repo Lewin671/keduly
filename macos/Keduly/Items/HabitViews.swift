@@ -191,7 +191,7 @@ private struct HabitStrip: View {
             HStack(spacing: 6) {
                 ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                     VStack(spacing: 4) {
-                        Text(Format.weekdayLetters[day.weekdayIndex]).font(.app(10, day == model.today ? .bold : .regular)).foregroundStyle(day == model.today ? Palette.tint : Palette.label3)
+                        Text(Format.weekdayLetters[day.weekdayIndex]).font(.app(10, day == model.today ? .bold : .regular)).foregroundStyle(day == model.today ? Palette.red : Palette.label3)
                         if let record = records[index] {
                             HabitDot(record: record, color: color, isToday: day == model.today, title: "\(habit.title) \(Format.dayLabel(day, today: model.today))")
                         } else {
@@ -276,7 +276,7 @@ struct OccurrencePopover: View {
                 } else {
                     AsyncButton(L("habit.skip")) { await save(.init(status: "skipped")) }.disabled(future)
                 }
-                if !done { AsyncButton(L("habit.markDone")) { await save(.init(status: "done")) }.buttonStyle(.borderedProminent).disabled(future) }
+                if !done { AsyncButton(L("habit.markDone")) { await save(.init(status: "done")) }.buttonStyle(.borderedProminent).tint(Palette.tintFill).disabled(future) }
             }
             Divider()
             Grid(alignment: .leading, verticalSpacing: 8) {

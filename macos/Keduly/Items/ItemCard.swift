@@ -416,7 +416,7 @@ struct ProjectChip: View {
         let project = model.project(projectId)
         Menu { ProjectChoices(selected: projectId, pick: pick) } label: {
             ChipLabel(symbol: project == nil ? "tray" : "circle.fill", text: project?.name ?? L("nav.inbox"),
-                      color: project.map { Palette.project($0.color) } ?? Palette.label2, set: project != nil)
+                      set: project != nil, symbolColor: project.map { Palette.project($0.color) })
         }
         .chipMenu()
     }
@@ -449,7 +449,7 @@ struct SuggestionCard: View {
             HStack {
                 AsyncButton(L("suggest.reject")) { if case .success = await model.write({ try await $0.rejectSuggestion(id) }) { onDecided() } }
                 AsyncButton(L("suggest.accept")) { if case .success = await model.write({ try await $0.acceptSuggestion(id) }) { onDecided() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).tint(Palette.tintFill)
             }
             .controlSize(.small).padding(.top, 5)
         }

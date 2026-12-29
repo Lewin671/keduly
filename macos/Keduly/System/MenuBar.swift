@@ -123,7 +123,7 @@ struct MenuBarPanel: View {
             HStack {
                 Text(next?.title ?? L("focus.free")).font(.app(13, .medium)).lineLimit(1)
                 Spacer()
-                AsyncButton(L("focus.start")) { let id = next?.id; await model.focusAction { try await $0.startFocus(itemId: id) } }.buttonStyle(.borderedProminent).controlSize(.small)
+                AsyncButton(L("focus.start")) { let id = next?.id; await model.focusAction { try await $0.startFocus(itemId: id) } }.buttonStyle(.borderedProminent).tint(Palette.tintFill).controlSize(.small)
             }
         }
     }

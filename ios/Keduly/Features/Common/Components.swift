@@ -252,7 +252,7 @@ struct CapsuleButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: height)
             .padding(.horizontal, 8)
             .foregroundStyle(primary ? Palette.onTint : Palette.label)
-            .background(primary ? Palette.tint : Palette.fill, in: Capsule())
+            .background(primary ? Palette.tintFill : Palette.fill, in: Capsule())
             .opacity(configuration.isPressed ? 0.7 : enabled ? 1 : 0.45)
     }
 }
@@ -313,7 +313,7 @@ struct EventLine: View {
         let color = Palette.project(model.project(event.projectId)?.color)
         Button { router.open(event) } label: {
             HStack(spacing: 9) {
-                Text(time).font(.app(13)).monospacedDigit().fixedSize().frame(minWidth: 43, alignment: .leading)
+                Text(time).font(.app(13)).monospacedDigit().fixedSize().frame(minWidth: on == nil ? 43 : 56, alignment: .leading)
                 if event.status == .tentative {
                     DashedBar(color: color).frame(width: 3, height: 16)
                 } else {

@@ -27,8 +27,9 @@ enum Palette {
     static let purple = Color(uiColor: purpleUI)
     static let tomato = Color(uiColor: tomatoUI)
     static let leaf = Color(uiColor: UIColor(hex: 0x34C759))
-    /// Text and icons on a tint-filled button.
-    static let onTint = Color(uiColor: dynamic(0xFFFFFF, 0x06122B))
+    /// The tint behind white text: in the dark, deeper than the tint of text itself.
+    static let tintFill = Color(uiColor: dynamic(0x2867D6, 0x3A76E6))
+    static let onTint = Color.white
 
     static let label = Color(uiColor: .label)
     static let label2 = Color(uiColor: .secondaryLabel)

@@ -58,7 +58,7 @@ struct ActivityPanel: View {
             Group {
                 AsyncButton(L("suggest.reject")) { _ = await model.write { try await $0.rejectSuggestion(id) } }
                 AsyncButton(L(suggestion.isDeletion ? "activity.allow" : "suggest.accept")) { _ = await model.write { try await $0.acceptSuggestion(id) } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).tint(Palette.tintFill)
             }
             .controlSize(.small).fixedSize()
         }

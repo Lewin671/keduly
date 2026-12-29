@@ -186,7 +186,7 @@ struct FocusActions: View {
 
     @ViewBuilder private func button(_ title: String, primary: Bool = false, action: @escaping () async -> Void) -> some View {
         if compact {
-            if primary { AsyncButton(title, action: action).buttonStyle(.borderedProminent) } else { AsyncButton(title, action: action).buttonStyle(.bordered) }
+            if primary { AsyncButton(title, action: action).buttonStyle(.borderedProminent).tint(Palette.tintFill) } else { AsyncButton(title, action: action).buttonStyle(.bordered) }
         } else {
             AsyncButton(title, action: action).buttonStyle(CapsuleButtonStyle(primary: primary))
         }

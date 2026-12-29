@@ -66,7 +66,7 @@ struct HabitsView: View {
                         HStack(spacing: 10) {
                             Image(systemName: "bell.slash")
                                 .font(.app(15))
-                                .foregroundStyle(Palette.orange)
+                                .foregroundStyle(Palette.label2)
                             Text(L("habit.remindBanner"))
                                 .font(.app(14))
                                 .foregroundStyle(Palette.label)
@@ -193,11 +193,12 @@ struct HabitsView: View {
             Button { weekOffset += 1 } label: {
                 Image(systemName: "chevron.right")
                     .font(.app(12, .semibold))
-                    .foregroundStyle(Palette.label)
+                    .foregroundStyle(weekOffset < 0 ? Palette.label : Palette.label3)
                     .frame(width: 30, height: 30)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(weekOffset >= 0)
             .accessibilityLabel(L("habit.nextWeek"))
         }
         .padding(.horizontal, 2)
@@ -283,7 +284,7 @@ private struct HabitCardRow: View {
                     VStack(spacing: 5) {
                         Text(letters[day.weekdayIndex])
                             .font(.app(11, isToday ? .semibold : .regular))
-                            .foregroundStyle(isToday ? Palette.tint : Palette.label3)
+                            .foregroundStyle(isToday ? Palette.red : Palette.label3)
                         if let occ {
                             Button { onSelect(occ, day) } label: {
                                 HabitDot(status: occ.status, color: accentColor, isToday: isToday)
@@ -557,7 +558,7 @@ struct HabitEditor: View {
                                         .font(.app(15, selected ? .semibold : .regular))
                                         .foregroundStyle(selected ? Palette.onTint : Palette.label)
                                         .frame(width: 36, height: 36)
-                                        .background(selected ? Palette.tint : Palette.cell, in: Circle())
+                                        .background(selected ? Palette.tintFill : Palette.cell, in: Circle())
                                         .overlay {
                                             if !selected {
                                                 Circle().strokeBorder(Palette.separator.opacity(0.45), lineWidth: 0.75)

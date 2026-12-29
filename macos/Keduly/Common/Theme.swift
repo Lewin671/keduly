@@ -21,6 +21,8 @@ enum Palette {
     static let tomatoNS = dynamic(0xF25C45, 0xFF6B55)
 
     static let tint = Color(nsColor: tintNS)
+    /// The tint behind white text: in the dark, deeper than the tint of text itself.
+    static let tintFill = Color(nsColor: dynamic(0x2867D6, 0x3A76E6))
     static let red = Color(nsColor: redNS)
     static let orange = Color(nsColor: orangeNS)
     static let green = Color(nsColor: greenNS)
