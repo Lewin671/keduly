@@ -96,7 +96,8 @@ struct HabitsPage: View {
                     Blank(title: L("habit.emptyTitle"), text: M("habit.emptyTip"))
                 } else {
                     let ids = Set(active.map(\.id)), past = content.records.filter { ids.contains($0.habitId) && $0.status != "future" }
-                    Text(L("habit.summary7d", past.filter { $0.status == "done" }.count, past.count)).font(.app(13)).foregroundStyle(Palette.label2).padding(.bottom, 10)
+                    let skipped = past.filter { $0.status == "skipped" }.count
+                    Text(L("habit.summary7d", past.filter { $0.status == "done" }.count, past.count) + (skipped > 0 ? M("habit.skippedCount", skipped) : "")).font(.app(13)).foregroundStyle(Palette.label2).padding(.bottom, 10)
                     if !HabitNotifications.enabled && active.contains(where: { $0.reminderMinutes != nil }) {
                         HStack {
                             Text(L("habit.remindBanner")).foregroundStyle(Palette.label2)
@@ -238,14 +239,18 @@ struct OccurrencePopover: View {
     @Environment(Navigator.self) private var nav
     let record: HabitOccurrence
     let close: () -> Void
+    private let week: ClosedRange<Date>
     @State private var at: Date
     @State private var actual: Date
 
     init(record: HabitOccurrence, close: @escaping () -> Void) {
         self.record = record
         self.close = close
-        _at = State(initialValue: record.scheduledAt ?? Date())
-        _actual = State(initialValue: record.completedAt ?? Date())
+        let model = Services.shared.model, now = model.serverNow, day = Day(record.planDate) ?? model.today
+        _at = State(initialValue: record.scheduledAt ?? model.zone.date(on: day, minutes: model.zone.minutes(of: now)))
+        _actual = State(initialValue: record.completedAt ?? now)
+        // One occurrence moves by a week at most.
+        week = model.zone.start(of: day)...model.zone.date(on: day.adding(days: 7), minutes: 1439)
     }
 
     var body: some View {
@@ -267,13 +272,13 @@ struct OccurrencePopover: View {
             Grid(alignment: .leading, verticalSpacing: 8) {
                 GridRow {
                     Text(L("habit.move"))
-                    DatePicker("", selection: $at).labelsHidden()
+                    DatePicker("", selection: $at, in: week).labelsHidden()
                     AsyncButton(L("common.save")) { await save(.init(scheduledAt: at)) }
                 }
                 if !future {
                     GridRow {
                         Text(L("habit.actual"))
-                        DatePicker("", selection: $actual, in: ...Date()).labelsHidden()
+                        DatePicker("", selection: $actual, in: ...model.serverNow).labelsHidden()
                         AsyncButton(L("common.save")) { await save(.init(status: "done", completedAt: actual)) }
                     }
                 }

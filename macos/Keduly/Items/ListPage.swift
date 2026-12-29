@@ -24,13 +24,12 @@ struct ListPage<Content: View>: View {
                 .padding(.top, 14)
                 .padding(.bottom, 60)
                 .frame(maxWidth: .infinity)
-                .background {
-                    // A click beside the rows closes the card and drops the selection.
-                    Color.clear.contentShape(Rectangle()).onTapGesture {
-                        nav.closeCard()
-                        nav.clearSelection()
-                        focused = true
-                    }
+                // A click beside the rows closes the card and drops the selection.
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    nav.closeCard()
+                    nav.clearSelection()
+                    focused = true
                 }
             }
             .focusable()
@@ -45,8 +44,7 @@ struct ListPage<Content: View>: View {
         .onAppear { focused = nav.search.isEmpty }
         .onDisappear { nav.listFocused = false; nav.visible = [] }
         .onChange(of: items, initial: true) { _, new in
-            nav.visible = new
-            nav.selection.formIntersection(new.map(\.id))
+            nav.nowShows(new)
         }
     }
 

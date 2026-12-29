@@ -95,6 +95,19 @@ final class MacTests: XCTestCase {
     }
 
     @MainActor
+    func testAnItemThatLeavesTheListIsNoLongerOpen() throws {
+        let nav = try navigator(3)
+        nav.listFocused = true
+        nav.open("item1")
+        nav.nowShows(nav.visible)
+        XCTAssertEqual(nav.openItem, "item1")
+        nav.nowShows(nav.visible.filter { $0.id != "item1" })
+        XCTAssertNil(nav.openItem)
+        nav.click("item0", extending: false, toggling: false)
+        XCTAssertTrue(nav.canAct)
+    }
+
+    @MainActor
     func testAPlaceSurvivesBeingStored() {
         let nav = Navigator()
         nav.list = .project("abc")

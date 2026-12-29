@@ -15,6 +15,8 @@ struct ItemCard: View {
     @State private var notes = ""
     /// The text the server is known to have.
     @State private var saved: (title: String, notes: String)?
+    /// Text was saved without the screens reloading, which would disturb the typing.
+    @State private var savedQuietly = false
     @State private var error: String?
     @FocusState private var focus: Field?
 
@@ -57,6 +59,9 @@ struct ItemCard: View {
                     .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Palette.separator, lineWidth: 0.5))
             }
         }
+        // The list behind closes on a click; one between the card's controls goes back to the text.
+        .contentShape(Rectangle())
+        .onTapGesture { if focus == nil { focus = .title } }
         .onExitCommand { finish() }
         .background {
             Button("") { finish() }.keyboardShortcut(.return, modifiers: .command).opacity(0).accessibilityHidden(true)
@@ -72,8 +77,11 @@ struct ItemCard: View {
             }
         }
         .onDisappear {
-            let patch = textPatch
-            guard let patch else { return }
+            guard let patch = textPatch else {
+                // The list still has the text it was loaded with.
+                if savedQuietly { model.reloadAll() }
+                return
+            }
             let id = source.id
             Task { _ = await model.write { try await $0.updateItem(id, patch) } }
         }
@@ -113,6 +121,7 @@ struct ItemCard: View {
         switch await model.write(reload: false, inline: true, { try await $0.updateItem(id, patch) }) {
         case .success(let fresh):
             loaded = fresh
+            savedQuietly = true
             saved = (sent.title.isEmpty ? saved?.title ?? "" : sent.title, sent.notes)
             error = nil
         case .failure(let failure): error = failure.status == 400 ? failure.message : nil
@@ -121,8 +130,6 @@ struct ItemCard: View {
 
     private func finish() {
         if let close { close() } else { nav.closeCard() }
-        // The list shows the new text at once, not at its next load.
-        Task { if textPatch == nil { model.reloadAll() } }
     }
 
     private func update(_ patch: ItemPatch) async {

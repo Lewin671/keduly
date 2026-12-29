@@ -639,7 +639,7 @@ private struct AllDayStrip: View {
                         .contentShape(Rectangle())
                         .onTapGesture { open = event.entryKey }
                         .contextMenu { EntryMenu(event: event, nav: nav) { open = event.entryKey } }
-                        .popover(isPresented: Binding(get: { open == event.entryKey }, set: { if !$0 { open = nil } }), arrowEdge: .bottom) { EntryPopover(event: event) { open = nil }.accountEnvironment(model) }
+                        .popover(isPresented: Binding(get: { open == event.entryKey }, set: { if !$0 && open == event.entryKey { open = nil } }), arrowEdge: .bottom) { EntryPopover(event: event) { open = nil }.accountEnvironment(model) }
                         .help(event.title)
                         .offset(x: TimeGrid.gutter + CGFloat(bar.first) * column + 3, y: CGFloat(bar.row) * 21)
                 }

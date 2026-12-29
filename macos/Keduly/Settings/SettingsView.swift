@@ -147,7 +147,10 @@ private struct AccountSettings: View {
         }
         .formStyle(.grouped)
         .disabled(saver.busy)
-        .onAppear { name = model.user?.name ?? "" }
+        // Another account's name, or one changed elsewhere, must not be saved over by what was here.
+        .onChange(of: model.user, initial: true) { old, new in
+            if !naming || old?.id != new?.id { name = new?.name ?? "" }
+        }
         .onChange(of: naming) { _, now in if !now { saveName() } }
         .alert(L("account.signOutAsk"), isPresented: $signingOut) {
             Button(L("account.signOut"), role: .destructive) { Task { await model.signOut() } }

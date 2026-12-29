@@ -7,6 +7,7 @@
 "undo.title" = "撤销";
 "undo.redo" = "重做";
 "undo.nothing" = "没有可以撤销的改动";
+"undo.nothingToRedo" = "没有可以重做的改动";
 "undo.done" = "已撤销：%@";
 "undo.redone" = "已重做：%@";
 "delete.undoable" = "可以用 ⌘Z 撤销。";
@@ -31,6 +32,8 @@
 "today.emptyTip" = "按 ⌘N 记下一件事，\n或者去日历里添加日程。";
 "project.emptyTip" = "按 ⌘N 添加，新事项会直接归到这里。";
 "habit.emptyTip" = "按 ⌘N 建立第一个习惯，\n支持按星期重复、单次改期与跳过。";
+
+"habit.skippedCount" = " · 跳过 %ld";
 
 "area.new" = "新建领域";
 "area.rename" = "重命名领域";

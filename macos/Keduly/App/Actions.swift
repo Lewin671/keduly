@@ -99,34 +99,54 @@ extension Item {
 
 /// `⌘Z` over the server's activity log: the last change the user made since the app was opened.
 @MainActor
-@Observable
 final class UndoLog {
-    private let since = Date()
+    private var since = Date()
     private var undone: [String] = []
+    /// The user's latest change when something was last undone. A newer one ends what can be redone.
+    private var latest: String?
     private var busy = false
-    var canRedo: Bool { !undone.isEmpty }
 
     func undo(_ model: AppModel, _ nav: Navigator) async {
         guard !busy else { return }
         busy = true
         defer { busy = false }
-        guard let page = try? await model.api.activity(cursor: nil),
-              let last = page.activities.first(where: { $0.undoable && !$0.undone && $0.actor.kind == .user && $0.createdAt >= since }) else {
+        // The log has the server's times: the same span back from the server's present.
+        let since = model.serverNow.addingTimeInterval(-Date().timeIntervalSince(since))
+        guard let mine = await changes(model), let last = mine.first(where: { $0.undoable && !$0.undone && $0.createdAt >= since }) else {
             nav.hud = M("undo.nothing")
             return
         }
         if case .success = await model.write({ try await $0.undoActivity(last.id) }) {
+            if latest != mine.first?.id { undone = [] }
+            latest = mine.first?.id
             undone.append(last.id)
             nav.hud = M("undo.done", last.summary)
         }
     }
 
     func redo(_ model: AppModel, _ nav: Navigator) async {
-        guard !busy, let id = undone.popLast() else { return }
+        guard !busy else { return }
         busy = true
         defer { busy = false }
-        if case .success(let activity) = await model.write({ try await $0.redoActivity(id) }) { nav.hud = M("undo.redone", activity.summary) }
+        if !undone.isEmpty, let mine = await changes(model), mine.first?.id != latest { undone = [] }
+        guard let id = undone.last else {
+            nav.hud = M("undo.nothingToRedo")
+            return
+        }
+        if case .success(let activity) = await model.write({ try await $0.redoActivity(id) }) {
+            if undone.last == id { undone.removeLast() }
+            nav.hud = M("undo.redone", activity.summary)
+        }
     }
 
-    func forget() { undone = [] }
+    /// The session ended: what comes next is another one's.
+    func forget() {
+        since = Date()
+        undone = []
+        latest = nil
+    }
+
+    private func changes(_ model: AppModel) async -> [Activity]? {
+        try? await model.api.activity(cursor: nil).activities.filter { $0.actor.kind == .user }
+    }
 }

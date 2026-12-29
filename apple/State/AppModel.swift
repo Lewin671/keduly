@@ -43,6 +43,8 @@ final class AppModel {
     @ObservationIgnored var pollsInBackground = false
     /// Told whenever the timer's state is known anew.
     @ObservationIgnored var onFocus: ((Focus?) -> Void)?
+    /// Called when the session is gone, signed out or refused.
+    @ObservationIgnored var onSessionEnd: (() -> Void)?
     /// The account's day when the pages were last known to be current.
     @ObservationIgnored private var day: Day?
 
@@ -142,6 +144,7 @@ final class AppModel {
         unreachable = false
         phase = .signedOut
         onFocus?(nil)
+        onSessionEnd?()
     }
 
     // MARK: - Loading and change detection

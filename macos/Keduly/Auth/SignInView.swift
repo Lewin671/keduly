@@ -39,7 +39,7 @@ struct SignInView: View {
             HStack(spacing: 16) {
                 if !registering {
                     Button(M("auth.browser")) {
-                        do { authorizing = Destination(server: try ServerAddress.parse(server)); error = nil } catch { self.error = L("auth.serverInvalid") }
+                        do { authorizing = Destination(server: try ServerAddress.parse(server)); error = nil } catch { self.error = refusal(error) }
                     }
                     .disabled(server.isEmpty)
                 }
@@ -54,6 +54,7 @@ struct SignInView: View {
         .onAppear { if server.isEmpty { server = savedServer } }
         .task(id: server) {
             // Whether to offer registering depends on the server, once its address looks complete.
+            canRegister = false
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled, let url = try? ServerAddress.parse(server) else { return }
             await model.api.use(server: url)
@@ -61,10 +62,14 @@ struct SignInView: View {
         }
     }
 
+    private func refusal(_ error: any Error) -> String {
+        (error as? ServerAddress.Problem) == .insecure ? L("auth.serverInsecure") : L("auth.serverInvalid")
+    }
+
     private func submit() async {
         let url: URL
         do { url = try ServerAddress.parse(server) } catch {
-            self.error = (error as? ServerAddress.Problem) == .insecure ? L("auth.serverInsecure") : L("auth.serverInvalid")
+            self.error = refusal(error)
             return
         }
         do {

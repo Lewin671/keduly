@@ -59,6 +59,9 @@ struct NewItemForm: View {
                     .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Palette.separator, lineWidth: 0.5))
             }
         }
+        // The list behind closes on a click; one between the card's controls goes back to the text.
+        .contentShape(Rectangle())
+        .onTapGesture { if focus == nil { focus = .title } }
         .onExitCommand(perform: close)
         .onAppear {
             clear()

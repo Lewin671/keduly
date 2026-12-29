@@ -210,6 +210,14 @@ final class Navigator {
         draft = context
     }
 
+    /// The rows the page has now. What left it is neither selected nor open any more.
+    func nowShows(_ items: [Item]) {
+        visible = items
+        let ids = Set(items.map(\.id))
+        selection.formIntersection(ids)
+        if let open = openItem, !ids.contains(open) { openItem = nil }
+    }
+
     func closeCard() {
         openItem = nil
         draft = nil

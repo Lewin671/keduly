@@ -11,7 +11,6 @@ struct KedulyApp: App {
         WindowGroup(id: "main") {
             MainWindow()
                 .accountEnvironment(app.model)
-                .environment(app.undo)
         }
         .defaultSize(width: 1080, height: 740)
         .windowToolbarStyle(.unified)
@@ -65,6 +64,7 @@ final class Services {
         alerts = FocusAlerts(model: model)
         quickEntry = QuickEntry(model: model)
         model.pollsInBackground = true
+        model.onSessionEnd = { [undo] in undo.forget() }
         model.onFocus = { [clock, alerts] focus in
             clock.update(focus)
             alerts.update(focus)
