@@ -417,7 +417,7 @@ const tom = (on = true) => `<svg class="tom ${on ? '' : 'off'}" viewBox="0 0 24 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const dur = m => m < 60 ? m + ' 分钟' : m % 60 === 0 ? m / 60 + ' 小时' : m % 30 === 0 ? m / 60 + ' 小时' : Math.floor(m / 60) + ' 小时 ' + m % 60 + ' 分钟';
-const day = o => o === 0 ? '今天' : o === 1 ? '明天' : `10月${DAY + o}日`;
+const day = o => o === 0 ? '今天' : o === 1 ? '明天' : o === -1 ? '昨天' : `10月${DAY + o}日`;
 
 const PROJECTS = {
   dev: { name: 'Keduly 开发', c: 'var(--blue)', area: '工作', notes: '给 AI 用的日历和事项。这个月把手机端做出来，先 iOS。' },
@@ -514,11 +514,14 @@ function tomText(t) {
 }
 // One title line, one line of facts, and on the right only "when".
 function row(t, o = {}) {
-  const p = P(t.p), c = p ? p.c : 'var(--tint)', run = o.run && D.running?.item === t.id;
+  const p = P(t.p), c = p ? p.c : 'var(--tint)', run = o.run && !t.done && D.running?.item === t.id;
+  const blockFutureOrDone = t.at != null && (t.done || (t.plan ?? 0) >= 0);
+  const rawPlan = t.at != null && (t.plan ?? 0) < 0 ? 0 : t.plan;
+  const plan = rawPlan != null && rawPlan < 0 ? 0 : rawPlan;
   const when = run ? `<span class="run">${ringm('var(--tint)', D.running.frac)}${D.running.left}</span>`
-    : t.pending != null ? `<span class="tent">待定 ${hm(t.pending)}</span>`
-    : t.at != null ? (t.plan ? day(t.plan) + ' ' : '') + hm(t.at)
-    : t.plan != null && !o.noPlan && t.plan !== t.due && (o.showToday || t.plan !== 0) ? day(t.plan) : '';
+    : !t.done && t.pending != null ? `<span class="tent">待定 ${t.pendingDay != null && t.pendingDay !== 0 ? day(t.pendingDay) + ' ' : ''}${hm(t.pending)}</span>`
+    : blockFutureOrDone ? (t.plan ? day(t.plan) + ' ' : '') + hm(t.at)
+    : !t.done && plan != null && !o.noPlan && plan !== t.due && (o.showToday || plan !== 0) ? day(plan) : '';
   const facts = [o.noProject ? '' : `<span class="pj">${p ? esc(p.name) : '收件箱'}</span>`, t.est ? `<span>${dur(t.est)}</span>` : '', tomText(t), dueText(t)].join('');
   return `<div class="it ${t.done ? 'done' : ''}"><span class="chk ${t.done ? 'on' : ''}" style="--c:${c}"></span><div class="it-b"><div class="it-h"><div class="it-t">${t.imp && !o.inQuadrant ? '<span class="imp">!</span>' : ''}${esc(t.t)}</div>${when ? `<div class="it-r">${when}</div>` : ''}</div>${facts ? `<div class="it-s">${facts}</div>` : ''}</div></div>`;
 }
@@ -595,6 +598,7 @@ function habitsView(o = {}) {
   const active = D.habits.filter(h => !h.paused), paused = D.habits.filter(h => h.paused);
   const doneN = active.reduce((n, h) => n + h.strip.filter(s => s === 'done').length, 0);
   const totalN = active.reduce((n, h) => n + h.strip.filter(s => s !== 'off' && s !== 'future').length, 0);
+  const skipN = active.reduce((n, h) => n + h.strip.filter(s => s === 'skip').length, 0);
   const wds = '一二三四五六日'.split('');
   const card = h => {
     const p = P(h.p), c = p ? p.c : 'var(--purple)';
@@ -604,8 +608,8 @@ function habitsView(o = {}) {
   };
   const body = D.empty
     ? blank('还没有习惯', '点右下角的加号建立第一个习惯，<br>支持按星期重复、单次改期与跳过。')
-    : `<p class="summary">10月5日–11日 · 近 7 天完成 <b>${doneN}/${totalN}</b></p><div class="grp">${active.map(card).join('')}</div>${paused.length ? `<div class="grp" style="margin-top:18px"><button class="gr"><span class="gr-b"><b style="color:var(--label2)">已暂停 (${paused.length})</b>${icon('right', 'chev')}</span></button></div>` : ''}`;
-  return { cls: 'grouped', nav: nav({ back: '事项', right: ['bell'] }), tab: 'items', body: `<div class="lt-row"><h2 class="lt">习惯</h2>${D.empty ? '' : `<div class="wkcap"><button aria-label="上一周">${icon('left')}</button><button>本周</button><button aria-label="下一周">${icon('right')}</button></div>`}</div>${body}`, over: o.over };
+    : `<p class="summary">完成 <b>${doneN}/${totalN}</b>${skipN ? ` · 跳过 ${skipN} 次` : ''}</p><div class="grp">${active.map(card).join('')}</div>${paused.length ? `<div class="grp" style="margin-top:18px"><button class="gr"><span class="gr-b"><b style="color:var(--label2)">已暂停 (${paused.length})</b>${icon('right', 'chev')}</span></button></div>` : ''}`;
+  return { cls: 'grouped', nav: nav({ back: '事项', right: ['bell'] }), tab: 'items', body: `<div class="lt-row"><h2 class="lt">习惯</h2>${D.empty ? '' : `<div class="wkcap"><button aria-label="上一周">${icon('left')}</button><button>近 7 天</button><button aria-label="下一周">${icon('right')}</button></div>`}</div>${body}`, over: o.over };
 }
 function habitRuleSheet() {
   const isNew = D.empty, h = isNew ? null : D.habits[0], p = h && P(h.p), c = p ? p.c : 'var(--purple)';
@@ -617,7 +621,7 @@ function habitRuleSheet() {
       <div class="gr">${icon('clock')}<span class="gr-b"><b>设定时间</b><span class="sw ${isNew ? '' : 'on'}"></span></span></div>
       ${isNew ? '' : `<button class="gr"><i style="width:21px;flex:none"></i><span class="gr-b"><b>时间</b><em>${hm(h.at)}</em>${icon('right', 'chev')}</span></button>`}
       <button class="gr"><i style="width:21px;flex:none"></i><span class="gr-b"><b>预计时长</b><em>${isNew ? '不限' : dur(h.est)}</em>${icon('right', 'chev')}</span></button>
-      <div class="gr">${icon('moon')}<span class="gr-b"><b>归入今晚（次日凌晨）</b><span class="sw"></span></span></div>
+      <div class="gr">${icon('moon')}<span class="gr-b"><b>次日凌晨，算作当天</b><span class="sw"></span></span></div>
       <button class="gr">${icon('bell')}<span class="gr-b"><b>提醒</b><em>${isNew ? '不提醒' : h.rem}</em>${icon('right', 'chev')}</span></button>
       <button class="gr">${icon('folder')}<span class="gr-b"><b>项目</b><em>${p ? `<i class="dot" style="--c:${p.c}"></i>${esc(p.name)}` : '无'}</em>${icon('right', 'chev')}</span></button>
     </div>
@@ -647,11 +651,11 @@ function detailSheet() {
     <div class="st"><span class="chk" style="--c:${p.c}"></span><div><h3>${esc(t.t)}</h3><p>${t.notes}</p></div></div>
     <div class="sug"><b>建议排到今天 14:00–15:30</b><p>上午有产品讨论，下午是今天最长的一段空档。</p><p>Claude · 今天 08:12</p><div><button>拒绝</button><button class="go">接受</button></div></div>
     <div class="grp">
-      <button class="gr">${icon('cal')}<span class="gr-b"><b>时间</b><em>${t.plan != null ? day(t.plan) : '未安排'}</em>${icon('right', 'chev')}</span></button>
+      <button class="gr">${icon('cal')}<span class="gr-b"><b>时间</b><em>${t.plan != null ? day(t.plan < 0 ? 0 : t.plan) : '未安排'}</em>${icon('right', 'chev')}</span></button>
       <button class="gr">${icon('flag')}<span class="gr-b"><b>截止</b><em class="hot">今天</em>${icon('right', 'chev')}</span></button>
       <button class="gr">${icon('clock')}<span class="gr-b"><b>预计</b><em>1.5 小时 · 已用 50 分钟</em>${icon('right', 'chev')}</span></button>
       <button class="gr">${icon('folder')}<span class="gr-b"><b>项目</b><em><i class="dot" style="--c:${p.c}"></i>${esc(p.name)}</em>${icon('right', 'chev')}</span></button>
-      <div class="gr">${icon('bang')}<span class="gr-b"><b>重要</b><span class="sw on"></span></span></div>
+      <div class="gr"><svg class="i" style="color:var(--orange)"><use href="#i-bang"/></svg><span class="gr-b"><b>重要</b><span class="sw on"></span></span></div>
     </div>
     <div class="sa"><button class="btn go">${icon('play')}开始专注</button><button class="btn o" aria-label="更多">${icon('more')}</button></div></div>`;
 }
@@ -697,19 +701,19 @@ const dial = (c, frac, big, small = '') => `<div class="dial" style="--c:${c}"><
 const round = n => `<div class="round">${[0, 1, 2, 3].map(i => tom(i < n)).join('')}</div>`;
 function focusIdle() {
   const t = D.items.find(x => x.id === 1), p = t && P(t.p), n = D.empty ? 0 : 2;
-  return { cls: 'fillb', nav: nav({ right: ['chart', 'bell'] }), tab: 'focus', body: `<div class="fz" style="padding-bottom:108px"><div class="ftop">${dial(p ? p.c : 'var(--tint)', 0, '<b>25:00</b>')}<button class="pick"><b>${t ? esc(t.t) : '自由专注'}${icon('down')}</b><span>${t ? `<i class="dot" style="--c:${p.c}"></i>${esc(p.name)} · 已得 ${t.earned}/${Math.ceil(t.est / WORK)}` : '不记到任何事项上'}</span></button>${round(n)}</div><div class="fa"><button class="btn go">开始专注</button></div>${n ? `<p class="ff">今天 ${n} 个番茄 · 50 分钟</p>` : ''}</div>` };
+  return { cls: 'fillb', nav: nav({ right: ['chart', 'bell'] }), tab: 'focus', noAdd: 1, body: `<div class="fz" style="padding-bottom:108px"><div class="ftop">${dial(p ? p.c : 'var(--tint)', 0, '<b>25:00</b>')}<button class="pick"><b>${t ? esc(t.t) : '自由专注'}${icon('down')}</b><span>${t ? `<i class="dot" style="--c:${p.c}"></i>${esc(p.name)} · 已得 ${t.earned}/${Math.ceil(t.est / WORK)}` : '不记到任何事项上'}</span></button>${round(n)}</div><div class="fa"><button class="btn go">开始专注</button></div>${n ? `<p class="ff">今天 ${n} 个番茄 · 50 分钟</p>` : ''}</div>` };
 }
 function focusRun() {
   const t = D.items.find(x => x.id === 4), p = t && P(t.p), c = p ? p.c : 'var(--tint)';
   return { cls: 'zen fillb', style: `--c:${c}`, nav: `<div class="nav"><button class="pillb">${icon('down')}收起</button></div>`, body: `<div class="fz"><div class="ftop">${dial(c, .750, '<b>18:42</b>', '到 10:06')}<div class="pick"><b>${t ? esc(t.t) : '自由专注'}</b><span>${t ? `<i class="dot" style="--c:${c}"></i>${esc(p.name)} · 已得 ${t.earned}/${Math.ceil(t.est / WORK)}` : '<span style="color:var(--tint);display:inline">归到…</span>'}</span></div>${round(D.empty ? 0 : 2)}</div><div class="fa"><button class="btn">放弃</button><button class="btn go">做完了</button></div><p class="ff">没有暂停 · 放弃会记下已经专注的时间</p></div>` };
 }
 function stats() {
-  if (D.empty) return { nav: nav({ back: '专注' }), tab: 'focus', body: `<h2 class="lt">统计</h2>${blank('还没有专注记录', '完成第一个番茄后，这里会显示每天的数量<br>和时间花在了哪个项目上。')}` };
+  if (D.empty) return { nav: nav({ back: '专注' }), tab: 'focus', noAdd: 1, body: `<h2 class="lt">统计</h2>${blank('还没有专注记录', '完成第一个番茄后，这里会显示每天的数量<br>和时间花在了哪个项目上。')}` };
   const days = [[2, 1, 0], [0, 0, 0], [3, 1, 0], [1, 0, 1], [2, 1, 0], [3, 0, 1], [1, 1, 0]], keys = ['dev', 'read', 'life'], max = 4, unit = 28;
   const bars = days.map(d => { const n = d[0] + d[1] + d[2]; return `<div class="cc"><em>${n || ''}</em><div>${d.map((v, i) => v ? `<i style="--c:${P(keys[i]).c};height:${v * unit}px"></i>` : '').join('')}</div></div>`; }).join('');
   const rows = [['dev', 12, '5 小时'], ['read', 4, '1 小时 40 分钟'], ['life', 2, '50 分钟']].map(([k, n, t]) => `<div class="sr" style="--c:${P(k).c}"><b><i class="dot"></i>${esc(P(k).name)}</b><em>${tom()}${n} · ${t}</em><u><i style="width:${n / 12 * 100}%"></i></u></div>`).join('');
   const recs = [['09:05–09:30', '读完这一章并整理笔记', 1], ['08:32–08:57', '完成移动端交互设计', 1], ['08:10–08:22', '自由专注', 0]].map(([t, n, ok]) => `<div class="rr"><time>${t}</time><b>${n}</b><em>${ok ? tom() : '未完成 · 12 分钟'}</em></div>`).join('');
-  return { nav: nav({ back: '专注' }), tab: 'focus', body: `<h2 class="lt">统计</h2><div class="figs"><div><b>2<small>个</small></b><span>今天</span></div><div><b>18<small>个</small></b><span>最近 7 天</span></div><div><b>2.6<small>个</small></b><span>日均</span></div><div><b>5<small>天</small></b><span>连续</span></div></div><div class="chart">${bars}<span></span><div class="avg" style="bottom:${2.600 * unit}px"><span>日均</span></div></div><div class="cx">${'一二三四五六'.split('').map(d => `<span>${d}</span>`).join('')}<span class="td">日</span><span></span></div>${sec('时间花在哪')}${rows}${sec('今天', '2 个番茄')}${recs}<button class="link">更早的记录</button>` };
+  return { nav: nav({ back: '专注' }), tab: 'focus', noAdd: 1, body: `<h2 class="lt">统计</h2><div class="figs"><div><b>2<small>个</small></b><span>今天</span></div><div><b>18<small>个</small></b><span>最近 7 天</span></div><div><b>2.6<small>个</small></b><span>日均</span></div><div><b>5<small>天</small></b><span>连续</span></div></div><div class="chart">${bars}<span></span><div class="avg" style="bottom:${2.600 * unit}px"><span>日均</span></div></div><div class="cx">${'一二三四五六'.split('').map(d => `<span>${d}</span>`).join('')}<span class="td">日</span><span></span></div>${sec('时间花在哪')}${rows}${sec('今天', '2 个番茄')}${recs}<button class="link">更早的记录</button>` };
 }
 
 function authorization() {

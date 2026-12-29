@@ -183,8 +183,7 @@ fun FocusScreen() {
                     fontSize = 13.sp, lineHeight = 18.sp, color = K.label2, modifier = Modifier.padding(bottom = 10.dp),
                 )
             }
-            // The main button shares its row with the add button, which sits at the end.
-            Box(Modifier.fillMaxWidth().padding(end = 76.dp, bottom = 19.dp)) {
+            Box(Modifier.fillMaxWidth().padding(bottom = 19.dp)) {
                 if (session == null) {
                     PillButton(stringResource(R.string.focus_start), Modifier.fillMaxWidth(), primary = true, enabled = !busy) { app.startFocus(item) }
                 } else {

@@ -89,10 +89,11 @@ fun HabitsScreen() {
         actions = {
             if (habits.isNotEmpty()) {
                 WeekCapsule(
-                    label = if (weekOffset == 0) stringResource(R.string.habit_this_week) else shortRange(startDay, endDay),
+                    label = if (weekOffset == 0) stringResource(R.string.habit_last_7d) else shortRange(startDay, endDay),
+                    canNext = weekOffset < 0,
                     onPrev = { weekOffset -= 1 },
                     onReset = { weekOffset = 0 },
-                    onNext = { weekOffset += 1 },
+                    onNext = { if (weekOffset < 0) weekOffset += 1 },
                 )
             }
         },
@@ -109,15 +110,19 @@ fun HabitsScreen() {
             val lookup = remember(data.records) { data.records.associateBy { "${it.habitId}|${it.planDate}" } }
             val relevant = data.records.filter { it.habitId in activeIds && it.status != "future" }
             val doneCount = relevant.count { it.status == "done" }
+            val skipCount = relevant.count { it.status == "skipped" }
             val needsReminderNotice = !remindersEnabled && active.any { it.reminderMinutes != null }
 
             Scroll {
-                Text(
-                    "${fullRange(startDay, endDay)} · ${stringResource(R.string.habit_summary_7d, doneCount, relevant.size)}",
-                    fontSize = 13.sp,
-                    color = K.label2,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
-                )
+                if (active.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.habit_summary_7d, doneCount, relevant.size) +
+                            if (skipCount > 0) stringResource(R.string.habit_summary_skip, skipCount) else "",
+                        fontSize = 15.sp,
+                        color = K.label2,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
+                    )
+                }
 
                 if (needsReminderNotice) {
                     Group(Modifier.padding(bottom = 14.dp)) {
@@ -151,7 +156,13 @@ fun HabitsScreen() {
                                 lookup = lookup,
                                 last = index == active.lastIndex,
                                 onEdit = { app.sheet.value = Sheet.HabitRule(habit) },
-                                onSelect = { occ -> app.sheet.value = Sheet.HabitOcc(occ.habitId, occ.date, occ) },
+                                onSelect = { occ ->
+                                    if (occ.status == "open" && occ.planDate == f.today.toString()) {
+                                        if (!busy) app.act { api -> api.recordHabit(occ.habitId, occ.date, buildJsonObject { put("status", "done") }) }
+                                    } else {
+                                        app.sheet.value = Sheet.HabitOcc(occ.habitId, occ.date, occ)
+                                    }
+                                },
                             )
                         }
                     }
@@ -207,29 +218,28 @@ fun HabitsScreen() {
 }
 
 @Composable
-private fun WeekCapsule(label: String, onPrev: () -> Unit, onReset: () -> Unit, onNext: () -> Unit) {
-    Row(
-        Modifier.padding(end = 8.dp).clip(CircleShape).background(K.fill).padding(horizontal = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onPrev),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(KIcons.Left, stringResource(R.string.habit_prev_week), tint = K.label, modifier = Modifier.size(14.dp))
-        }
-        Text(
-            label,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            color = K.label,
-            modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onReset).padding(horizontal = 6.dp, vertical = 6.dp),
-        )
-        Box(
-            Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onNext),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(KIcons.Right, stringResource(R.string.habit_next_week), tint = K.label, modifier = Modifier.size(14.dp))
+private fun WeekCapsule(label: String, canNext: Boolean, onPrev: () -> Unit, onReset: () -> Unit, onNext: () -> Unit) {
+    Box(Modifier.padding(end = 8.dp).height(48.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.matchParentSize().padding(vertical = 8.dp).clip(CircleShape).background(K.fill))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onPrev),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(KIcons.Left, stringResource(R.string.habit_prev_week), tint = K.label, modifier = Modifier.size(14.dp))
+            }
+            Box(
+                Modifier.height(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onReset).padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = K.label)
+            }
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(enabled = canNext, role = Role.Button, onClick = onNext),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(KIcons.Right, stringResource(R.string.habit_next_week), tint = if (canNext) K.label else K.label3, modifier = Modifier.size(14.dp))
+            }
         }
     }
 }
@@ -291,7 +301,15 @@ private fun HabitCardRow(
             for (day in days) {
                 val isToday = day == f.today
                 val occ = lookup["${habit.id}|$day"]
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                val cellMod = if (occ != null) {
+                    val desc = "${habit.title} ${f.dayLabel(day)} ${statusLabel(occ.status)}"
+                    Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Button) { onSelect(occ) }
+                        .semantics { contentDescription = desc }
+                } else {
+                    Modifier.weight(1f).heightIn(min = 48.dp)
+                }
+                Column(cellMod, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(
                         f.weekdayLetter(day),
                         fontSize = 11.sp,
@@ -300,16 +318,9 @@ private fun HabitCardRow(
                     )
                     Spacer(Modifier.height(5.dp))
                     if (occ != null) {
-                        val desc = "${habit.title} ${f.dayLabel(day)} ${statusLabel(occ.status)}"
-                        Box(
-                            Modifier.size(34.dp, 28.dp).clip(CircleShape).clickable(role = Role.Button) { onSelect(occ) }
-                                .semantics { contentDescription = desc },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            HabitCircle(occ.status, accent, isToday)
-                        }
+                        HabitCircle(occ.status, accent, isToday)
                     } else {
-                        Box(Modifier.size(34.dp, 28.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
                             Dot(K.label3.copy(alpha = 0.45f), 4.dp)
                         }
                     }
@@ -854,10 +865,6 @@ private fun buildHabitBody(
     put("reminder_minutes", reminder?.let { JsonPrimitive(it) } ?: JsonNull)
     habit?.let { put("version", it.version) }
 }
-
-private fun fullRange(start: LocalDate, end: LocalDate): String =
-    if (start.monthValue == end.monthValue) "${start.monthValue}月${start.dayOfMonth}日–${end.dayOfMonth}日"
-    else "${start.monthValue}月${start.dayOfMonth}日–${end.monthValue}月${end.dayOfMonth}日"
 
 private fun shortRange(start: LocalDate, end: LocalDate): String =
     if (start.monthValue == end.monthValue) "${start.monthValue}/${start.dayOfMonth}–${end.dayOfMonth}"

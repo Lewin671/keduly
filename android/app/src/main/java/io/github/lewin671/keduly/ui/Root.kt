@@ -187,8 +187,8 @@ private fun Shell(startRoute: String?) {
                     }
                 },
                 floatingActionButton = {
-                    // Settings and approving a device are pages of values to edit; the add button would sit on top of them.
-                    if (route != "settings" && route != "approve") FloatingActionButton(
+                    // The focus tab has nothing to add; settings and approving a device are pages of values to edit.
+                    if (tab !== TABS[2] && route != "settings" && route != "approve") FloatingActionButton(
                         onClick = {
                             app.sheet.value = when {
                                 tab === TABS[1] -> Sheet.EventForm(null, app.calendarDate.value ?: day)

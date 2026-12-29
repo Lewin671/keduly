@@ -49,6 +49,7 @@ import io.github.lewin671.keduly.api.Project
 import io.github.lewin671.keduly.core.FocusMath
 import io.github.lewin671.keduly.core.Times
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 val LocalApp = staticCompositionLocalOf<AppModel> { error("no app model") }
@@ -298,11 +299,18 @@ fun DashedTag(text: String, fontSize: Int = 12) {
 /* ---------- headings and lines ---------- */
 
 @Composable
-fun Sec(title: String, right: String = "", sub: String = "", first: Boolean = false, onClick: (() -> Unit)? = null) {
+fun Sec(
+    title: String,
+    right: String = "",
+    sub: String = "",
+    first: Boolean = false,
+    action: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .hairline(K.sep).padding(top = if (first) 10.dp else 22.dp, bottom = 7.dp),
-        verticalAlignment = Alignment.Bottom,
+            .hairline(K.sep).padding(top = if (first) 10.dp else 22.dp, bottom = if (action != null) 0.dp else 7.dp),
+        verticalAlignment = if (action != null) Alignment.CenterVertically else Alignment.Bottom,
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
             Text(
@@ -311,7 +319,8 @@ fun Sec(title: String, right: String = "", sub: String = "", first: Boolean = fa
             )
             if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.padding(start = 8.dp).alignByBaseline())
         }
-        if (right.isNotEmpty()) Text(right, fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.padding(start = 8.dp).alignByBaseline())
+        if (action != null) action()
+        else if (right.isNotEmpty()) Text(right, fontSize = 13.sp, color = K.label2, maxLines = 1, modifier = Modifier.padding(start = 8.dp).alignByBaseline())
     }
 }
 
@@ -363,6 +372,23 @@ fun TomatoCount(item: Item) {
     }
 }
 
+/** Whether an item's time block should show on the right of a row: done items keep theirs, open items only from today on. */
+fun showRowBlock(item: Item, today: LocalDate, zone: ZoneId): Boolean =
+    item.block != null && (item.done || !Times.wall(item.block.start, zone).toLocalDate().isBefore(today))
+
+/** Effective planned day of an open item: a past planned day or past time block counts as today. */
+fun effectivePlannedDay(item: Item, today: LocalDate, zone: ZoneId): LocalDate? {
+    if (item.done) return null
+    val blockDay = item.block?.let { Times.wall(it.start, zone).toLocalDate() }
+    val raw = when {
+        blockDay != null && blockDay.isBefore(today) -> today
+        blockDay != null -> return null
+        item.plannedDate != null -> Times.date(item.plannedDate)
+        else -> null
+    } ?: return null
+    return if (raw.isBefore(today)) today else raw
+}
+
 /**
  * One title line, one line of facts, and on the right only "when". The whole row opens the item;
  * the checkbox has its own 48 dp target.
@@ -396,8 +422,7 @@ fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, 
                 )
                 Box(Modifier.padding(start = 10.dp, top = 2.dp)) {
                     when {
-                        item.done -> Unit
-                        running != null -> {
+                        !item.done && running != null -> {
                             val now = serverNow()
                             val end = Times.instant(running.end).toEpochMilli()
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -405,10 +430,14 @@ fun ItemRow(given: Item, showProject: Boolean = true, showPlan: Boolean = true, 
                                 Text(" " + FocusMath.mmss(FocusMath.secondsLeft(end, now)), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = K.tint)
                             }
                         }
-                        item.suggestion != null -> DashedTag(stringResource(R.string.item_pending, f.whenLabel(item.suggestion.start)))
-                        item.block != null -> Text(f.whenLabel(item.block.start), fontSize = 13.sp, color = K.label2, maxLines = 1)
-                        showPlan && item.plannedDate != null && item.plannedDate != item.dueDate && (showToday || item.plannedDate != f.today.toString()) ->
-                            Text(f.dayLabel(Times.date(item.plannedDate)), fontSize = 13.sp, color = K.label2, maxLines = 1)
+                        !item.done && item.suggestion != null -> DashedTag(stringResource(R.string.item_pending, f.whenLabel(item.suggestion.start)))
+                        showRowBlock(item, f.today, f.zone) -> Text(f.whenLabel(item.block!!.start), fontSize = 13.sp, color = K.label2, maxLines = 1)
+                        !item.done && showPlan -> {
+                            val planned = effectivePlannedDay(item, f.today, f.zone)
+                            if (planned != null && planned.toString() != item.dueDate && (showToday || planned != f.today)) {
+                                Text(f.dayLabel(planned), fontSize = 13.sp, color = K.label2, maxLines = 1)
+                            }
+                        }
                     }
                 }
             }

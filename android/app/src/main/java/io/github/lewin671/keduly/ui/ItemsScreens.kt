@@ -36,6 +36,7 @@ import io.github.lewin671.keduly.api.Quadrants
 import io.github.lewin671.keduly.api.TodayView
 import io.github.lewin671.keduly.api.UpcomingDay
 import io.github.lewin671.keduly.core.Times
+import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.delay
 
@@ -136,13 +137,25 @@ fun MatrixScreen() {
 
 private const val TODAY_RELOAD_MILLIS = 60_000L
 
+class TodayBuckets(val overdue: List<Item>, val day: List<Item>, val evening: List<Item>)
+
+/** Every open overdue item belongs in 逾期, also when it is planned for today. */
+fun splitTodayItems(view: TodayView, today: LocalDate, stickyIds: Set<String> = emptySet()): TodayBuckets {
+    val todayStr = today.toString()
+    fun isLate(item: Item) = item.dueDate != null && item.dueDate < todayStr && (!item.done || item.id in stickyIds)
+    val overdueIds = view.overdue.mapTo(HashSet()) { it.id }
+    val overdue = view.overdue + view.items.filter { isLate(it) && it.id !in overdueIds }
+    val rest = view.items.filter { !isLate(it) }
+    return TodayBuckets(overdue, rest.filter { !it.evening }, rest.filter { it.evening })
+}
+
 @Composable
 private fun TodaySummary(view: TodayView) {
     val f = LocalFmt.current
     val boot by LocalApp.current.boot.collectAsStateWithLifecycle()
     val end = boot?.user?.workEnd ?: return
     // Overdue items are part of the day's work too, as in the server's unplanned_minutes.
-    val gaps = (view.overdue + view.items).filter { !it.done && !it.evening && it.block == null && it.suggestion == null }
+    val gaps = (view.overdue + view.items).distinctBy { it.id }.filter { !it.done && !it.evening && it.block == null && it.suggestion == null }
     val free = if (view.freeMinutes <= 0) stringResource(R.string.today_full, end) else stringResource(R.string.today_free, end, f.dur(view.freeMinutes))
     val text = if (gaps.isEmpty()) {
         free + stringResource(R.string.today_all_planned)
@@ -180,24 +193,23 @@ fun TodayScreen() {
             val now = app.serverNow()
             // What is over no longer needs attention; the calendar keeps it.
             val ahead = view.events.filter { it.allDay || (it.end != null && Times.instant(it.end).toEpochMilli() > now) }
+            val buckets = splitTodayItems(view, f.today, app.sticky.keys)
             Scroll {
                 TodaySummary(view)
                 ahead.take(5).forEach { event -> EventLine(event, day = f.today) { nav.calendarDay(null) } }
                 if (ahead.size > 5) MoreLink(stringResource(R.string.list_more_events, ahead.size - 5), onClick = { nav.calendarDay(null) })
-                val day = view.items.filter { !it.evening }
-                val evening = view.items.filter { it.evening }
-                if (view.overdue.isNotEmpty()) {
-                    Sec(stringResource(R.string.today_overdue), view.overdue.size.toString())
-                    ItemRows(view.overdue, showPlan = false)
+                if (buckets.overdue.isNotEmpty()) {
+                    Sec(stringResource(R.string.today_overdue), buckets.overdue.size.toString())
+                    ItemRows(buckets.overdue, showPlan = false)
                 }
-                if (day.isNotEmpty() || (view.overdue.isEmpty() && evening.isEmpty() && view.habits.isEmpty())) {
-                    Sec(stringResource(R.string.mode_items), day.size.toString())
-                    if (day.isEmpty()) NoneLine(stringResource(R.string.matrix_none))
-                    ItemRows(day, showPlan = false)
+                if (buckets.day.isNotEmpty() || (buckets.overdue.isEmpty() && buckets.evening.isEmpty() && view.habits.isEmpty())) {
+                    Sec(stringResource(R.string.mode_items), buckets.day.size.toString())
+                    if (buckets.day.isEmpty()) NoneLine(stringResource(R.string.matrix_none))
+                    ItemRows(buckets.day, showPlan = false)
                 }
-                if (evening.isNotEmpty()) {
-                    Sec(stringResource(R.string.when_tonight), evening.size.toString())
-                    ItemRows(evening, showPlan = false)
+                if (buckets.evening.isNotEmpty()) {
+                    Sec(stringResource(R.string.when_tonight), buckets.evening.size.toString())
+                    ItemRows(buckets.evening, showPlan = false)
                 }
                 if (view.habits.isNotEmpty()) {
                     Sec(stringResource(R.string.habit_heading), "${view.habits.count { it.status == "done" }}/${view.habits.size}")
