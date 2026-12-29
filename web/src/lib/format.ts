@@ -50,6 +50,7 @@ export function dayLabel(day: string, today: string): string {
 export function whenLabel(start: Date, today: string): string {
   const day = ymd(start);
   if (day === today) return hhmm(start);
+  if (day < today) return slotLabel(start, today);
   if (startOfWeek(day) === startOfWeek(today)) return `${weekdayShort(day)} ${hhmm(start)}`;
   return monthDay(day, today);
 }

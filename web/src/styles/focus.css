@@ -35,7 +35,7 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .round .tom { width: 22px; height: 22px; }
 .za { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
 .zb { height: 44px; min-width: 128px; padding: 0 22px; border-radius: 22px; background: var(--fill); font-size: 15px; font-weight: 600; }
-.zb.go { background: var(--blue); color: #fff; min-width: 170px; }
+.zb.go { background: var(--accent-fill); color: #fff; min-width: 170px; }
 .zf { color: var(--label-2); font-size: 13px; margin-top: 22px; }
 .nv.sel .nl { font-weight: 600; }
 .nv .fdot { margin: 0 4px; }
@@ -50,7 +50,7 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 /* On an item row: the countdown while it is the one being worked on. */
 .fgo { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: color-mix(in srgb, var(--c) 70%, var(--mix)); }
 .fgo .ring { width: 14px; height: 14px; }
-.ck.go { background: none; color: var(--blue); font-weight: 500; }
+.ck.go { background: none; color: var(--accent); font-weight: 500; }
 .ck.go svg { width: 10px; height: 10px; }
 /* What was actually done: a thin line in the project's colour beside the plan. */
 .fs { position: absolute; left: -5px; width: 3px; border-radius: 2px; background: var(--c); z-index: 1; }
@@ -91,7 +91,7 @@ body[data-zen] .zen { min-height: calc(100vh - 64px); }
 .ranch { position: relative; }
 .ranch > .pop { top: calc(100% + 2px); left: 94px; }
 .zs .anch > .pop { top: calc(100% + 8px); left: 50%; margin-left: -143px; color: var(--label); }
-.zlink { color: var(--blue); font-size: 14px; }
+.zlink { color: var(--accent); font-size: 14px; }
 .rrow time { flex: none; width: 92px; color: var(--label-2); font-size: 13px; }
 .rrow span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rrow em { font-style: normal; color: var(--label-2); font-size: 13px; white-space: nowrap; }

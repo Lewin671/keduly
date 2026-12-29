@@ -115,7 +115,8 @@ export function Shell(): JSX.Element {
   // Set during render, not in an effect: children measure and scroll in their own layout effects,
   // which run before a parent's, and the stylesheet hides the inactive mode by this attribute.
   document.body.dataset.mode = cal ? 'cal' : focusing ? 'focus' : 'tasks';
-  document.body.dataset.mnav = mobileNav.value;
+  // On a phone the results take the place of the lists, under the search field.
+  document.body.dataset.mnav = searchQuery.value.trim() ? 'search' : mobileNav.value;
   // While a timer is active its page takes the whole window, tinted with the timer's colour.
   document.body.toggleAttribute('data-zen', zen.value);
   document.body.style.setProperty('--zc', focus.value && focus.value.state !== 'idle' ? focusColor(focus.value) : 'transparent');

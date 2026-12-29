@@ -8,12 +8,12 @@ import { useEscape } from '../lib/keys';
 import { stamp } from '../lib/format';
 import { track } from '../state/resource';
 import { attempt, refresh, reportError, today, version } from '../state/store';
-import { acceptAllPlans, decide, pendingDeletions, pendingPlans } from '../state/suggestions';
+import { acceptAllPlans, decide, describe, pendingDeletions, pendingPlans } from '../state/suggestions';
 import { Icon, type IconName } from './Icons';
 import { Skeleton } from './items/parts';
 
 const ACTOR_ICON: Record<Actor['kind'], { icon: IconName; color: string }> = {
-  user: { icon: 'person', color: 'var(--blue)' },
+  user: { icon: 'person', color: 'var(--gray)' },
   agent: { icon: 'term', color: 'var(--indigo)' },
   caldav: { icon: 'phone', color: 'var(--gray)' },
   system: { icon: 'gear', color: 'var(--gray)' },
@@ -80,37 +80,34 @@ export function ActivityPanel({ onClose }: { onClose: () => void }): JSX.Element
 
   const deletions = pendingDeletions();
   const plans = pendingPlans();
-  const waiting = deletions.length + (plans.length ? 1 : 0);
+  const waiting = [...deletions, ...plans];
   const rows = log?.rows ?? [];
 
   return (
     <div class="panel" ref={root} role="dialog" aria-label={t('activity.title')}>
-      {waiting > 0 && <h3>{t('activity.todo')}</h3>}
-      {deletions.map((s, k) => (
-        <div key={s.id} class={`p-row ${k === waiting - 1 ? 'last' : ''}`}>
-          <ActorIcon actor={s.actor} />
-          <div class="gb">
-            <div class="gm">
-              <div>{t('activity.wantsDelete', { title: s.title })}</div>
-              <div class="sub">{[s.actor.name, s.reason].filter(Boolean).join(' · ')}</div>
-            </div>
-            <button class="sb" onClick={() => { void decide(s.id, s.title, false); }}>{t('suggest.reject')}</button>
-            <button class="sb go" onClick={() => { void decide(s.id, s.title, true); }}>{t('activity.allow')}</button>
-          </div>
-        </div>
-      ))}
-      {plans.length > 0 && (
-        <div class="p-row last">
-          <span class="ico" style={{ '--c': 'var(--indigo)' }}><Icon name="term" /></span>
-          <div class="gb">
-            <div class="gm">
-              <div>{t('activity.plans', { n: plans.length })}</div>
-              <div class="sub">{t('activity.plansTip')}</div>
-            </div>
-            {plans.length > 1 && <button class="tb" onClick={() => { void acceptAllPlans(); }}>{t('activity.acceptAll')}</button>}
-          </div>
-        </div>
+      {waiting.length > 0 && (
+        <h3>
+          {t('activity.todo')}
+          {plans.length > 1 && <button class="tb" onClick={() => { void acceptAllPlans(); }}>{t('activity.acceptAll')}</button>}
+        </h3>
       )}
+      {waiting.map((s, k) => {
+        const deletes = deletions.includes(s);
+        const what = deletes ? '' : describe(s);
+        return (
+          <div key={s.id} class={`p-row ${k === waiting.length - 1 ? 'last' : ''}`}>
+            <ActorIcon actor={s.actor} />
+            <div class="gb">
+              <div class="gm">
+                <div>{deletes ? t('activity.wantsDelete', { title: s.title }) : s.title}</div>
+                <div class="sub">{[what, deletes ? s.actor.name : '', s.reason].filter(Boolean).join(' · ')}</div>
+              </div>
+              <button class="sb" onClick={() => { void decide(s.id, s.title, false); }}>{t('suggest.reject')}</button>
+              <button class="sb go" onClick={() => { void decide(s.id, s.title, true); }}>{t(deletes ? 'activity.allow' : 'suggest.accept')}</button>
+            </div>
+          </div>
+        );
+      })}
       {!log && <Skeleton rows={2} pad />}
       {rows.length > 0 && <h3>{t('activity.recent')}</h3>}
       {rows.map(row => (
@@ -126,7 +123,7 @@ export function ActivityPanel({ onClose }: { onClose: () => void }): JSX.Element
         </div>
       ))}
       {loadingMore ? <Skeleton rows={2} pad /> : log?.cursor ? <button class="morebtn pad" onClick={() => { void older(); }}>{t('activity.older')}</button> : null}
-      {log && !rows.length && !waiting && (
+      {log && !rows.length && !waiting.length && (
         <div class="blank" style="padding:36px 20px"><b>{t('activity.empty')}</b><span>{t('activity.emptyTip')}</span></div>
       )}
     </div>

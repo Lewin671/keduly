@@ -595,17 +595,17 @@ describe('items', () => {
     find('.todo.open .ck', '今天').click();
     await settle();
     const [date, time] = [...document.querySelectorAll<HTMLInputElement>('.pop input')];
-    // Planned for today, 30 minutes estimated, and the next quarter of an hour after 10:40.
-    expect([date!.value, time!.value]).toEqual([DAY, '10:45']);
+    // Planned for today, 30 minutes estimated, at the first free slot.
+    expect([date!.value, time!.value]).toEqual([DAY, '13:00']);
     expect(document.querySelector('.pop .seg .on')!.textContent).toBe('30 分钟');
     expect(document.querySelector('.pop .slots')!.textContent).toContain('13:00');
-    const scheduled = { ...reply, block: { event_id: 'b2', start: at('10:45'), end: at('11:15') } };
+    const scheduled = { ...reply, block: { event_id: 'b2', start: at('13:00'), end: at('13:30') } };
     table['POST /items/i2/schedule'] = { item: scheduled };
     table['GET /today'] = { date: DAY, items: [scheduled], habits: [], overdue: [], events: [], free_minutes: 180, unplanned_minutes: 0 };
     document.querySelector<HTMLFormElement>('.pop form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await settle();
-    expect(callsTo('POST', '/items/i2/schedule')[0]!.body).toEqual({ start: '2026-10-13T14:45:00Z', end: '2026-10-13T15:15:00Z' });
-    expect(document.querySelector('.todo.open .ck')!.textContent).toBe('今天 10:45–11:15');
+    expect(callsTo('POST', '/items/i2/schedule')[0]!.body).toEqual({ start: '2026-10-13T17:00:00Z', end: '2026-10-13T17:30:00Z' });
+    expect(document.querySelector('.todo.open .ck')!.textContent).toBe('今天 13:00–13:30');
   });
 
   it('marks an item important at once', async () => {
@@ -723,7 +723,7 @@ describe('bell and settings', () => {
     const panel = document.querySelector('.panel')!;
     expect(panel.textContent).toContain('想删除「1:1 与王敏」');
     expect(panel.textContent).toContain('Claude Code · 王敏本周请假');
-    expect(panel.textContent).toContain('1 项待定安排');
+    expect(panel.textContent).toContain('写周报排到今天 14:00');
     expect(panel.textContent).toContain('新建事项「调研 FullCalendar 授权」');
     expect(panel.textContent).toContain('Claude Code · 今天 07:58');
     expect(panel.textContent).toContain('更早的动态');

@@ -9,7 +9,7 @@ import { addDays, addMonths, daysBetween, monthEnd, monthStart } from '../../lib
 import { groupByMonth } from '../../lib/done';
 import { dayLabel, weekdayLong, weekdayShort } from '../../lib/format';
 import { todaySummary } from '../../lib/summary';
-import { current, draft } from '../../state/items';
+import { current, draft, held } from '../../state/items';
 import { track, useResource } from '../../state/resource';
 import { now, reportError, today, user, version } from '../../state/store';
 import { DraftRow } from './ItemRow';
@@ -52,14 +52,18 @@ export function Today(): JSX.Element {
 
   const items = data.items.map(current);
   const open = (item: Item) => item.status === 'open';
+  // Whatever its deadline has passed is overdue, planned for today or not. Ticked, it stays where it was.
+  const isLate = (i: Item) => i.due_date !== null && i.due_date < today.value && (open(i) || i.id in held.value);
+  const late = [...data.overdue.map(current), ...items.filter(i => isLate(i) && !data.overdue.some(o => o.id === i.id))];
+  const rest = items.filter(i => !isLate(i));
   // Important items lead the day.
-  const day = items.filter(i => !i.evening).sort((a, b) => Number(b.important) - Number(a.important));
-  const night = items.filter(i => i.evening);
+  const day = rest.filter(i => !i.evening).sort((a, b) => Number(b.important) - Number(a.important));
+  const night = rest.filter(i => i.evening);
   if (!data.habits.length && !items.length && !data.overdue.length && !data.events.length && !draft.value) {
     return <>{head}<Blank title={t('today.empty')} tip={t('today.emptyTip')} /></>;
   }
   // Overdue items are part of the day's work too, as in the server's unplanned_minutes.
-  const gaps = [...data.overdue.map(current), ...day].filter(i => open(i) && !i.evening && !i.block && !i.suggestion);
+  const gaps = [...late, ...day].filter(i => open(i) && !i.evening && !i.block && !i.suggestion);
   const summary = todaySummary({
     freeMinutes: data.free_minutes,
     unplannedMinutes: data.unplanned_minutes,
@@ -68,17 +72,17 @@ export function Today(): JSX.Element {
   });
   // What is over no longer needs attention; the calendar keeps it.
   const ahead = data.events.filter(e => e.all_day || Date.parse(e.end!) > now.value.getTime());
-  const showItemsHeading = day.length > 0 || data.overdue.length > 0 || night.length > 0 || data.habits.length > 0;
+  const showItemsHeading = day.length > 0 || late.length > 0 || night.length > 0 || data.habits.length > 0;
   const doneHabits = data.habits.filter(h => h.status === 'done').length;
   return (
     <>
       {head}
       <p class="summary">{summary}</p>
       <EventsStrip events={ahead} />
-      {data.overdue.length > 0 && (
+      {late.length > 0 && (
         <>
-          <div class="sec"><span>{t('today.overdue')}</span><em>{data.overdue.length}</em></div>
-          <Rows items={data.overdue} opts={{ sub: true }} />
+          <div class="sec"><span>{t('today.overdue')}</span><em>{late.filter(open).length}</em></div>
+          <Rows items={late} opts={{ sub: true }} />
         </>
       )}
       {(day.length > 0 || draft.value) && (

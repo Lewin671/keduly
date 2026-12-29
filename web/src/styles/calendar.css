@@ -14,10 +14,10 @@ body:not([data-mode="cal"]) .bar { min-height: 36px; margin-bottom: 6px; }
 .cap svg { width: 15px; height: 15px; stroke-width: 2.2; }
 .cap .red { color: var(--red); }
 .rbtn { width: 34px; height: 34px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; position: relative; flex: none; }
-.rbtn.on { background: var(--blue); color: #fff; }
+.rbtn.on { background: var(--fill); color: var(--accent); }
 .rbtn svg { width: 17px; height: 17px; }
 /* Creating is the one filled button of the toolbar. */
-.rbtn.go { background: var(--blue); color: #fff; }
+.rbtn.go { background: var(--accent-fill); color: #fff; }
 .rbtn.go svg { stroke-width: 2.2; }
 .badge { position: absolute; top: -4px; right: -5px; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
 
@@ -43,7 +43,7 @@ body:not([data-mode="cal"]) .bar { min-height: 36px; margin-bottom: 6px; }
 .blk.tent .bt { font-weight: 500; }
 .blk.leaving { opacity: .5; cursor: pointer; }
 .blk.leaving .bt { text-decoration: line-through; }
-.blk.done { opacity: .45; }
+.blk.done { opacity: .55; }
 .blk.done .bt { text-decoration: line-through; }
 .blk .chk { width: 14px; height: 14px; border-radius: 4px; margin-top: 1.5px; border-width: 1.2px; border-color: color-mix(in srgb, var(--c) 70%, var(--bg)); }
 .blk .chk::after { width: 6px; height: 3px; border-width: 1.5px; }

@@ -1,6 +1,6 @@
 /* ---------- edge cases: long text, crowded days, empty lists ---------- */
 .hours div:first-child { visibility: hidden; }
-.cal-scroll { max-height: calc(100vh - 100px); overflow: auto; }
+.cal-scroll { max-height: calc(100vh - 100px); overflow: auto; scrollbar-gutter: stable; }
 .allday { display: grid; grid-template-columns: 50px minmax(0, 1fr); padding-bottom: 6px; border-bottom: .5px solid var(--sep); }
 .allday > span, .wk-adl { font-size: 11px; font-weight: 500; color: var(--label-2); text-align: right; padding: 3px 9px 0 0; }
 .allday > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -15,7 +15,7 @@
 .todo.open .tt { display: block; }
 .nl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ev span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ev.rest { border-left-color: transparent; color: var(--blue); text-align: left; }
+.ev.rest { border-left-color: transparent; color: var(--accent); text-align: left; }
 .sec span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sec em { font-style: normal; font-weight: 400; font-size: 13px; color: var(--label-2); }
 .sec.fold .chev { width: 13px; height: 13px; stroke-width: 2.4; color: var(--label-3); transform: rotate(90deg); transition: transform .15s; }
@@ -27,10 +27,12 @@
 /* ---------- importance and the four quadrants ---------- */
 .imp { color: var(--orange); font-weight: 800; margin-right: 5px; }
 button.ck { cursor: pointer; }
-.ck.hot { background: color-mix(in srgb, var(--orange) 18%, transparent); color: color-mix(in srgb, var(--orange) 72%, var(--mix)); }
+.ck b { font-weight: 800; }
+.ck.hot { color: var(--label); }
+.ck.hot b { color: var(--orange); }
 .list.wide { max-width: 1080px; }
 /* Four plain lists under a line each, so that the items are what one sees. */
-.matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 48px; margin-top: 14px; }
+.matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px 48px; margin-top: 22px; }
 .quad { min-width: 0; min-height: 120px; }
 .quad-h { display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; margin-bottom: 5px; border-bottom: .5px solid var(--sep); }
 .quad-h b { font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
@@ -39,7 +41,7 @@ button.ck { cursor: pointer; }
 .quad .none { color: var(--label-3); font-size: 14px; padding: 8px 0; }
 
 /* ---------- loading on demand ---------- */
-.morebtn { display: block; color: var(--blue); font-size: 13.5px; padding: 9px 0 9px 27px; text-align: left; }
+.morebtn { display: block; color: var(--accent); font-size: 13.5px; padding: 9px 0 9px 27px; text-align: left; }
 .morebtn.pad { padding: 10px 16px; }
 .sk { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
 .sk.pad { padding-left: 16px; padding-right: 16px; }

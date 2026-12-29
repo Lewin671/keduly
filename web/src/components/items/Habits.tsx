@@ -577,7 +577,7 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
     else if (o.status === 'skipped') skipCount++;
   }
 
-  const rangeText = weekOffset === 0 ? t('habit.thisWeek') : `${monthDay(fromDay, day)}–${monthDay(endDay, day)}`;
+  const rangeText = weekOffset === 0 ? t('habit.last7d') : `${monthDay(fromDay, day)}–${monthDay(endDay, day)}`;
   const weekCtrl = list.length > 0 ? (
     <div class="lh-end">
       <div class="cap week-cap">
@@ -662,7 +662,11 @@ export function Habits({ onOpenSettings }: { onOpenSettings?: () => void }): JSX
                     disabled={o.status === 'future'}
                     aria-label={`${h.title} ${monthDay(d, day)} ${statusLabel(o)}`}
                     aria-expanded={sel}
-                    onClick={() => setOpenCell(sel ? null : key)}
+                    onClick={() => {
+                      // Today's is ticked where it stands, as in Today; the others ask what to do.
+                      if (o.status === 'open' && d === day) void write(recordHabit(o.habit_id, o.date, { status: 'done' }));
+                      else setOpenCell(sel ? null : key);
+                    }}
                   />
                   {sel && <HabitCirclePop occurrence={o} right={idx >= 3} onClose={() => setOpenCell(null)} />}
                 </div>

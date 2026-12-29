@@ -15,7 +15,7 @@ export function Sprite(): JSX.Element {
       <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11" /><circle cx="4.8" cy="7" r="1" fill="currentColor" /><circle cx="4.8" cy="12" r="1" fill="currentColor" /><circle cx="4.8" cy="17" r="1" fill="currentColor" /></symbol>
       <symbol id="i-checklist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M8.3 12.3l2.6 2.6 4.8-5.2" /></symbol>
       <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 004 0" /></symbol>
-      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.49 5.47L10.61 3.21L13.39 3.21L13.51 5.47L15.55 6.32L17.23 4.80L19.20 6.77L17.68 8.45L18.53 10.49L20.79 10.61L20.79 13.39L18.53 13.51L17.68 15.55L19.20 17.23L17.23 19.20L15.55 17.68L13.51 18.53L13.39 20.79L10.61 20.79L10.49 18.53L8.45 17.68L6.77 19.20L4.80 17.23L6.32 15.55L5.47 13.51L3.21 13.39L3.21 10.61L5.47 10.49L6.32 8.45L4.80 6.77L6.77 4.80L8.45 6.32z" /><circle cx="12" cy="12" r="2.9" /></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L20 20" /></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
       <symbol id="i-pluscircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" /><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2" /></symbol>

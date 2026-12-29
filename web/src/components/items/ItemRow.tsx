@@ -12,11 +12,10 @@ import { route } from '../../state/route';
 import { attempt, colorOf, projectOf, refresh, today } from '../../state/store';
 import { showHud } from '../../state/ui';
 import { RowFocus, TomCount } from '../focus/parts';
-import { Icon } from '../Icons';
 import { ItemChips } from './ItemChips';
 
 export interface RowOptions {
-  /** Show the project and the estimate under the title. */
+  /** Name the project under the title: the list is not about one. */
   sub?: boolean;
   /** Say so when an item is planned for today: the list is not about a day. */
   showToday?: boolean;
@@ -41,6 +40,7 @@ function useAutosize(value: string) {
   return ref;
 }
 
+/** When the item will be done, or was. Its deadline is among the facts under the title. */
 function RightSide({ item, opts }: { item: Item; opts: RowOptions }): JSX.Element {
   const day = today.value;
   const done = item.status === 'done';
@@ -48,23 +48,17 @@ function RightSide({ item, opts }: { item: Item; opts: RowOptions }): JSX.Elemen
   if (done && opts.doneDate && item.completed_at) {
     parts.push(<span>{monthDay(ymd(wall(item.completed_at)), day)}</span>);
   }
-  if (item.due_date && !done) {
-    const late = overdueDays(item.due_date, day);
-    parts.push(
-      <span class={`flag ${late >= 0 ? 'hot' : ''}`}>
-        <Icon name="flag" />
-        {late > 0 ? t('item.overdue', { n: late }) : dueLabel(item.due_date, item.due_time, day)}
-      </span>,
-    );
-  }
   if (item.suggestion && !done) {
     const start = wall(item.suggestion.start);
     parts.push(<span class="chip-t">{t('item.pending', { slot: opts.timeOnly ? hhmm(start) : whenLabel(start, day) })}</span>);
-  } else if (item.block) {
+  } else if (item.block && (done || ymd(wall(item.block.start)) >= day)) {
     const start = wall(item.block.start);
     parts.push(<span>{opts.timeOnly ? hhmm(start) : whenLabel(start, day)}</span>);
-  } else if (item.planned_date && !done && !opts.timeOnly && item.planned_date !== item.due_date && (opts.showToday || item.planned_date !== day)) {
-    parts.push(<span>{dayLabel(item.planned_date, day)}</span>);
+  } else if (!done && !opts.timeOnly) {
+    // What was planned for a day that has passed counts as today: that is where the item is listed.
+    const plan = item.block ? day : item.planned_date;
+    const planned = plan && plan < day ? day : plan;
+    if (planned && planned !== item.due_date && (opts.showToday || planned !== day)) parts.push(<span>{dayLabel(planned, day)}</span>);
   }
   return <div class="rt">{parts}<RowFocus item={item} /></div>;
 }
@@ -74,16 +68,18 @@ export function ItemRow({ item: raw, opts = {} }: { item: Item; opts?: RowOption
   if (openCard.value === item.id) return <OpenItem key={item.id} item={item} />;
   const done = item.status === 'done';
   const project = projectOf(item.project_id);
-  const checkColor = item.project_id ? colorOf(item.project_id) : 'var(--blue)';
+  const checkColor = item.project_id ? colorOf(item.project_id) : 'var(--accent)';
+  const spent = item.focus.minutes;
   // Tomatoes earned sit next to the estimate: "1.5 小时 · 2/4"; once done, the time it took.
-  const sub: JSX.Element[] = [];
-  if (opts.sub) {
-    const spent = item.focus.minutes;
-    if (project) sub.push(<span>{project.name}</span>);
-    if (done && spent) sub.push(<span>{t('focus.took', { dur: span(spent) })}</span>);
-    else if (item.estimate_minutes) sub.push(<span>{dur(item.estimate_minutes)}</span>);
-    if (item.focus.tomatoes) sub.push(<span><TomCount item={item} /></span>);
-    else if (spent && !done) sub.push(<span>{t('focus.used', { dur: span(spent) })}</span>);
+  const facts: JSX.Element[] = [];
+  if (opts.sub && project) facts.push(<span>{project.name}</span>);
+  if (done && spent) facts.push(<span>{t('focus.took', { dur: span(spent) })}</span>);
+  else if (item.estimate_minutes) facts.push(<span>{dur(item.estimate_minutes)}</span>);
+  if (item.focus.tomatoes) facts.push(<span><TomCount item={item} /></span>);
+  else if (spent && !done) facts.push(<span>{t('focus.used', { dur: span(spent) })}</span>);
+  if (item.due_date && !done) {
+    const late = overdueDays(item.due_date, today.value);
+    facts.push(<span class={late >= 0 ? 'hot' : ''}>{late > 0 ? t('item.overdue', { n: late }) : t('item.due', { due: dueLabel(item.due_date, item.due_time, today.value) })}</span>);
   }
   const open = () => openItem(item.id);
   return (
@@ -95,7 +91,7 @@ export function ItemRow({ item: raw, opts = {} }: { item: Item; opts?: RowOption
             {item.important && !done && !opts.inQuadrant && <b class="imp" title={t('item.important')}>!</b>}
             {item.title}
           </div>
-          {sub.length > 0 && <div class="ts">{sub.map((part, k) => <>{k > 0 && <span class="ts-sep"> · </span>}{part}</>)}</div>}
+          {facts.length > 0 && <div class="ts">{facts.map((part, k) => <>{k > 0 && <span class="ts-sep"> · </span>}{part}</>)}</div>}
         </div>
         <RightSide item={item} opts={opts} />
       </div>
@@ -212,7 +208,7 @@ function OpenItem({ item, isDraft = false }: { item: Item; isDraft?: boolean }):
     return () => document.removeEventListener('click', click, true);
   }, []);
 
-  const checkColor = item.project_id ? colorOf(item.project_id) : 'var(--blue)';
+  const checkColor = item.project_id ? colorOf(item.project_id) : 'var(--accent)';
   return (
     <div ref={root} class={`todo open ${done ? 'done' : ''}`}>
       <div class="tr" onClick={event => { if (!(event.target as Element).closest('button, textarea')) close(); }}>

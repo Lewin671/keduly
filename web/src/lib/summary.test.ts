@@ -57,6 +57,7 @@ describe('wording of amounts and dates', () => {
     expect(whenLabel(atLocal('2026-10-13', '15:30'), today)).toBe('15:30');
     expect(whenLabel(atLocal('2026-10-15', '13:00'), today)).toBe('周四 13:00');
     expect(whenLabel(atLocal('2026-10-21', '10:00'), today)).toBe('10月21日');
+    expect(whenLabel(atLocal('2026-10-12', '10:00'), today)).toBe('昨天 10:00');
     expect(slotLabel(atLocal('2026-10-13', '14:00'), today)).toBe('今天 14:00');
   });
 

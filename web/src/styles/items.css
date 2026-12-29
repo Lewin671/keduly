@@ -9,7 +9,7 @@
 .notes, .summary { color: var(--label-2); font-size: 14px; margin: 0 0 14px; max-width: 600px; }
 .evs { margin: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .ev { display: flex; gap: 10px; font-size: 13px; line-height: 18px; color: var(--label-2); padding-left: 9px; border-left: 2px solid var(--c); }
-.ev time { flex: none; min-width: 40px; }
+.ev time { flex: none; min-width: 52px; }
 .sec { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; padding: 28px 0 7px; margin-bottom: 5px; border-bottom: .5px solid var(--sep); }
 button.sec { width: 100%; text-align: left; }
 .dh { display: flex; align-items: baseline; gap: 10px; padding: 18px 0 4px; margin-top: 16px; border-top: .5px solid var(--sep); }
@@ -22,14 +22,12 @@ button.sec { width: 100%; text-align: left; }
 .todo .ts { color: var(--label-2); font-size: 12.5px; display: flex; align-items: center; margin-top: 2px; white-space: nowrap; }
 /* The project's name gives way first when the line is too long. */
 .todo .ts > span { flex: none; }
-.todo .ts > span:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.todo .ts > span:first-child:not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .todo .ts .ts-sep { margin: 0 5px; color: var(--label-3); }
 .pdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; flex: none; vertical-align: 1px; }
 .todo .ts .rep { font-size: 12px; color: var(--label-2); }
 .todo .rt { display: flex; align-items: center; gap: 12px; color: var(--label-2); font-size: 13px; white-space: nowrap; padding-top: 1px; }
-.flag { display: inline-flex; align-items: center; gap: 3px; }
-.flag svg { width: 12px; height: 12px; stroke-width: 2; }
-.flag.hot { color: var(--red); }
+.todo .ts .hot { color: var(--red); }
 .chip-t { border: 1px dashed var(--label-3); border-radius: 5px; padding: 0 6px; font-size: 12px; line-height: 18px; }
 .todo.done .tt { color: var(--label-2); text-decoration: line-through; }
 .todo.skipped .tt { color: var(--label-2); }
@@ -50,7 +48,7 @@ button.sec { width: 100%; text-align: left; }
 .card .acts { display: flex; align-items: center; margin-left: auto; }
 .ck.trash { padding: 0 7px; background: transparent; color: var(--label-3); }
 .ck.trash:hover { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
-.chk { --c: var(--blue); width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--c) 55%, var(--label-3)); flex: none; display: grid; place-items: center; margin-top: 2px; transition: background .15s, border-color .15s; }
+.chk { --c: var(--accent); width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--c) 55%, var(--label-3)); flex: none; display: grid; place-items: center; margin-top: 2px; transition: background .15s, border-color .15s; }
 .chk::after { content: ""; width: 8px; height: 4px; border-left: 1.8px solid #fff; border-bottom: 1.8px solid #fff; transform: rotate(-45deg) translate(.5px, -1px) scale(0); transition: transform .2s cubic-bezier(.3, 1.5, .5, 1); }
 .chk.on { background: var(--c); border-color: var(--c); }
 .chk.on::after { transform: rotate(-45deg) translate(.5px, -1px) scale(1); }

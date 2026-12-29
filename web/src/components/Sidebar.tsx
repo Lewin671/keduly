@@ -148,11 +148,7 @@ function ItemsSide(): JSX.Element {
           placeholder={t('search.placeholder')}
           aria-label={t('search.label')}
           autocomplete="off"
-          onInput={e => {
-            const v = e.currentTarget.value;
-            searchQuery.value = v;
-            if (v.trim()) mobileNav.value = 'list';
-          }}
+          onInput={e => { searchQuery.value = e.currentTarget.value; }}
         />
         {query ? (
           <button type="button" class="clr" aria-label={t('common.clear')} onClick={() => { searchQuery.value = ''; }}>

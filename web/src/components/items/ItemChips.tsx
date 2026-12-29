@@ -1,6 +1,6 @@
 // The chips at the bottom of an item card. Each opens a small popover that changes one thing.
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import * as api from '../../api/client';
 import type { FreeSlot, Item, ItemWrite } from '../../api/types';
 import { t } from '../../i18n';
@@ -42,7 +42,7 @@ export function ItemChips({ item, ensure, onDeleted }: Props): JSX.Element {
   const patch: Patch = (body, keepOpen) => apply(saved => api.updateItem(saved.id, body), keepOpen);
 
   const whenText = item.block ? `${dayLabel(ymd(wall(item.block.start)), day)} ${timeRange(item.block.start, item.block.end)}`
-    : item.planned_date ? (item.evening && item.planned_date === day ? t('when.tonight') : dayLabel(item.planned_date, day))
+    : item.planned_date ? (item.evening && item.planned_date === day ? t('when.tonight') : dayLabel(item.planned_date < day ? day : item.planned_date, day))
     : t('when.none');
 
   return (
@@ -124,17 +124,25 @@ function nextSlot(): string {
 
 function WhenPop({ item, apply, onClose }: { item: Item; apply: Apply; onClose: () => void }): JSX.Element {
   const slot = item.block ?? item.suggestion;
-  const [date, setDate] = useState(slot ? ymd(wall(slot.start)) : (item.planned_date ?? today.value));
+  const [date, setDate] = useState(slot ? ymd(wall(slot.start)) : (item.planned_date && item.planned_date > today.value ? item.planned_date : today.value));
   const [time, setTime] = useState(slot ? hhmm(wall(slot.start)) : nextSlot());
   const [minutes, setMinutes] = useState(
     item.block ? Math.max(15, Math.round((Date.parse(item.block.end) - Date.parse(item.block.start)) / 60_000)) : (item.estimate_minutes ?? 60),
   );
   const [free, setFree] = useState<FreeSlot[]>([]);
 
+  // Until a time is chosen, the first free slot is the one proposed.
+  const chosen = useRef(Boolean(slot));
+  const pickTime = (value: string) => { chosen.current = true; setTime(value); };
+
   // Free slots are a convenience; a failure only means none are offered.
   useEffect(() => {
     let live = true;
-    api.getFree(date, minutes).then(slots => { if (live) setFree(slots); }, () => { if (live) setFree([]); });
+    api.getFree(date, minutes).then(slots => {
+      if (!live) return;
+      setFree(slots);
+      if (!chosen.current && slots[0]) setTime(hhmm(wall(slots[0].start)));
+    }, () => { if (live) setFree([]); });
     return () => { live = false; };
   }, [date, minutes]);
 
@@ -150,7 +158,7 @@ function WhenPop({ item, apply, onClose }: { item: Item; apply: Apply; onClose: 
       <form class="form" onSubmit={event => { event.preventDefault(); if (date && time) void schedule(); }}>
         <div class="frow">
           <input class="fld grow" type="date" required value={date} aria-label={t('field.date')} onInput={event => setDate(event.currentTarget.value)} />
-          <input class="fld" type="time" required step={900} value={time} aria-label={t('field.start')} onInput={event => setTime(event.currentTarget.value)} />
+          <input class="fld" type="time" required step={900} value={time} aria-label={t('field.start')} onInput={event => pickTime(event.currentTarget.value)} />
         </div>
         <div class="seg small" role="group" aria-label={t('field.duration')}>
           {DURATIONS.map(m => (
@@ -161,7 +169,7 @@ function WhenPop({ item, apply, onClose }: { item: Item; apply: Apply; onClose: 
           <div class="slots">
             <span>{t('when.free')}</span>
             {free.slice(0, 4).map(s => (
-              <button type="button" class="tb" onClick={() => setTime(hhmm(wall(s.start)))}>{hhmm(wall(s.start))}</button>
+              <button type="button" class="tb" onClick={() => pickTime(hhmm(wall(s.start)))}>{hhmm(wall(s.start))}</button>
             ))}
           </div>
         )}

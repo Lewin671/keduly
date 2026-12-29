@@ -9,7 +9,12 @@
   body[data-mode="tasks"][data-mnav="root"] #list { display: none; }
   body[data-mode="tasks"][data-mnav="root"] .main { order: -1; padding: 10px 16px 0; }
   body[data-mode="tasks"][data-mnav="root"] .sidebar { order: 1; padding-top: 2px; }
-  .mback { display: inline-flex; align-items: center; gap: 2px; color: var(--blue); font-size: 16px; margin: -2px 0 8px -6px; padding: 4px 6px 4px 2px; }
+  body[data-mode="tasks"][data-mnav="search"] .app { display: grid; grid-template: auto 1fr / minmax(0, 1fr); }
+  body[data-mode="tasks"][data-mnav="search"] :is(.bar, .mback, #side-tasks > .nav) { display: none; }
+  body[data-mode="tasks"][data-mnav="search"] .sidebar { padding-bottom: 0; }
+  /* The timer comes first; what it can be for is below it. */
+  body[data-mode="focus"] .main { order: -1; padding-bottom: 10px; }
+  .mback { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 16px; margin: -2px 0 8px -6px; padding: 4px 6px 4px 2px; }
   .mback svg { width: 20px; height: 20px; stroke-width: 2.2; }
   .main { padding: 14px 16px 110px; }
   .bar { flex-wrap: wrap; gap: 10px; }
@@ -23,6 +28,7 @@
   .panel { left: 0; right: 0; width: auto; }
   /* Month cells are too narrow for titles: show one dot per item, as on iPhone. */
   .mo-head div { text-align: center; padding: 0 0 6px; font-size: 12px; }
+  .mday b { white-space: nowrap; font-size: 13px; padding: 0; }
   .mcell { min-height: 62px; padding: 4px 2px; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 3px; }
   .mday { width: 100%; justify-content: center; margin-bottom: 1px; }
   .me { width: auto; } .me .mt, .me .mx, .more { display: none; }
@@ -42,13 +48,13 @@
   .hgrid { grid-template-columns: minmax(0, 1fr); }
   .todo.open { margin: 8px 0; padding: 8px 12px 14px; }
   .matrix { grid-template-columns: minmax(0, 1fr); }
-  .matrix { gap: 26px; margin-top: 8px; }
+  .matrix { gap: 28px; margin-top: 16px; }
   .quad { min-height: 0; }
   .cal-scroll { max-height: calc(100vh - 250px); }
   .me.ad { width: 6px; height: 6px; padding: 0; margin: 0; font-size: 0; border-radius: 50%; background: var(--c); }
   .yg span { width: 21px; height: 21px; font-size: 11px; }
   .tabbar { display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 50%; transform: translateX(-50%); width: 290px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 10; border-radius: 30px; padding: 5px; }
   .tabbar button { display: grid; justify-items: center; gap: 1px; padding: 6px 0 5px; font-size: 10px; font-weight: 500; color: var(--label-2); border-radius: 25px; }
-  .tabbar button.on { color: var(--blue); background: var(--fill); }
+  .tabbar button.on { color: var(--accent); background: var(--fill); }
   .tabbar svg { width: 23px; height: 23px; }
 }

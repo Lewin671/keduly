@@ -5,7 +5,7 @@
 .mode button { flex: 1; }
 body[data-mode="cal"] #side-tasks, body[data-mode="cal"] #list, body[data-mode="tasks"] #side-cal, body[data-mode="tasks"] #cal, body[data-mode="tasks"] .only-cal { display: none; }
 .sbar-in { position: relative; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 9px; margin-bottom: 10px; border-radius: 9px; background: var(--fill); color: var(--label-2); transition: box-shadow .15s ease, background-color .15s ease; }
-.sbar-in:focus-within { background: var(--bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 40%, transparent); }
+.sbar-in:focus-within { background: var(--bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
 .sbar-in svg { width: 15px; height: 15px; stroke-width: 2; flex: none; }
 .sbar-in input { flex: 1; min-width: 0; border: 0; background: none; color: var(--label); font: inherit; font-size: 13.5px; outline: none; }
 .sbar-in input::placeholder { color: var(--label-2); }
