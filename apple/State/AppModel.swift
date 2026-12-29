@@ -116,7 +116,8 @@ final class AppModel {
     func finishDeviceSignIn(server: URL) async throws {
         guard await api.hasSession else { throw APIError.badResponse }
         self.server = server
-        await enter()
+        // The page that waited for the approval goes away as this starts, and its task with it.
+        await Task { await enter() }.value
     }
 
     func signOut() async {

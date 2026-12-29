@@ -360,6 +360,19 @@ session.
 | More windows | Every window has its own mode, list and calendar position. Two windows side by side are how an item is dragged from a list onto the calendar: items and calendar stay separate modes |
 | Restoring | A window reopens where it was, mode, list and calendar view included |
 
+### Signing in
+
+Signing in through a device that is signed in is the first choice, since on a Mac the browser
+usually is; the password is one click away.
+
+| Step | Rule |
+|---|---|
+| First page | The server address and "授权登录", which Return presses. "用密码登录" and, where the server allows it, registering are links below. The address is remembered once a server has answered |
+| Waiting | In the window itself, not a sheet: the 4 digits, large, and "在浏览器中授权", which Return presses. The QR code is there for a signed-in phone. The digits come before the browser because it covers them |
+| Approved | The window comes to the front, signed in |
+| The network drops while waiting | It keeps asking until the request expires |
+| Expired or refused | The reason and "重新请求授权"; "返回" keeps the address |
+
 ### Pointer and keyboard
 
 | Action | Rule |

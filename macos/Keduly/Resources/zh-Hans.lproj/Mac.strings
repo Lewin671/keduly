@@ -108,8 +108,12 @@
 "zone.switch" = "改用 %@";
 "zone.auto" = "跟随这台 Mac 的时区";
 
-"auth.browser" = "用浏览器登录";
-"auth.browserHelp" = "在已登录的浏览器里打开，或用已登录的手机扫码，再输入下面的 4 位数字。";
+"auth.authorizeLead" = "用已登录的浏览器或手机授权，不用输密码";
+"auth.usePassword" = "用密码登录";
+"auth.useAuthorize" = "授权登录";
+"auth.pinLead" = "在浏览器里输入这 4 位数字";
+"auth.scanLead" = "或者用已登录的手机扫码";
+"auth.back" = "返回";
 "approve.open" = "输入链接…";
 "approve.pasteLead" = "在要登录的设备上点「授权登录」，把授权链接粘贴到这里。";
 "approve.doneLead" = "那台设备会在几秒内自动登录。";

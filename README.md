@@ -96,6 +96,9 @@ Settings → Privacy & Security, and choose Open Anyway next to Keduly. To upgra
 the one from the new release; macOS may ask for your login password once, so that the new version can read
 the saved session.
 
+On the Mac, enter the server address and choose 授权登录 to sign in without a password: approve it in a browser
+or a phone app that is signed in, with the 4 digits the Mac shows.
+
 ```sh
 scripts/check-ios.sh       # needs Xcode and XcodeGen; then open ios/Keduly.xcodeproj
 scripts/install-macos.sh   # needs Xcode 26 and XcodeGen; builds the Mac app from source into /Applications
