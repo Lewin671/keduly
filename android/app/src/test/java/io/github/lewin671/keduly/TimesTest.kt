@@ -95,6 +95,16 @@ class TimesTest {
         assertEquals(-12, Times.daysBetween(LocalDate.of(2026, 10, 13), LocalDate.of(2026, 10, 1)))
     }
 
+    @Test fun yearShowsOnlyWhenAnotherYearAndMoreThan180DaysAway() {
+        val today = LocalDate.of(2026, 10, 11)
+        assertFalse(Times.needsYear(LocalDate.of(2026, 1, 1), today))
+        assertFalse(Times.needsYear(LocalDate.of(2027, 1, 5), today))
+        assertFalse(Times.needsYear(today.plusDays(180), today))
+        assertTrue(Times.needsYear(today.plusDays(181), today))
+        assertFalse(Times.needsYear(LocalDate.of(2025, 12, 20), LocalDate.of(2026, 2, 1)))
+        assertTrue(Times.needsYear(LocalDate.of(2025, 12, 20), today))
+    }
+
     @Test fun weeksStartOnMonday() {
         assertEquals(LocalDate.of(2026, 10, 5), Times.weekStart(LocalDate.of(2026, 10, 11)))
         assertEquals(LocalDate.of(2026, 10, 12), Times.weekStart(LocalDate.of(2026, 10, 12)))

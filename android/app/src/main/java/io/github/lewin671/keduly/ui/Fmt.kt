@@ -3,6 +3,7 @@ package io.github.lewin671.keduly.ui
 
 import android.content.res.Resources
 import io.github.lewin671.keduly.R
+import io.github.lewin671.keduly.api.Event
 import io.github.lewin671.keduly.api.Item
 import io.github.lewin671.keduly.core.Times
 import java.time.LocalDate
@@ -33,8 +34,8 @@ class Fmt(private val res: Resources, val zone: ZoneId, val today: LocalDate, va
     fun weekdayLetter(day: LocalDate): String = res.getStringArray(R.array.weekday_letter)[day.dayOfWeek.value - 1]
 
     fun monthDay(day: LocalDate): String =
-        if (day.year == today.year) res.getString(R.string.date_md, day.monthValue, day.dayOfMonth)
-        else res.getString(R.string.date_ymd, day.year, day.monthValue, day.dayOfMonth)
+        if (Times.needsYear(day, today)) res.getString(R.string.date_ymd, day.year, day.monthValue, day.dayOfMonth)
+        else res.getString(R.string.date_md, day.monthValue, day.dayOfMonth)
 
     fun md(day: LocalDate): String = res.getString(R.string.date_md, day.monthValue, day.dayOfMonth)
 
@@ -65,13 +66,23 @@ class Fmt(private val res: Resources, val zone: ZoneId, val today: LocalDate, va
 
     fun timeRange(start: String, end: String): String = "${hhmm(start)}–${hhmm(end)}"
 
+    /** When an event is on for a day's list: one that began before that day shows when it ends. */
+    fun eventTime(event: Event, day: LocalDate? = null): String {
+        if (event.allDay || event.start == null) return res.getString(R.string.cal_all_day)
+        val start = wall(event.start)
+        if (day == null || !start.toLocalDate().isBefore(day)) return Times.hhmm(start.toLocalTime())
+        val end = wall(event.end ?: event.start)
+        return if (end.toLocalDate().isAfter(day)) res.getString(R.string.cal_all_day)
+        else res.getString(R.string.cal_until, Times.hhmm(end.toLocalTime()))
+    }
+
     /** When something happened: "今天 07:58", "昨天 21:14", "10月11日 20:30". */
     fun stamp(timestamp: String): String = slotLabel(timestamp)
 
     fun dueDay(item: Item): LocalDate? = item.dueDate?.let(Times::date)
 
-    /** Urgent as the server counts it: overdue, or due today or tomorrow. */
-    fun urgent(item: Item): Boolean = dueDay(item)?.let { !it.isAfter(today.plusDays(1)) } ?: false
+    /** Deadline red only when overdue or due today (tomorrow stays grey). */
+    fun dueHot(item: Item): Boolean = dueDay(item)?.let { !it.isAfter(today) } ?: false
 
     /** "逾期 2 天", "今天截止", "明天 18:00 截止", "10月18日截止". */
     fun dueText(item: Item): String? {
