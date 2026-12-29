@@ -38,11 +38,12 @@ struct ListPage<Content: View>: View {
             .onKeyPress(phases: [.down, .repeat]) { press in key(press, proxy) }
             .onChange(of: focused) { _, new in nav.listFocused = new }
             .onChange(of: nav.selection) { if nav.openItem == nil && nav.draft == nil && !nav.selection.isEmpty { focused = true } }
-            .onChange(of: nav.openItem == nil && nav.draft == nil) { _, closed in if closed { focused = true } }
+            // The keys come back to the list once nothing takes text: no card, no draft, no search field.
+            .onChange(of: nav.openItem == nil && nav.draft == nil) { _, closed in if closed && !nav.typingSearch { focused = true } }
+            .onChange(of: nav.searching) { _, searching in if !searching && nav.openItem == nil && nav.draft == nil { focused = true } }
             .onChange(of: nav.draft) { _, draft in if draft != nil { withAnimation { proxy.scrollTo("draft") } } }
         }
         .onAppear { focused = nav.search.isEmpty && !nav.searching }
-        .onChange(of: nav.searching) { _, searching in if !searching { focused = true } }
         .onDisappear { nav.listFocused = false; nav.visible = [] }
         .onChange(of: items, initial: true) { _, new in
             nav.nowShows(new)

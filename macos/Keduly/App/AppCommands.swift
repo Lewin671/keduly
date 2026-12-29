@@ -25,7 +25,7 @@ struct AppCommands: Commands {
             Button(M("undo.redo")) { sendUndo("redo:") { nav in await undo.redo(model, nav) } }.keyboardShortcut("z", modifiers: [.command, .shift])
         }
         CommandGroup(after: .textEditing) {
-            Button(M("search.items")) { nav?.searching = true }.keyboardShortcut("f").disabled(!ready)
+            Button(M("search.items")) { nav?.find() }.keyboardShortcut("f").disabled(!ready)
         }
         SidebarCommands()
         CommandGroup(before: .toolbar) {

@@ -96,7 +96,7 @@ struct MenuBarPanel: View {
             .padding(.horizontal, 14).padding(.vertical, 10)
         }
         .frame(width: 300)
-        .task(id: model.dataVersion) { if model.phase == .signedIn { await today.load(model) { try await $0.today() } } }
+        .task(id: model.phase == .signedIn ? model.dataVersion : nil) { if model.phase == .signedIn { await today.load(model) { try await $0.today() } } }
         // Opening it is a wish to see how things stand now.
         .onAppear { if model.phase == .signedIn { Task { await model.poll() } } }
     }

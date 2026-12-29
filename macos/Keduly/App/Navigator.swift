@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 
@@ -131,6 +132,25 @@ final class Navigator {
         self.list = list
     }
 
+    /// Puts the keyboard in the search field of the window in front. The mark alone moves the focus only
+    /// the first time, so the field is asked as well.
+    func find() {
+        searching = true
+        if let field = searchField, field.currentEditor() == nil, !field.isHiddenOrHasHiddenAncestor { field.window?.makeFirstResponder(field) }
+    }
+
+    /// The search field has the keyboard. `searching` alone does not say so: it stays on while results are shown.
+    var typingSearch: Bool { searchField?.currentEditor() != nil }
+
+    private var searchField: NSSearchField? {
+        NSApp.keyWindow?.toolbar?.items.lazy.compactMap { ($0 as? NSSearchToolbarItem)?.searchField }.first
+    }
+
+    /// A card or a draft takes the keyboard; a search with nothing typed ends there.
+    private func leaveEmptySearch() {
+        if search.isEmpty { searching = false }
+    }
+
     func show(day: Day, _ span: CalendarSpan) {
         self.day = day
         self.span = span
@@ -200,6 +220,7 @@ final class Navigator {
     func open(_ id: String) {
         draft = nil
         openItem = id
+        leaveEmptySearch()
         selection = [id]
         anchor = id
         lead = id
@@ -208,6 +229,7 @@ final class Navigator {
     func startDraft(_ context: NewItemContext) {
         openItem = nil
         draft = context
+        leaveEmptySearch()
     }
 
     /// The rows the page has now. What left it is neither selected nor open any more.
