@@ -7,7 +7,7 @@ enum AppTab: Hashable {
 
 /// A pushed page. The first page of each tab is not a route.
 enum Route: Hashable {
-    case matrix, today, upcoming, all, inbox, done, habits
+    case matrix, today, upcoming, inbox, done, habits
     case project(String)
     case stats
     case activity

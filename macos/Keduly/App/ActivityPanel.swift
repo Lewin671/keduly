@@ -19,22 +19,20 @@ struct ActivityPanel: View {
                 if let content = loader.value {
                     if content.suggestions.isEmpty && content.activities.isEmpty { Blank(title: L("activity.empty"), text: L("activity.emptyTip"), top: 60) }
                     if !content.suggestions.isEmpty {
-                        SectionHeader(title: L("activity.todo"), count: String(content.suggestions.count), line: false) { EmptyView() } trailing: {
-                            if content.suggestions.count > 1 {
-                                AsyncButton(L("activity.acceptAll")) { _ = await model.write { try await $0.acceptAllSuggestions() } }.buttonStyle(.link).font(.app(12))
+                        let plans = content.suggestions.filter { !$0.isDeletion }
+                        HStack {
+                            Text(L("activity.todo")).font(.app(15, .bold)).accessibilityAddTraits(.isHeader)
+                            Spacer()
+                            if plans.count > 1 {
+                                AsyncButton(L("activity.acceptAll")) { _ = await model.write { try await $0.acceptPlans(content.suggestions) } }.buttonStyle(.link).font(.app(12))
                             }
                         }
-                        ForEach(content.suggestions) { suggestion in
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(suggestion.title).font(.app(13, .medium))
-                                SuggestionCard(title: SuggestionText.what(suggestion, zone: model.zone, today: model.today), reason: suggestion.reason,
-                                               actor: "\(suggestion.actor.name) · \(Format.stamp(suggestion.createdAt, zone: model.zone, today: model.today))", id: suggestion.id)
-                            }
-                            .padding(.vertical, 6)
-                        }
+                        .padding(.bottom, 4)
+                        ForEach(content.suggestions.filter(\.isDeletion) + plans) { waitingRow($0); Divider() }
                     }
                     if !content.activities.isEmpty {
-                        SectionHeader(L("activity.recent"), line: false).padding(.top, content.suggestions.isEmpty ? 0 : 14)
+                        Text(L("activity.recent")).font(.app(15, .bold)).accessibilityAddTraits(.isHeader)
+                            .padding(.top, content.suggestions.isEmpty ? 0 : 18).padding(.bottom, 4)
                         ForEach(content.activities) { row($0); Divider() }
                         if let cursor = content.cursor { MoreLink(title: L("activity.older"), indent: 0) { await more(cursor) } }
                     }
@@ -46,6 +44,25 @@ struct ActivityPanel: View {
         }
         .frame(width: 380, height: 480)
         .task(id: model.dataVersion) { await load() }
+    }
+
+    private func waitingRow(_ suggestion: Suggestion) -> some View {
+        let id = suggestion.id
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(suggestion.isDeletion ? L("activity.wantsDelete", suggestion.title) : suggestion.title).font(.app(13))
+                Text(SuggestionText.detail(suggestion, zone: model.zone, today: model.today)).font(.app(11.5)).foregroundStyle(Palette.label2)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Group {
+                AsyncButton(L("suggest.reject")) { _ = await model.write { try await $0.rejectSuggestion(id) } }
+                AsyncButton(L(suggestion.isDeletion ? "activity.allow" : "suggest.accept")) { _ = await model.write { try await $0.acceptSuggestion(id) } }
+                    .buttonStyle(.borderedProminent)
+            }
+            .controlSize(.small).fixedSize()
+        }
+        .padding(.vertical, 8)
     }
 
     private func row(_ activity: Activity) -> some View {

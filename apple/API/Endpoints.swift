@@ -203,9 +203,6 @@ extension APIClient {
         try await get("/upcoming", ["from": from.description, "to": to.description], key: "days")
     }
 
-    func overview() async throws -> [OverviewProject] {
-        try await get("/overview", key: "projects")
-    }
 
     func matrix() async throws -> Quadrants {
         try await get("/matrix", key: "quadrants")
@@ -305,6 +302,13 @@ extension APIClient {
     }
 
     /// Accepts every pending suggestion at once.
+    /// Accepts every pending plan. A deletion is never swept up: while one waits, the plans are
+    /// accepted one by one.
+    func acceptPlans(_ waiting: [Suggestion]) async throws {
+        guard waiting.contains(where: \.isDeletion) else { return try await acceptAllSuggestions() }
+        for suggestion in waiting where !suggestion.isDeletion { try await acceptSuggestion(suggestion.id) }
+    }
+
     func acceptAllSuggestions() async throws {
         try await sendDiscarding("POST", "/suggestions/accept-all")
     }

@@ -121,10 +121,7 @@ struct MenuBarPanel: View {
         } else {
             let next = FocusPicker.candidates(today.value).first
             HStack {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(next?.title ?? L("focus.free")).font(.app(13, .medium)).lineLimit(1)
-                    Text(L("focus.nth", (model.focus?.tomatoesToday ?? 0) + 1)).font(.app(11.5)).foregroundStyle(Palette.label2)
-                }
+                Text(next?.title ?? L("focus.free")).font(.app(13, .medium)).lineLimit(1)
                 Spacer()
                 AsyncButton(L("focus.start")) { let id = next?.id; await model.focusAction { try await $0.startFocus(itemId: id) } }.buttonStyle(.borderedProminent).controlSize(.small)
             }

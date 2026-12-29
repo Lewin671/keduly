@@ -66,6 +66,7 @@
 "view.day" = "日";
 "view.month" = "月";
 "cal.allDay" = "全天";
+"cal.until" = "到 %@";
 "cal.pending" = "待定";
 "cal.pendingMark" = " · 待定";
 "cal.leaving" = "将移走";
@@ -108,7 +109,6 @@
 "nav.today" = "今天";
 "nav.upcoming" = "计划";
 "nav.matrix" = "四象限";
-"nav.all" = "全部";
 "nav.done" = "已完成";
 
 "search.placeholder" = "搜索";
@@ -143,7 +143,7 @@
 "due.pick" = "选择日期…";
 "list.more" = "再显示 %ld 件（还有 %ld 件）";
 "list.rest" = "显示其余 %ld 件";
-"list.moreEvents" = "还有 %ld 个日程，在日历里查看";
+"list.moreEvents" = "还有 %ld 个日程";
 
 "inbox.empty" = "收件箱是空的";
 "inbox.emptyTip" = "随手记下的事会先放在这里，之后再归到项目";
@@ -152,14 +152,11 @@
 "today.overdue" = "逾期";
 "today.items" = "事项";
 "today.full" = "%@ 前已经排满";
-"today.freeBefore" = "%@ 前还有 ";
-"today.freeAfter" = "空闲";
-"today.allPlanned" = "，事项都已安排。";
-"today.unplanned" = "，%ld 件事项没排进日历，约需 %@。";
-"today.needs" = "，%ld 件事项要 %@，";
-"today.noFit" = "排不下";
-"today.triage" = "。先保住 %ld 件重要的，其余 %ld 件可以改天。";
-"today.overflow" = "。需要取舍。";
+"today.free" = "%@ 前还有 %@空闲";
+"today.allPlanned" = "，事项都已安排";
+"today.unplanned" = "，还有 %ld 件未安排";
+"today.work" = "，约 %@";
+"today.overflow" = "，排不下";
 "upcoming.empty" = "接下来没有计划";
 "upcoming.emptyTip" = "给事项定一个日期，它就会出现在这里";
 "upcoming.load" = "加载 %@";
@@ -172,10 +169,8 @@
 "matrix.quickLabel" = "不重要 · 紧急";
 "matrix.later" = "有空再说";
 "matrix.laterLabel" = "不重要 · 不紧急";
-"matrix.unplanned" = "%ld 件没排进日历";
 "matrix.none" = "没有事项";
 "all.empty" = "还没有事项";
-"all.emptyTip" = "先建一个项目，或者把想到的事记进收件箱";
 "done.total" = "共 %ld 件";
 "done.thisMonth" = "本月";
 "done.empty" = "还没有完成的事项";
@@ -193,8 +188,6 @@
 "project.empty" = "这个项目还没有事项";
 "project.emptyTip" = "点右下角的加号，新事项会直接归到这里。";
 "project.open" = "%ld 件未完成";
-"project.unplanned" = "，%ld 件没排进日历";
-"project.allPlanned" = "，都已排进日历";
 "project.showDone" = "显示 %ld 件已完成";
 "project.focusWeek" = " · 本周已专注 %@";
 "project.focusWeekOnly" = "本周已专注 %@";
@@ -216,6 +209,14 @@
 "activity.undone" = "已撤销";
 "activity.redo" = "恢复";
 "activity.acceptAll" = "全部接受";
+"activity.wantsDelete" = "想删除「%@」";
+"activity.allow" = "允许";
+"plan.schedule" = "排到%@";
+"plan.createItem" = "新建事项";
+"plan.createItemAt" = "新建事项，排到%@";
+"plan.createEvent" = "新建日程，%@";
+"plan.move" = "改到%@";
+"plan.moveFrom" = "从%@改到%@";
 "activity.older" = "更早的动态";
 "activity.you" = "你";
 "activity.empty" = "暂时没有动态";
@@ -244,7 +245,6 @@
 "session.item" = "事项";
 "session.noItem" = "不记到事项上";
 "session.what" = "做了什么";
-"focus.nth" = "第 %ld 个番茄";
 "focus.earned" = "完成第 %ld 个番茄";
 "focus.earnedCount" = "已得 %@";
 "focus.rest" = "休息";
@@ -252,9 +252,6 @@
 "focus.resting" = "休息一下";
 "focus.until" = "到 %@";
 "focus.timeUp" = "到点了";
-"focus.roundLeft" = "再 %ld 个后长休息";
-"focus.roundSize" = "%ld 个一轮";
-"focus.roundDone" = "完成一轮，该长休息了";
 "focus.start" = "开始专注";
 "focus.back" = "回到计时";
 "focus.giveUp" = "放弃";
@@ -274,7 +271,6 @@
 "stats.streak" = "连续";
 "stats.unitCount" = "个";
 "stats.unitDays" = "天";
-"stats.noStreak" = "今天还没有番茄";
 "stats.where" = "时间花在哪";
 "stats.noProject" = "未归项目";
 "stats.tomatoes" = "%ld 个番茄";
@@ -330,7 +326,7 @@
 "habit.repeat" = "重复";
 "habit.setTime" = "设定时间";
 "habit.time" = "时间";
-"habit.nextDay" = "归入今晚（次日凌晨）";
+"habit.nextDay" = "次日凌晨，算作当天";
 "habit.duration" = "预计时长";
 "habit.pointInTime" = "不限";
 "habit.reminder" = "提醒";
@@ -352,10 +348,11 @@
 "habit.pauseHabit" = "暂停习惯";
 "habit.resumeHabit" = "恢复习惯";
 "habit.history" = "完成记录";
-"habit.thisWeek" = "本周";
+"habit.thisWeek" = "近 7 天";
 "habit.prevWeek" = "上一周";
 "habit.nextWeek" = "下一周";
-"habit.summary7d" = "近 7 天完成 %ld/%ld";
+"habit.summary7d" = "完成 %ld/%ld";
+"habit.skippedCount" = " · 跳过 %ld 次";
 "habit.weekFrom" = "起始日期";
 "habit.completed" = "已完成";
 "habit.markDone" = "记为完成";

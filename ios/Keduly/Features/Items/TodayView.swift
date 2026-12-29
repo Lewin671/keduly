@@ -37,21 +37,25 @@ struct TodayView: View {
     }
 
     @ViewBuilder private func content(_ today: TodayResponse) -> some View {
-        summary(TodayBudget(today, workEnd: model.user?.workEnd ?? ""))
+        Text(TodayBudget(today, workEnd: model.user?.workEnd ?? "").text)
+            .font(.app(15))
+            .foregroundStyle(Palette.label2)
             .padding(.top, 2)
             .padding(.bottom, 12)
             .accessibilityIdentifier("today-summary")
 
+        // What is over no longer needs attention; the calendar keeps it.
+        let ahead = today.events.filter { $0.allDay || ($0.end ?? .distantPast) > model.serverNow }
         VStack(spacing: 0) {
-            ForEach(today.events.prefix(5), id: \.entryKey) { EventLine(event: $0) }
+            ForEach(ahead.prefix(5), id: \.entryKey) { EventLine(event: $0, on: today.date) }
         }
-        if today.events.count > 5 {
+        if ahead.count > 5 {
             Button {
                 router.calendarDay = today.date
                 router.calendarMode = .day
                 router.tab = .calendar
             } label: {
-                Text(L("list.moreEvents", today.events.count - 5)).font(.app(15)).foregroundStyle(Palette.tint)
+                Text(L("list.moreEvents", ahead.count - 5)).font(.app(15)).foregroundStyle(Palette.tint)
                     .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
                     .padding(.leading, 55)
                     .contentShape(Rectangle())
@@ -66,7 +70,7 @@ struct TodayView: View {
         let daytime = rest.filter { !$0.evening }
 
         if !late.isEmpty {
-            SectionHeader(L("today.overdue"), trailing: String(late.count), color: Palette.red)
+            SectionHeader(L("today.overdue"), trailing: String(late.filter { !model.current($0).isDone }.count))
             ItemRows(items: late, showPlan: false)
         }
         SectionHeader(L("today.items"), trailing: String(daytime.filter { !$0.isDone }.count))
@@ -76,28 +80,13 @@ struct TodayView: View {
             ItemRows(items: daytime, showPlan: false)
         }
         if !evening.isEmpty {
-            SectionHeader(title: L("when.tonight"), trailing: String(evening.filter { !$0.isDone }.count)) {
-                Image(systemName: "moon.fill").font(.app(15)).foregroundStyle(Color(uiColor: Palette.indigoUI))
-            }
+            SectionHeader(L("when.tonight"), trailing: String(evening.filter { !$0.isDone }.count))
             ItemRows(items: evening, showPlan: false)
         }
         if !today.habits.isEmpty {
             let doneCount = today.habits.filter { $0.status == "done" }.count
-            SectionHeader(title: L("habit.heading"), trailing: "\(doneCount)/\(today.habits.count)") {
-                Image(systemName: "repeat").font(.app(15, .semibold)).foregroundStyle(Palette.purple)
-            }
+            SectionHeader(L("habit.heading"), trailing: "\(doneCount)/\(today.habits.count)")
             HabitOccurrenceRows(records: today.habits)
         }
-    }
-
-    private func summary(_ budget: TodayBudget) -> Text {
-        budget.parts.reduce(Text("")) { text, part in
-            switch part {
-            case .plain(let s): return text + Text(s).foregroundStyle(Palette.label2)
-            case .strong(let s): return text + Text(s).foregroundStyle(Palette.label).fontWeight(.semibold)
-            case .warning(let s): return text + Text(s).foregroundStyle(Palette.red).fontWeight(.semibold)
-            }
-        }
-        .font(.app(15))
     }
 }

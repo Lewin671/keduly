@@ -133,7 +133,7 @@ private struct MonthCell: View {
     }
 
     private func entry(_ event: Event) -> some View {
-        let color = event.habitId != nil && event.projectId == nil ? Palette.purpleNS : Palette.projectNS(model.project(event.projectId)?.color)
+        let color = Palette.projectNS(model.project(event.projectId)?.color)
         let key = "\(event.entryKey)|\(day)", done = event.itemDone == true
         return HStack(spacing: 4) {
             if event.status == .tentative {

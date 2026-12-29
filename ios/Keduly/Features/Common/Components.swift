@@ -93,18 +93,21 @@ extension LargeTitle where Leading == EmptyView {
 }
 
 /// A section heading inside a list page: a bold name, an optional small note, and a figure on the right.
-struct SectionHeader<Icon: View>: View {
+struct SectionHeader: View {
     let title: String
     var note: String?
     var trailing: String?
-    var color: Color = Palette.label
-    @ViewBuilder var icon: Icon
+
+    init(_ title: String, note: String? = nil, trailing: String? = nil) {
+        self.title = title
+        self.note = note
+        self.trailing = trailing
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                icon
-                Text(title).font(.app(20, .bold)).tracking(-0.4).foregroundStyle(color).lineLimit(1)
+                Text(title).font(.app(20, .bold)).tracking(-0.4).lineLimit(1)
                 if let note { Text(note).font(.app(13)).foregroundStyle(Palette.label2).lineLimit(1) }
                 Spacer(minLength: 8)
                 if let trailing { Text(trailing).font(.app(13)).foregroundStyle(Palette.label2).lineLimit(1) }
@@ -115,12 +118,6 @@ struct SectionHeader<Icon: View>: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-    }
-}
-
-extension SectionHeader where Icon == EmptyView {
-    init(_ title: String, note: String? = nil, trailing: String? = nil, color: Color = Palette.label) {
-        self.init(title: title, note: note, trailing: trailing, color: color) { EmptyView() }
     }
 }
 
@@ -307,8 +304,10 @@ struct EventLine: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     let event: Event
-    /// The day the line stands under, to say "全天" or the start time.
+    /// Names the day too, where the lines are of several days.
     var showDay = false
+    /// The day it is listed under. One that began before it says when it ends instead.
+    var on: Day?
 
     var body: some View {
         let color = Palette.project(model.project(event.projectId)?.color)
@@ -332,6 +331,7 @@ struct EventLine: View {
     }
 
     private var time: String {
+        if let on { return EventText.time(event, on: on, zone: model.zone) }
         let clock = event.allDay ? L("cal.allDay") : event.start.map(model.zone.hhmm) ?? ""
         guard showDay else { return clock }
         let day = event.allDay ? event.startDate : event.start.map(model.zone.day)

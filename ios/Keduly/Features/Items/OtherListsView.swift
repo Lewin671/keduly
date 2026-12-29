@@ -18,11 +18,10 @@ struct UpcomingView: View {
                     SectionHeader(String(day.date.day), note: day.date == firstDay ? "\(L("day.tomorrow")) · \(Format.weekdayLong(day.date))" : Format.weekdayLong(day.date),
                                   trailing: day.date.month != model.today.month ? L("date.m", day.date.month) : nil)
                     VStack(spacing: 0) {
-                        ForEach(day.events, id: \.entryKey) { EventLine(event: $0) }
+                        ForEach(day.events, id: \.entryKey) { EventLine(event: $0, on: day.date) }
                     }
                     .padding(.top, day.events.isEmpty ? 0 : 6)
                     ItemRows(items: day.items, showPlan: false)
-                    HabitOccurrenceRows(records:day.habits)
                 }
                 let next = lastDay.adding(days: 1)
                 MoreLink(title: L("upcoming.load", L("date.m", next.month)), indent: 0) {
@@ -53,61 +52,8 @@ struct UpcomingView: View {
         await loader.load(model) { api in
             var days: [UpcomingDay] = []
             for (from, to) in chunks { days += try await api.upcoming(from: from, to: to) }
-            return days
-        }
-    }
-}
-
-/// Every open item, one section per project.
-struct AllView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(Router.self) private var router
-    @State private var loader = Loader<[OverviewProject]>()
-    /// Projects for which more than the first five items were asked for, and how many.
-    @State private var limits: [String: Int] = [:]
-    @State private var more: [String: [Item]] = [:]
-
-    private static let step = 15
-
-    var body: some View {
-        Screen(failed: loader.failed, retry: load) {
-            LargeTitle(L("nav.all"))
-            if let projects = loader.value {
-                if projects.isEmpty {
-                    Blank(title: L("all.empty"), text: L("all.emptyTip"))
-                }
-                ForEach(projects, id: \.projectId) { entry in
-                    let project = model.project(entry.projectId)
-                    let items = more[entry.projectId] ?? entry.items
-                    Button { router.push(.project(entry.projectId)) } label: {
-                        SectionHeader(project?.name ?? "", trailing: String(entry.total), color: Palette.project(project?.color))
-                    }
-                    .buttonStyle(.plain)
-                    ItemRows(items: items, showProject: false)
-                    if entry.total > items.count {
-                        MoreLink(title: L("list.more", min(Self.step, entry.total - items.count), entry.total - items.count), indent: 34) {
-                            limits[entry.projectId] = items.count + Self.step
-                            await expand(entry.projectId)
-                        }
-                    }
-                }
-            } else if !loader.failed {
-                ProgressView().frame(maxWidth: .infinity).padding(.top, 60)
-            }
-        }
-        .navigationTitle(L("nav.all"))
-        .task(id: model.dataVersion) { await load() }
-    }
-
-    private func load() async {
-        await loader.load(model) { try await $0.overview() }
-        for id in limits.keys { await expand(id) }
-    }
-
-    private func expand(_ id: String) async {
-        guard let limit = limits[id] else { return }
-        if let page = try? await model.api.items(.init(projectId: id), upTo: limit) {
-            more[id] = page.items
+            // Habits are not listed here, so neither is a day that only has them.
+            return days.filter { !$0.events.isEmpty || !$0.items.isEmpty }
         }
     }
 }

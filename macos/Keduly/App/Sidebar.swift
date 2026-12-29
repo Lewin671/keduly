@@ -43,7 +43,7 @@ private struct ItemsSidebar: View {
         List(selection: Binding(get: { nav.search.isEmpty ? nav.list : nil }, set: { if let list = $0 { nav.show(list) } })) {
             Section {
                 ForEach(ListRoute.smart, id: \.self) { list in
-                    Label { Text(list.title(model)) } icon: { Image(systemName: list.symbol).foregroundStyle(list.color) }
+                    Label { Text(list.title(model)) } icon: { Image(systemName: list.symbol).foregroundStyle(.secondary) }
                         .badge(badge(list))
                         .tag(list)
                         .modifier(DropOnList(list: list))
@@ -301,8 +301,8 @@ private struct FocusSidebar: View {
             }
         })) {
             Section {
-                Label { Text(M("focus.timer")) } icon: { Image(systemName: "timer").foregroundStyle(Palette.tomato) }.tag(Row.page(.timer))
-                Label { Text(L("focus.stats")) } icon: { Image(systemName: "chart.bar.fill").foregroundStyle(Palette.blue) }.tag(Row.page(.stats))
+                Label { Text(M("focus.timer")) } icon: { Image(systemName: "timer").foregroundStyle(.secondary) }.tag(Row.page(.timer))
+                Label { Text(L("focus.stats")) } icon: { Image(systemName: "chart.bar.fill").foregroundStyle(.secondary) }.tag(Row.page(.stats))
             }
             Section(M("focus.today")) {
                 ForEach(items) { item in

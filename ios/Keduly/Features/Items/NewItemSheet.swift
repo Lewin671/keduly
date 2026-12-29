@@ -55,7 +55,7 @@ struct NewItemSheet: View {
             }
 
             FlowLayout(spacing: 8) {
-                chip("star.fill", L("day.today"), set: today) { today.toggle() }
+                chip("star", L("day.today"), set: today) { today.toggle() }
                     .accessibilityIdentifier("chip-today")
                 Menu {
                     Button(L("day.today")) { due = model.today }
@@ -85,7 +85,7 @@ struct NewItemSheet: View {
                     chipLabel("tray", model.project(projectId)?.name ?? L("nav.inbox"), set: projectId != nil)
                 }
                 .accessibilityIdentifier("chip-project")
-                chip("exclamationmark", L("item.important"), set: important, tint: Palette.orange) { important.toggle() }
+                chip("exclamationmark", L("item.important"), set: important, symbolTint: Palette.orange) { important.toggle() }
                     .accessibilityIdentifier("chip-important")
             }
             .padding(.horizontal, 4)
@@ -117,18 +117,19 @@ struct NewItemSheet: View {
         )
     }
 
-    private func chip(_ symbol: String, _ text: String, set: Bool, tint: Color = Palette.label, action: @escaping () -> Void) -> some View {
-        Button(action: action) { chipLabel(symbol, text, set: set, tint: tint) }
+    private func chip(_ symbol: String, _ text: String, set: Bool, symbolTint: Color? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { chipLabel(symbol, text, set: set, symbolTint: symbolTint) }
             .buttonStyle(.plain)
             .accessibilityAddTraits(set ? .isSelected : [])
     }
 
-    private func chipLabel(_ symbol: String, _ text: String, set: Bool, tint: Color = Palette.label) -> some View {
+    private func chipLabel(_ symbol: String, _ text: String, set: Bool, symbolTint: Color? = nil) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).font(.app(13, .medium))
+                .foregroundStyle(set ? symbolTint ?? Palette.label : Palette.label2)
             Text(text).font(.app(15)).lineLimit(1)
         }
-        .foregroundStyle(set ? tint : Palette.label2)
+        .foregroundStyle(set ? Palette.label : Palette.label2)
         .padding(.horizontal, 12)
         .frame(minHeight: 34)
         .frame(maxWidth: 240)
