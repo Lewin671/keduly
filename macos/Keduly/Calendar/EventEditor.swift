@@ -49,7 +49,7 @@ struct EventEditor: View {
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                 GridRow {
                     label(L("cal.allDay"))
-                    Toggle("", isOn: Binding(get: { allDay }, set: switchAllDay)).labelsHidden().toggleStyle(.switch).controlSize(.mini).accessibilityLabel(L("cal.allDay"))
+                    Toggle("", isOn: Binding(get: { allDay }, set: { switchAllDay($0) })).labelsHidden().toggleStyle(.switch).controlSize(.mini).accessibilityLabel(L("cal.allDay"))
                 }
                 GridRow { label(L("field.start")); picker(L("field.start"), start: true) }
                 GridRow { label(L("field.end")); picker(L("field.end"), start: false) }
