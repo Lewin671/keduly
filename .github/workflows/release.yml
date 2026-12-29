@@ -75,7 +75,7 @@ jobs:
           if-no-files-found: error
 
   macos:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
