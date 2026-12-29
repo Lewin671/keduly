@@ -128,14 +128,21 @@ final class UndoLog {
         guard !busy else { return }
         busy = true
         defer { busy = false }
-        if !undone.isEmpty, let mine = await changes(model), mine.first?.id != latest { undone = [] }
+        if !undone.isEmpty, let mine = await changes(model) {
+            if mine.first?.id != latest { undone = [] }
+            // Some may have been redone in the activity list or on another device.
+            undone.removeAll { id in mine.first { $0.id == id }?.undone != true }
+        }
         guard let id = undone.last else {
             nav.hud = M("undo.nothingToRedo")
             return
         }
-        if case .success(let activity) = await model.write({ try await $0.redoActivity(id) }) {
-            if undone.last == id { undone.removeLast() }
+        switch await model.write({ try await $0.redoActivity(id) }) {
+        case .success(let activity):
+            undone.removeAll { $0 == id }
             nav.hud = M("undo.redone", activity.summary)
+        // What stands in its way will not go away by asking again.
+        case .failure(let failure): if failure.status == 409 { undone.removeAll { $0 == id } }
         }
     }
 

@@ -25,7 +25,12 @@ struct CalendarPage: View {
         .background(SwipePager { by in nav.day = nav.span.step(day, by) })
         // The keyboard belongs to the calendar, not to the search field, which would take it otherwise.
         .focusable().focusEffectDisabled().focused($focused)
-        .onAppear { focused = true }
+        .task {
+            // The window gives the keyboard to its first field once the page is in, so ask after that.
+            focused = true
+            try? await Task.sleep(for: .milliseconds(120))
+            if !nav.searching { focused = true }
+        }
         .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
             nav.day = nav.span.step(day, press.key == .leftArrow ? -1 : 1)
             return .handled

@@ -24,13 +24,13 @@ struct ListPage<Content: View>: View {
                 .padding(.top, 14)
                 .padding(.bottom, 60)
                 .frame(maxWidth: .infinity)
-                // A click beside the rows closes the card and drops the selection.
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    nav.closeCard()
-                    nav.clearSelection()
-                    focused = true
-                }
+            }
+            // A click beside or below the rows closes the card and drops the selection.
+            .contentShape(Rectangle())
+            .onTapGesture {
+                nav.closeCard()
+                nav.clearSelection()
+                focused = true
             }
             .focusable()
             .focusEffectDisabled()

@@ -122,6 +122,32 @@ final class MacTests: XCTestCase {
         XCTAssertEqual(other.mode, .calendar)
     }
 
+    func testAnOccurrenceMovesWithinItsOwnWeekAndZone() throws {
+        let shanghai = Zone(TimeZone(identifier: "Asia/Shanghai")!), tokyo = Zone(TimeZone(identifier: "Asia/Tokyo")!)
+        // A habit of the evening before, already moved from the 12th to the 15th.
+        let moved = try occurrence(plan: "2026-10-15", at: "2026-10-15T01:00:00Z")
+        let range = moved.movable(in: tokyo)
+        XCTAssertEqual(range.lowerBound, shanghai.start(of: monday))
+        XCTAssertEqual(shanghai.day(of: range.upperBound), monday.adding(days: 7))
+        XCTAssertEqual(moved.clock(shanghai), "09:00")
+        XCTAssertEqual(try occurrence(plan: "2026-10-12", at: "2026-10-12T16:00:00Z").clock(shanghai), L("cal.nextDay") + "00:00")
+    }
+
+    private func occurrence(plan: String, at: String) throws -> HabitOccurrence {
+        let json = """
+        {"habit_id":"h","date":"2026-10-12","plan_date":"\(plan)","title":"h","notes":"","project_id":null,"timezone":"Asia/Shanghai","time":"00:00","day_offset":1,
+        "duration_minutes":15,"scheduled_at":"\(at)","end_at":null,"remind_at":null,"status":"open","completed_at":null,"skip_reason":""}
+        """
+        return try APIClient.decodeBody(Data(json.utf8))
+    }
+
+    func testATimerThatRanOutIsStillAnnounced() {
+        let due = Date(timeIntervalSince1970: 1000)
+        XCTAssertTrue(FocusAlerts.ranOut(due, now: due.addingTimeInterval(0.3)))
+        XCTAssertFalse(FocusAlerts.ranOut(due, now: due.addingTimeInterval(-60)))
+        XCTAssertFalse(FocusAlerts.ranOut(nil, now: due))
+    }
+
     func testTheServerRecognisesTheMac() {
         XCTAssertTrue(APIClient.userAgent.contains("Macintosh"))
     }

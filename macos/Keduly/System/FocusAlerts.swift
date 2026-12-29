@@ -9,6 +9,9 @@ final class FocusAlerts: NSObject {
     private static let id = "focus.end"
     /// What is scheduled, so that asking the server again does not schedule it again.
     private var scheduled: String?
+    /// When that was or will be said, by the Mac's clock.
+    private var due: Date?
+    private var state: Focus.State?
 
     init(model: AppModel) { self.model = model }
 
@@ -31,13 +34,16 @@ final class FocusAlerts: NSObject {
         let session = focus?.session
         let runs = (focus?.state == .work || focus?.state == .rest) && Self.enabled
         let key = runs ? session.map { "\($0.id) \($0.end) \($0.itemId ?? "") \($0.title)" } : nil
+        let answered = state == .over && focus?.state != .over
+        state = focus?.state
+        let center = UNUserNotificationCenter.current()
+        // Its question has been answered.
+        if answered || focus == nil { center.removeDeliveredNotifications(withIdentifiers: [Self.id]) }
         guard key != scheduled else { return }
         scheduled = key
-        let center = UNUserNotificationCenter.current()
         guard let key, let focus, let session else {
-            // A tomato that ran out has just been announced; only what has not been said is withdrawn.
-            center.removePendingNotificationRequests(withIdentifiers: [Self.id])
-            if focus?.state != .over { center.removeDeliveredNotifications(withIdentifiers: [Self.id]) }
+            // Stopped before its end it is not to be said. One that ran out is just being said.
+            if focus == nil || !Self.ranOut(due, now: Date()) { center.removePendingNotificationRequests(withIdentifiers: [Self.id]) }
             return
         }
         let content = UNMutableNotificationContent()
@@ -50,14 +56,21 @@ final class FocusAlerts: NSObject {
         } else {
             content.title = M("alert.restOver")
         }
-        let left = max(1, FocusMath.secondsLeft(end: session.end, now: focus.now))
-        let request = UNNotificationRequest(identifier: Self.id, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false))
+        let due = Date().addingTimeInterval(FocusMath.secondsLeft(end: session.end, now: focus.now))
+        self.due = due
         Task {
             guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true, scheduled == key else { return }
-            try? await center.add(request)
+            // Being asked for permission takes as long as it takes.
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, due.timeIntervalSinceNow), repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: Self.id, content: content, trigger: trigger))
             // The timer may have been stopped while the request was on its way.
-            if scheduled != key { center.removePendingNotificationRequests(withIdentifiers: [Self.id]) }
+            if scheduled != key, !Self.ranOut(due, now: Date()) { center.removePendingNotificationRequests(withIdentifiers: [Self.id]) }
         }
+    }
+
+    /// Whether a timer reached its end, give or take the second in which the server is asked again.
+    nonisolated static func ranOut(_ due: Date?, now: Date) -> Bool {
+        due.map { now >= $0.addingTimeInterval(-1) } ?? false
     }
 
     /// The setting changed: schedule or withdraw what is running now.

@@ -64,10 +64,18 @@ private struct HabitRow: View {
 }
 
 extension HabitOccurrence {
+    /// Where it may be moved to: its own date and the seven days after it, in the zone of its rule.
+    func movable(in account: Zone) -> ClosedRange<Date> {
+        let zone = TimeZone(identifier: timezone).map(Zone.init) ?? account, day = Day(date) ?? zone.day(of: Date())
+        return zone.start(of: day)...zone.start(of: day.adding(days: 8)).addingTimeInterval(-60)
+    }
+
     /// Its time of day; one that belongs to the evening before says so.
     func clock(_ zone: Zone) -> String {
-        let clock = scheduledAt.map(zone.hhmm) ?? time
-        return clock.isEmpty ? "" : dayOffset == 1 ? L("cal.nextDay") + clock : clock
+        guard let scheduledAt else { return time }
+        // One moved to another day is listed under that day.
+        let next = dayOffset == 1 && zone.day(of: scheduledAt).description > planDate
+        return (next ? L("cal.nextDay") : "") + zone.hhmm(scheduledAt)
     }
 }
 
@@ -246,11 +254,10 @@ struct OccurrencePopover: View {
     init(record: HabitOccurrence, close: @escaping () -> Void) {
         self.record = record
         self.close = close
-        let model = Services.shared.model, now = model.serverNow, day = Day(record.planDate) ?? model.today
-        _at = State(initialValue: record.scheduledAt ?? model.zone.date(on: day, minutes: model.zone.minutes(of: now)))
+        let model = Services.shared.model, now = model.serverNow
+        week = record.movable(in: model.zone)
+        _at = State(initialValue: record.scheduledAt ?? min(max(now, week.lowerBound), week.upperBound))
         _actual = State(initialValue: record.completedAt ?? now)
-        // One occurrence moves by a week at most.
-        week = model.zone.start(of: day)...model.zone.date(on: day.adding(days: 7), minutes: 1439)
     }
 
     var body: some View {

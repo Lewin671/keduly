@@ -99,8 +99,9 @@ struct ItemCard: View {
 
     private func take(_ fresh: Item) {
         loaded = fresh
-        if focus == nil || saved == nil || title == saved?.title { title = fresh.title }
-        if focus == nil || saved == nil || notes == saved?.notes { notes = fresh.notes }
+        // An emptied title cannot be saved, so leaving it brings the old one back.
+        if saved == nil || title == saved?.title || (focus == nil && title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) { title = fresh.title }
+        if saved == nil || notes == saved?.notes { notes = fresh.notes }
         saved = (fresh.title, fresh.notes)
     }
 
