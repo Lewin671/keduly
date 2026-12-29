@@ -36,7 +36,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .screen {
   --bg: #fff; --grouped: #f2f2f7; --cell: #fff; --label: #1c1c1e; --label2: rgba(60, 60, 67, .62); --label3: rgba(60, 60, 67, .3);
   --sep: rgba(60, 60, 67, .16); --fill: rgba(120, 120, 128, .12); --fill2: rgba(120, 120, 128, .2);
-  --tint: #2867d6; --red: #ff3b30; --orange: #f08c00; --green: #34c759; --blue: #007aff; --indigo: #5856d6; --purple: #af52de; --teal: #30b0c7; --tomato: #f25c45;
+  --tint: #2867d6; --tint-fill: #2867d6; --red: #ff3b30; --orange: #f08c00; --green: #34c759; --blue: #007aff; --indigo: #5856d6; --purple: #af52de; --teal: #30b0c7; --tomato: #f25c45;
   --glass: rgba(255, 255, 255, .78); --glass-edge: rgba(0, 0, 0, .06); --mix: #000; --seg-on: #fff;
   position: absolute; inset: 0; border-radius: 54px; overflow: hidden; display: flex; flex-direction: column;
   background: var(--bg); color: var(--label); font-size: 17px; line-height: 22px; letter-spacing: -.2px; font-variant-numeric: tabular-nums;
@@ -44,7 +44,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .screen.dark {
   --bg: #000; --grouped: #000; --cell: #1c1c1e; --label: #fff; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .3);
   --sep: rgba(84, 84, 88, .6); --fill: rgba(120, 120, 128, .24); --fill2: rgba(120, 120, 128, .36);
-  --tint: #6c9dff; --red: #ff453a; --orange: #ff9f0a; --green: #30d158; --blue: #0a84ff; --indigo: #7d7aff; --purple: #bf5af2; --teal: #40c8e0; --tomato: #ff6b55;
+  --tint: #6c9dff; --tint-fill: #3a76e6; --red: #ff453a; --orange: #ff9f0a; --green: #30d158; --blue: #0a84ff; --indigo: #7d7aff; --purple: #bf5af2; --teal: #40c8e0; --tomato: #ff6b55;
   --glass: rgba(40, 40, 43, .78); --glass-edge: rgba(255, 255, 255, .1); --mix: #fff; --seg-on: #636366;
 }
 .screen.grouped { background: var(--grouped); }
@@ -280,7 +280,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .ftop { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .fa { width: 100%; display: flex; gap: 10px; }
 .btn { flex: 1; height: 50px; border-radius: 25px; background: var(--fill); font-size: 17px; font-weight: 600; text-align: center; color: var(--label); }
-.btn.go { background: var(--tint); color: #fff; }
+.btn.go { background: var(--tint-fill); color: #fff; }
 .screen.dark .btn.go { color: #06122b; }
 .ff { font-size: 13px; line-height: 18px; color: var(--label2); margin-top: 12px; }
 .zen { background: color-mix(in srgb, var(--c) 9%, var(--bg)); }
@@ -318,7 +318,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .tabs button { width: 82px; height: 54px; border-radius: 27px; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 10px; line-height: 12px; font-weight: 600; letter-spacing: 0; color: var(--label2); text-align: center; }
 .tabs button svg { width: 25px; height: 25px; }
 .tabs button.on { color: var(--tint); background: var(--fill); }
-.add { position: absolute; right: 20px; bottom: 26px; z-index: 20; width: 62px; height: 62px; border-radius: 50%; background: var(--tint); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px color-mix(in srgb, var(--tint) 38%, transparent); }
+.add { position: absolute; right: 20px; bottom: 26px; z-index: 20; width: 62px; height: 62px; border-radius: 50%; background: var(--tint-fill); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px color-mix(in srgb, var(--tint) 38%, transparent); }
 .screen.dark .add { color: #06122b; }
 .add svg { width: 27px; height: 27px; stroke-width: 2.4; }
 .acc { position: absolute; left: 20px; right: 20px; bottom: 98px; z-index: 20; height: 48px; border-radius: 24px; display: flex; align-items: center; gap: 9px; padding: 0 14px 0 13px; font-size: 15px; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 0 0 .5px var(--glass-edge), 0 8px 28px rgba(0, 0, 0, .14); }
@@ -346,7 +346,7 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 .sug p { font-size: 13px; line-height: 18px; color: var(--label2); margin-top: 2px; }
 .sug div { display: flex; gap: 8px; margin-top: 10px; }
 .sug button { flex: 1; height: 36px; border-radius: 18px; background: var(--fill); font-size: 15px; font-weight: 600; text-align: center; }
-.sug button.go { background: var(--tint); color: #fff; }
+.sug button.go { background: var(--tint-fill); color: #fff; }
 .sheet .grp { margin-top: 14px; }
 .sheet .gr { min-height: 46px; }
 .sheet .gr-b { min-height: 46px; }
