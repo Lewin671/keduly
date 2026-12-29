@@ -22,5 +22,9 @@ xcodebuild \
   -quiet build
 
 app=build/Build/Products/Release/Keduly.app
-codesign --force --options runtime --sign "${1:--}" "$app"
+identity=${1:--}
+# Apple only notarizes a signature that carries its time; an ad-hoc one cannot.
+timestamp=--timestamp
+[ "$identity" != - ] || timestamp=--timestamp=none
+codesign --force --options runtime "$timestamp" --sign "$identity" "$app"
 codesign --verify --strict "$app"

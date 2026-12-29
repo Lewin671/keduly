@@ -3,7 +3,7 @@ name: Build and release
 # Every push to main checks the tree and builds every platform. Pushing a tag
 # such as v0.3.0 (it must match version.properties) also publishes a GitHub
 # release: the CLI archives that install.sh and `keduly update` download, the
-# signed Android APK, the disk image of the Mac app, and latest.properties, which the app reads to update
+# signed Android APK, the notarized disk image of the Mac app, and latest.properties, which the app reads to update
 # itself. The tag's annotation becomes the release notes.
 on:
   push:
@@ -78,11 +78,24 @@ jobs:
   # They run with scripts/check-macos.sh before a commit, like those of the iOS app.
   macos:
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - run: command -v xcodegen || brew install xcodegen
+      # Only a release is signed with the Developer ID and notarized; other builds are signed ad hoc.
+      - name: Restore the signing certificate
+        if: github.ref_type == 'tag'
+        env:
+          MACOS_SIGNING: ${{ secrets.MACOS_SIGNING }}
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
+        run: scripts/macos-signing.sh "$RUNNER_TEMP/macos-signing"
       - run: scripts/package-macos.sh "dmg/keduly-macos-$GITHUB_REF_NAME.dmg"
+      - name: Remove the signing certificate
+        if: always()
+        run: |
+          keychain=$RUNNER_TEMP/macos-signing/signing.keychain-db
+          if [ -f "$keychain" ]; then security delete-keychain "$keychain"; fi
+          rm -rf "$RUNNER_TEMP/macos-signing"
       - if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:

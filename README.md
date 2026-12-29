@@ -91,10 +91,8 @@ offers newer releases itself, under Settings. For iOS, build from source. Sign i
 address, your email and your password.
 
 For a Mac with macOS 26 or later, download `keduly-macos-v….dmg` from the same page and drag Keduly to
-Applications. The app is not notarized by Apple, so macOS refuses to open it the first time: open System
-Settings → Privacy & Security, and choose Open Anyway next to Keduly. To upgrade, replace the app with
-the one from the new release; macOS may ask for your login password once, so that the new version can read
-the saved session.
+Applications. The app is signed and notarized by Apple; the first time, macOS only asks whether to open an
+app from the internet. To upgrade, replace the app with the one from the new release.
 
 On the Mac, enter the server address and choose 授权登录 to sign in without a password: approve it in a browser
 or a phone app that is signed in, with the 4 digits the Mac shows.
